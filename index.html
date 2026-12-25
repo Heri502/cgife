@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cgife"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Cgife — Hiburan • Live • Sawer Interaktif</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -172,6 +173,7 @@ chart:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff2e
 giftS:`<svg width="26" height="26" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1" fill="#a855f7"/><rect x="5" y="13" width="14" height="8" rx="1" fill="#ff2e88"/><rect x="11" y="9" width="2" height="12" fill="#ffd166"/><circle cx="9" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/><circle cx="15" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/></svg>`,
 gift:`<svg width="38" height="38" viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="3.6" rx="1.2" fill="#ff2e88"/><rect x="4.6" y="13.1" width="14.8" height="7.9" rx="1.4" fill="#a855f7"/><rect x="10.9" y="9.5" width="2.2" height="11.5" fill="#ffd166"/><path d="M12 9.5C9.8 9.5 7.6 8 7.6 5.9 7.6 4.2 8.9 3 10.4 3c1.7 0 1.6 2.4 1.6 6.5zm0 0c2.2 0 4.4-1.5 4.4-3.6C16.4 4.2 15.1 3 13.6 3 11.9 3 12 5.4 12 9.5z" fill="#ffd166"/></svg>`,
 plus:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+download:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
 function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgife</span>`}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
@@ -306,7 +308,7 @@ function needLogin(){if(token)return false;openAuth();return true}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
-function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span>🧩</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`)}
+function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span>🧩</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`)}
 function openSearch(){sheet(`<h3>🔍 Cari di Cgife</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
 async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();feedMode='fyp';loadFeed()">${avatar(v.username)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
 function sheet(html){$('#sheet').innerHTML=html;$('#sheetwrap').style.display='block'}
@@ -364,7 +366,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk / Daftar</button></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead">${avatar(me.username)}<h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -373,6 +375,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
  <div class="menurow" onclick="openUpload()"><span>🎬</span><b style="flex:1">Upload Video</b><span>›</span></div>
  <div class="menurow" onclick="go('live')"><span>📹</span><b style="flex:1">Live & Sawer</b><span>›</span></div>
+ <div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div>
  <div class="menurow" onclick="openChip()"><span>🧩</span><b style="flex:1">Chip Cache — server gratis Cgife</b><span style="color:#7c3aed;font-weight:800">${chipOn()?'Aktif':'Mati'}</span><span>›</span></div>
  ${d.owner?`<div class="menurow" onclick="openAdmin()"><span>🛡️</span><b style="flex:1">Admin Heri62 — ACC Topup/Penarikan</b><span>›</span></div>`:''}
  <div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`}catch(e){toast(e.message)}}
@@ -385,12 +388,41 @@ async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');op
 function logout(){token='';localStorage.removeItem('cgife_token');go('home');toast('Sudah keluar')}
 async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
  $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
-function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p></div>
- <input id="au" placeholder="Username"><input id="an" placeholder="Nama tampil (untuk daftar)"><input id="ap" type="password" placeholder="Kata sandi">
- <button class="bigbtn" onclick="doAuth('login')">Masuk</button>
- <button class="bigbtn btn-soft" style="margin-top:10px;color:#7c3aed" onclick="doAuth('register')">Daftar — bonus 200 koin</button>`)}
-async function doAuth(kind){try{const d=await api('/api/'+kind,'POST',{username:$('#au').value,name:$('#an').value,password:$('#ap').value});
- token=d.token;localStorage.cgife_token=token;me=d.user;closeSheet();toast('Selamat datang di Cgife, @'+me.username);go('home')}catch(e){toast(e.message)}}
+// Masuk dengan Google / Facebook. ID diisi dari backend /api/auth/config
+// (secret Worker GOOGLE_CLIENT_ID, FACEBOOK_APP_ID). Kosong = belum aktif, tombol jujur bilang menunggu.
+let authCfg=null;
+async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/api/auth/config')}catch{authCfg={google:{},facebook:{}}}return authCfg}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
+ const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();
+ toast((d.baru?'Selamat datang di Cgife, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('home')}
+async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
+ <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
+ <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
+ <button class="bigbtn" style="background:#1877f2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="fbLogin()"><span style="font-size:22px;font-weight:900;line-height:1">f</span>Masuk dengan Facebook</button>
+ <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
+ <div style="text-align:center;margin-top:18px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
+ if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
+  google.accounts.id.initialize({client_id:cfg.google.client_id,callback:async r=>{
+   try{authDone(await api('/api/auth/google','POST',{credential:r.credential}))}catch(e){toast(e.message)}}});
+  const gb=$('#gbtn');if(gb)google.accounts.id.renderButton(gb,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'id',width:300});
+ }catch{note.textContent='Tombol Google gagal dimuat, cek koneksi.'}}
+ else{const gb=$('#gbtn');if(gb)gb.innerHTML='<button class="bigbtn" style="background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(0,0,0,.12)" onclick="toast(\'Masuk Google menunggu Client ID dari Heri\')"><b style="color:#4285f4">G</b>&nbsp; Masuk dengan Google</button>';
+  note.textContent='Masuk Google/Facebook aktif setelah ID resmi Heri dipasang.'}}
+async function fbLogin(){const cfg=await getAuthCfg();
+ if(!cfg.facebook||!cfg.facebook.configured)return toast('Masuk Facebook menunggu App ID dari Heri');
+ try{await loadScript('https://connect.facebook.net/id_ID/sdk.js');
+  FB.init({appId:cfg.facebook.app_id,cookie:true,xfbml:false,version:'v21.0'});
+  FB.login(async r=>{if(r.authResponse&&r.authResponse.accessToken){
+   try{authDone(await api('/api/auth/facebook','POST',{accessToken:r.authResponse.accessToken}))}catch(e){toast(e.message)}}
+   else toast('Masuk Facebook dibatalkan')},{scope:'public_profile,email'});
+ }catch{toast('Facebook gagal dimuat, cek koneksi')}}
+function adminAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Masuk admin</p></div>
+ <input id="au" placeholder="Username" value="heri62"><input id="ap" type="password" placeholder="Kata sandi">
+ <button class="bigbtn" onclick="doAuth()">Masuk</button>
+ <div style="text-align:center;margin-top:14px"><a href="#" onclick="openAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">← Masuk dengan Google / Facebook</a></div>`)}
+async function doAuth(){try{authDone(await api('/api/login','POST',{username:$('#au').value,password:$('#ap').value}))}catch(e){toast(e.message)}}
 function previewMusic(){playMusic($('#upmus').value)}
 let editFile=null,editURL='';
 function openEditor(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu untuk diedit');editFile=f;editURL=URL.createObjectURL(f);
@@ -549,5 +581,22 @@ async function handleSignal(sg){const data=JSON.parse(sg.data||'{}');
 function stopLivePoll(){if(liveTimer)clearInterval(liveTimer);liveTimer=null}
 async function endLive(){if(curLive&&curLive.host)await api('/api/live/stop','POST',{}).catch(()=>{});
  if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;if(pc)pc.close();pc=null;curLive=null;stopLivePoll();go('home')}
+
+/* ===== Download / Pasang Aplikasi (PWA + APK) ===== */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Cgife terpasang di HP')});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function openDownload(){
+ if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgife Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgife dari layar utama HP.</p></div>`);return}
+ sheet(`<div style="text-align:center;padding:4px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px;box-shadow:0 8px 24px rgba(124,58,237,.35)"><h3 style="margin:12px 0 4px;font-size:21px">Download Aplikasi Cgife</h3><p style="color:#666;margin-bottom:16px">Pasang Cgife di layar utama HP, buka sekali ketuk seperti aplikasi biasa.</p>
+ <button class="bigbtn" onclick="installApp()">⬇ Pasang Aplikasi</button>
+ <a href="cgife.apk" download="Cgife.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Android</button></a>
+ <p style="color:#999;font-size:13px;margin-top:14px;line-height:1.55">APK: sesudah terunduh, ketuk file <b>Cgife.apk</b> lalu Izinkan / Pasang.<br>Kalau tombol Pasang tidak muncul: ketuk menu <b>⋮</b> di Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</p></div>`)}
+async function installApp(){
+ if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);deferredInstall=null;
+  if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgife sedang dipasang')}return}
+ toast('Ketuk ⋮ di Chrome → Tambahkan ke layar utama')}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 (async()=>{nav('home');if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins}catch(e){token=''}}loadFeed()})();
 </script></body></html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cgife — Hiburan • Live • Sawer Interaktif</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100dvh;position:relative;background:#000}
+.grad{background:linear-gradient(90deg,#ff2e88,#a855f7,#06b6d4)}
+.gradtext{background:linear-gradient(90deg,#ff2e88,#a855f7,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* FEED */
+#feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100dvh;scroll-snap-align:start;position:relative;background:#111}
+.slide video{width:100%;height:100%;object-fit:cover;display:block}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:flex-start;gap:30px;padding:20px 18px 12px;background:linear-gradient(rgba(0,0,0,.35),transparent)}
+.topbar .tab{font-size:17px;font-weight:600;color:rgba(255,255,255,.75);cursor:pointer;padding-bottom:5px}
+.topbar .tab.on{color:#fff;border-bottom:3px solid;border-image:linear-gradient(90deg,#ff2e88,#06b6d4) 1}
+.topbar .search{position:absolute;right:16px;font-size:22px;cursor:pointer}
+.logo{position:absolute;left:14px;top:14px;font-size:22px;font-weight:900;z-index:6}
+.rail{position:absolute;right:12px;bottom:92px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:18px}
+.rail .it{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.rail .ic{font-size:34px;display:flex;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55));line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.rail .n{font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
+.rail .liked{color:#ff2e55}
+.avatar{width:50px;height:50px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;position:relative}
+.avatar .plus{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#ff2e55;color:#fff;width:19px;height:19px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
+.caption{position:absolute;left:14px;right:86px;bottom:88px;z-index:5;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.caption .un{font-weight:800;font-size:17px;margin-bottom:6px}
+.caption .cap{font-size:15px;line-height:1.35}
+.caption .mus{font-size:14px;margin-top:7px}
+.livebadge{background:#ff2e55;border-radius:5px;font-size:10px;font-weight:800;padding:2px 6px;margin-left:6px;vertical-align:2px}
+/* BOTTOM NAV */
+#nav{position:absolute;left:0;right:0;bottom:0;height:70px;background:#000;border-top:1px solid rgba(255,255,255,.12);display:flex;z-index:20}
+#nav.light{background:#fff;border-top:1px solid #eee;color:#111}
+#nav .nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;cursor:pointer;color:#fff}
+#nav.light .nv{color:#333}
+#nav .nv .ic{font-size:23px;line-height:1;display:flex}
+#nav .nv.on{font-weight:800}
+#nav .nv.on span:last-child{border-bottom:2px solid #ff2e88;padding-bottom:1px}
+#nav .create{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;font-weight:300;box-shadow:0 4px 14px rgba(168,85,247,.55)}
+/* SCREENS */
+.screen{position:absolute;inset:0;bottom:70px;overflow-y:auto;display:none;background:#fff;color:#111;z-index:10}
+.screen.on{display:block}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px;font-size:19px;font-weight:800}
+.shead .back{font-size:24px;cursor:pointer;font-weight:400}
+.wallet-card{margin:8px 16px;border-radius:22px;padding:22px;color:#fff;background:linear-gradient(120deg,#ff2e88,#a855f7 55%,#06b6d4);position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(168,85,247,.35)}
+.wallet-card .lbl{font-size:14px;opacity:.95}
+.wallet-card .bal{font-size:38px;font-weight:900;margin:6px 0 2px}
+.wallet-card .coin{font-size:15px;opacity:.95}
+.wallet-card .wic{position:absolute;right:20px;top:34px;font-size:64px;opacity:.9}
+.wallet-card .brand{position:absolute;right:20px;bottom:14px;font-weight:900;font-size:22px;opacity:.55}
+.coinbadge{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b301);display:flex;align-items:center;justify-content:center;font-weight:900;color:#8a5a00;font-size:22px;margin-top:14px;border:3px solid rgba(255,255,255,.65)}
+.wbtns{display:flex;gap:12px;margin:16px}
+.wbtns button{flex:1;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-grad{background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff}
+.btn-soft{background:#fff;color:#7c3aed;border:1.5px solid #e9d5ff!important}
+.stats{display:flex;gap:10px;margin:0 16px}
+.stat{flex:1;background:#fff;border:1px solid #f1f1f4;border-radius:16px;padding:14px 10px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.stat .ic{font-size:24px;display:flex}.stat .t{font-size:12px;color:#666;margin:6px 0 3px}.stat .v{font-weight:900;font-size:16px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:22px 16px 8px;font-size:18px;font-weight:900}
+.sec a{color:#d63384;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.grow{display:flex;align-items:center;gap:13px;padding:11px 16px}
+.grow .gi{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.grow .gt{flex:1}.grow .gt b{font-size:16px}.grow .gt div{color:#888;font-size:13px;margin-top:2px}
+.grow .amt{color:#16a34a;font-weight:900;font-size:16px}
+.note{margin:14px 16px;background:#f5f7ff;border-radius:14px;padding:14px 16px;color:#445;font-size:14px;display:flex;gap:10px}
+/* SHEET */
+#sheetwrap{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:20px 18px 26px;max-height:86dvh;overflow-y:auto}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.gift{border:2px solid #f0f0f3;border-radius:16px;padding:14px 4px;text-align:center;cursor:pointer;background:#fffdf7}
+.gift.on{border-color:#ff2e88;background:#fff5f9}
+.gift .e{font-size:46px;line-height:1.15;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}.gift b{display:block;margin-top:6px;font-size:14px}.gift span{font-size:13px;color:#555}
+.methods{display:flex;gap:7px;flex-wrap:nowrap;margin:10px 0 16px;flex-wrap:wrap}
+.method{flex:1;text-align:center;border:1.5px solid #e5e5ea;border-radius:11px;padding:10px 2px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+.method.on{border-color:#ff2e88;color:#d63384}
+.bigbtn{width:100%;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(90deg,#ff2e88,#7c3aed)}
+input,textarea{width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;font-family:inherit}
+.cmt{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f4f4f6}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:11px 18px;border-radius:24px;z-index:99;font-size:14px;display:none;max-width:90%;text-align:center}
+.empty{padding:70px 30px;text-align:center;color:#888}
+.profhead{text-align:center;padding:26px 16px 8px}
+.profhead .avatar{width:92px;height:92px;font-size:38px;margin:0 auto;border:3px solid #ff2e88}
+.pcounts{display:flex;justify-content:center;gap:38px;margin:16px 0;text-align:center}
+.pcounts b{font-size:19px;display:block}.pcounts span{color:#888;font-size:13px}
+.menurow{display:flex;align-items:center;gap:13px;padding:16px;border-bottom:1px solid #f4f4f6;font-size:16px;cursor:pointer}
+#liveview{position:absolute;inset:0;bottom:70px;background:linear-gradient(160deg,#3b0764,#831843);display:none;z-index:10}
+#liveview.on{display:block}
+#liveview video{width:100%;height:100%;object-fit:cover}
+.livechat{position:absolute;left:12px;bottom:86px;right:90px;z-index:6;display:flex;flex-direction:column;gap:9px}
+.livechat .lc{display:flex;gap:8px;align-items:flex-start;text-shadow:0 1px 4px #000;font-size:14px}
+.livechat .avatar{width:34px;height:34px;font-size:14px;border-width:1px;flex:none}
+.liveinput{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:9px;z-index:7}
+.liveinput input{flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:24px;margin:0}
+.liveinput input::placeholder{color:rgba(255,255,255,.8)}
+.liveinput button{border:0;border-radius:50%;width:50px;height:50px;font-size:23px;cursor:pointer;background:linear-gradient(135deg,#ff2e88,#7c3aed);color:#fff;flex:none}
+.flygift{position:absolute;right:26px;bottom:150px;font-size:56px;z-index:8;animation:fly 2.4s ease-out forwards;pointer-events:none}
+@keyframes fly{to{transform:translateY(-340px) rotate(-14deg) scale(1.25);opacity:0}}
+</style>
+<style>
+.logoMark{display:inline-flex;align-items:center;gap:2px;font-weight:900}
+.logoMark svg{flex:none}
+.disc{width:44px;height:44px;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#ff2e88,#a855f7,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;animation:spinDisc 5s linear infinite}
+@keyframes spinDisc{to{transform:rotate(360deg)}}
+</style>
+</head><body><div id="app">
+<div id="feed"></div>
+<div class="screen" id="scr-wallet"></div>
+<div class="screen" id="scr-profile"></div>
+<div class="screen" id="scr-friends"></div>
+<div id="liveview"></div>
+<nav id="nav"></nav>
+<div id="sheetwrap"><div id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const API='https://cgife.temandekat62.workers.dev';
+let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',videos=[],curLive=null,liveTimer=null,chatAfter=0;
+const $=s=>document.querySelector(s);
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GIFTUI={mawar:['🌹','Mawar','Rp2.000','#ffe4ec'],bintang:['⭐','Bintang','Rp10.000','#fff3d6'],roket:['🚀','Roket','Rp50.000','#e0f2fe'],mahkota:['👑','Mahkota','Rp100.000','#fef3c7']};
+
+const IC={
+heart:f=>`<svg width="38" height="38" viewBox="0 0 24 24" fill="${f?'#ff2e55':'#fff'}"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>`,
+comment:`<svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.6 6.1-.2 1.2-.8 2.6-1.8 3.7 2.2-.2 4.2-1.1 5.6-2.2.8.2 1.7.4 2.6.4 5.5 0 10-3.6 10-8S17.5 3 12 3z"/><circle cx="8" cy="11" r="1.4" fill="#111"/><circle cx="12.5" cy="11" r="1.4" fill="#111"/><circle cx="17" cy="11" r="1.4" fill="#111"/></svg>`,
+share:`<svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M13 5.5V3l8 7-8 7v-2.6C6.5 14.4 3.6 16.4 2 20c.3-6.3 3.4-12.4 11-14.5z"/></svg>`,
+search:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg>`,
+home:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg>`,
+users:`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8.5" r="3.6"/><path d="M2.5 20c.8-3.6 3.4-5.4 6.5-5.4s5.7 1.8 6.5 5.4z"/><circle cx="17.5" cy="9.5" r="2.8"/><path d="M16.8 14.8c2.4.3 4.1 1.9 4.7 5.2h-4.2c-.3-2.1-.9-3.9-2-5.2z"/></svg>`,
+live:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3" fill="currentColor" stroke="none"/><circle cx="9.5" cy="12.5" r="2.4" fill="#ff2e55" stroke="none"/></svg>`,
+user:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c1-4.4 4.2-6.6 8-6.6s7 2.2 8 6.6z"/></svg>`,
+wallet:`<svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2"/><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M15.5 12.5h5.5v3.5h-5.5a1.75 1.75 0 010-3.5z" fill="rgba(255,255,255,.25)"/><circle cx="17.6" cy="14.2" r="1" fill="#fff" stroke="none"/></svg>`,
+chart:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff2e88" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" opacity=".35"/><path d="M4 14l5-5 4 3 6-7"/></svg>`,
+giftS:`<svg width="26" height="26" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1" fill="#a855f7"/><rect x="5" y="13" width="14" height="8" rx="1" fill="#ff2e88"/><rect x="11" y="9" width="2" height="12" fill="#ffd166"/><circle cx="9" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/><circle cx="15" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/></svg>`,
+cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
+function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgife</span>`}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
+async function api(p,m='GET',b){const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'gagal');return d}
+function avatar(name,size){const hues=[330,265,190,20,150];const h=hues[(name||'c').charCodeAt(0)%5];return `<div class="avatar" style="background:linear-gradient(135deg,hsl(${h},85%,60%),hsl(${h+60},85%,55%))">${esc((name||'C')[0].toUpperCase())}</div>`}
+function nav(active,light){$('#nav').className=light?'light':'';
+ $('#nav').innerHTML=[['home',IC.home,'Beranda'],['friends',IC.users,'Teman'],['create','+',''],['live',IC.live,'Live'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
+ k==='create'?`<div class="nv" onclick="openUpload()"><div class="create grad">+</div></div>`:
+ `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
+function go(k){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
+ if(k==='home'){$('#feed').style.display='block';nav('home');loadFeed()}
+ else{$('#feed').style.display='none';
+  if(k==='wallet'){$('#scr-wallet').classList.add('on');nav('profile',1);loadWallet()}
+  if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
+  if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
+  if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
+async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode);videos=d.videos;
+ const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
+   ${topbar()}
+   <div style="position:absolute;top:32%;left:0;right:0;text-align:center"><div style="font-size:80px">📹</div>
+   <h2>@${esc(l.username)}<span class="livebadge">LIVE</span></h2><p style="margin:8px">${esc(l.title)}</p>
+   <button class="bigbtn" style="width:auto;padding:14px 34px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id})">Tonton Live</button></div>
+   <div class="caption"><div class="un">@${esc(l.username)}</div><div class="cap">${esc(l.title)}</div></div></div>`).join('');
+ $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><div style="font-size:64px">🎬</div><h2 style="color:#fff;margin:12px">Belum ada video</h2><p>Tekan + untuk upload video pertamamu</p></div></div>`);
+ observeVideos();}catch(e){toast(e.message)}}
+function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="toast('Pencarian segera hadir')">${IC.search}</span></div>`}
+function slide(v,i){return `<div class="slide">${topbar()}
+ <video src="${API}/api/video/${v.id}/file" loop playsinline preload="${i<2?'auto':'metadata'}" onclick="this.paused?this.play():this.pause()"></video>
+ <div class="rail">
+  <div class="it" onclick="followUser(${v.user_id},this)">${avatar(v.username)}${v.following?'':'<span class="plus" style="position:relative;bottom:12px;background:#ff2e55;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #000">+</span>'}</div>
+  <div class="it" onclick="likeVideo(${v.id},this)"><span class="ic">${IC.heart(v.liked)}</span><span class="n">${fmt(v.likes)}</span></div>
+  <div class="it" onclick="openComments(${v.id})"><span class="ic">${IC.comment}</span><span class="n">${fmt(v.comments)}</span></div>
+  <div class="it" onclick="shareVideo()"><span class="ic">${IC.share}</span><span class="n">${fmt(v.views)}</span></div>
+  <div class="it" onclick="openGift({video_id:${v.id},to:'${esc(v.username)}'})"><span class="ic" style="font-size:40px">🎁</span><span class="n">Beri Hadiah</span>
+  <div class="disc">C</div></div>
+ </div>
+ <div class="caption"><div class="un">@${esc(v.username)} <span style="color:#06b6d4">✔</span></div>
+ <div class="cap">${esc(v.caption)}</div><div class="mus">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+' rb':n;
+function observeVideos(){const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.65});document.querySelectorAll('.slide').forEach(s=>io.observe(s))}
+function needLogin(){if(token)return false;openAuth();return true}
+async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').classList.toggle('liked',d.liked);el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
+async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
+function shareVideo(){navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Link Cgife disalin')}
+function sheet(html){$('#sheet').innerHTML=html;$('#sheetwrap').style.display='block'}
+function closeSheet(){$('#sheetwrap').style.display='none'}
+$('#sheetwrap').onclick=e=>{if(e.target.id==='sheetwrap')closeSheet()};
+async function openComments(id){sheet(`<h3 style="text-align:center">Komentar</h3><div id="cmts" style="margin:14px 0">Memuat…</div>
+ <div style="display:flex;gap:9px"><input id="cmtin" placeholder="Tulis komentar…" style="margin:0"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="sendComment(${id})">Kirim</button></div>`);
+ try{const d=await api(`/api/video/${id}/comments`);$('#cmts').innerHTML=d.comments.length?d.comments.map(c=>`<div class="cmt">${avatar(c.username)}<div><b>@${esc(c.username)}</b><div>${esc(c.text)}</div></div></div>`).join(''):'<p style="color:#888;text-align:center">Belum ada komentar</p>'}catch(e){toast(e.message)}}
+async function sendComment(id){if(needLogin())return;const t=$('#cmtin').value.trim();if(!t)return;try{await api(`/api/video/${id}/comments`,'POST',{text:t});openComments(id)}catch(e){toast(e.message)}}
+let giftSel='mawar',giftCtx=null,paySel='QRIS';
+async function openGift(ctx){if(needLogin())return;giftCtx=ctx;giftSel='mawar';
+ try{const d=await api('/api/me');myCoins=d.coins}catch(e){}
+ renderGift()}
+function renderGift(){sheet(`<div style="display:flex;justify-content:space-between;align-items:center">
+ <div style="display:flex;gap:11px;align-items:center"><span style="font-size:34px">🎁</span><div><b style="font-size:19px">Kirim Sawer</b><div style="color:#666;font-size:14px">Saldo: ${myCoins.toLocaleString('id-ID')} Koin</div></div></div>
+ <button onclick="openTopup()" style="border:0;background:#fff1f2;color:#d63384;font-weight:800;border-radius:20px;padding:9px 14px;cursor:pointer">🪙 Isi Saldo</button></div>
+ <div class="gifts">${Object.entries(GIFTUI).map(([k,[e,n,p]])=>`<div class="gift ${giftSel===k?'on':''}" onclick="giftSel='${k}';renderGift()"><div class="e">${e}</div><b>${n}</b><span>${p}</span></div>`).join('')}</div>
+ <b>Metode Pembayaran</b>
+ <div class="methods">${['QRIS','DANA','GoPay','OVO'].map(m=>`<div class="method ${paySel===m?'on':''}" onclick="paySel='${m}';renderGift()">${m==='QRIS'?'<span style="color:#d6336c">▦ QRIS</span>':m==='DANA'?'<span style="color:#108ee9">◉ DANA</span>':m==='GoPay'?'<span style="color:#00aed6">◎ GoPay</span>':'<span style="color:#4c2a86">◉ OVO</span>'}</div>`).join('')}</div>
+ <button class="bigbtn" onclick="sendGift()">Kirim Sawer 🎁</button>
+ <p style="color:#888;font-size:13px;margin-top:11px;text-align:center">Sawer memakai koin. Isi saldo manual dulu, gateway ${paySel} resmi aktif setelah akun merchant Heri siap.</p>`)}
+async function sendGift(){try{const d=await api('/api/sawer','POST',{gift:giftSel,...giftCtx});myCoins=d.coins_left;closeSheet();toast(`🎁 ${d.gift} terkirim! Creator menerima ${rp(d.creator_rp)}`);flyGift(GIFTUI[giftSel][0])}catch(e){toast(e.message);if(/Koin kurang/.test(e.message))openTopup()}}
+function flyGift(e){const d=document.createElement('div');d.className='flygift';d.textContent=e;$('#app').appendChild(d);setTimeout(()=>d.remove(),2500)}
+function openTopup(){sheet(`<h3>🪙 Isi Saldo Koin</h3><p style="color:#666;margin:8px 0">Pilih paket, bayar manual ke admin (${paySel}), koin masuk setelah ACC Heri62.</p>
+ ${[[100,10000],[300,30000],[1000,100000],[2500,250000]].map(([c,p])=>`<div class="menurow" onclick="doTopup(${c})"><span style="font-size:28px">🪙</span><b style="flex:1">${c.toLocaleString('id-ID')} Koin</b><span>${rp(p)}</span></div>`).join('')}`)}
+async function doTopup(coins){try{const d=await api('/api/topup','POST',{coins,method:paySel});sheet(`<div style="text-align:center;padding:14px"><div style="font-size:56px">🧾</div><h3>Topup tercatat</h3><p style="color:#666;margin:10px">${d.note}</p><button class="bigbtn" onclick="closeSheet()">Siap</button></div>`)}catch(e){toast(e.message)}}
+async function loadWallet(){if(needLogin()){go('home');return}
+ try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
+ $('#scr-wallet').innerHTML=`<div class="shead"><span class="back" onclick="go('profile')">‹</span>Dompet Creator<span>•••</span></div>
+ <div class="wallet-card"><div class="lbl">👁 Saldo Saat Ini</div><div class="bal">${rp(d.creator_rp)}</div>
+ <div class="coin">≈ ${Math.floor(d.creator_rp/100).toLocaleString('id-ID')} Koin Cgife</div><div class="wic">${IC.wallet}</div><div class="coinbadge">C</div><div class="brand">Cgife</div></div>
+ <div class="wbtns"><button class="btn-grad" onclick="openWithdraw(${d.creator_rp})">▣ Tarik Dana</button><button class="btn-soft" onclick="openHistory()">↺ Riwayat</button></div>
+ <div class="stats">
+  <div class="stat"><div class="ic">${IC.chart}</div><div class="t">Pendapatan Hari Ini</div><div class="v">${rp(d.stats.today)}</div></div>
+  <div class="stat"><div class="ic">${IC.giftS}</div><div class="t">Total Hadiah</div><div class="v">${rp(d.stats.total_gift)}</div></div>
+  <div class="stat"><div class="ic">${IC.cash}</div><div class="t">Penarikan</div><div class="v">${rp(d.stats.withdrawn)}</div></div></div>
+ <div class="sec">Hadiah Diterima <a onclick="openHistory()">Lihat Semua ›</a></div>
+ ${d.gifts.length?d.gifts.map(g=>{const ui=GIFTUI[g.gift]||['🎁',g.gift,'','#eee'];return `<div class="grow"><div class="gi" style="background:${ui[3]}">${ui[0]}</div><div class="gt"><b>${ui[1]}</b><div>dari @${esc(g.username)} • ${ago(g.created)}</div></div><div class="amt">+${rp(g.creator_rp)}</div></div>`}).join(''):'<p style="color:#888;padding:8px 16px">Belum ada hadiah. Upload video atau live untuk menerima sawer.</p>'}
+ <div class="note"><span>ℹ️</span><span>Saldo dapat ditarik ke DANA, GoPay, OVO & transfer bank.</span></div>
+ <div class="note"><span>🪙</span><span>Koin saya: <b>${d.coins.toLocaleString('id-ID')}</b> untuk menyawer creator lain. <a style="color:#d63384;font-weight:700;cursor:pointer" onclick="openTopup()">Isi saldo</a></span></div>`;
+ window._tx=d.tx;}catch(e){toast(e.message)}}
+const ago=t=>{const s=nowS()-t;return s<3600?Math.max(1,s/60|0)+' mnt lalu':s<86400?(s/3600|0)+' jam lalu':(s/86400|0)+' hari lalu'};
+const nowS=()=>Math.floor(Date.now()/1000);
+function openHistory(){sheet(`<h3>Riwayat Dompet</h3><div style="margin-top:12px">${(window._tx||[]).map(t=>`<div class="grow" style="padding:10px 0"><div class="gt"><b>${esc(t.meta||t.kind)}</b><div>${ago(t.created)}</div></div><div class="amt" style="color:${t.rp<0||t.coins<0?'#dc2626':'#16a34a'}">${t.rp?rp(t.rp):t.coins+' koin'}</div></div>`).join('')||'<p style="color:#888">Belum ada transaksi</p>'}</div>`)}
+function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;margin:8px 0">Saldo creator ${rp(bal)} • minimal Rp10.000</p>
+ <input id="wdamt" type="number" placeholder="Jumlah (Rp)" value="${Math.min(bal,50000)||''}">
+ <div class="methods">${['DANA','GoPay','OVO','Bank'].map(m=>`<div class="method ${paySel===m?'on':''}" onclick="paySel='${m}';openWithdraw(${bal})">${m}</div>`).join('')}</div>
+ <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
+ <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
+async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk / Daftar</button></div>`;return}
+ try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
+ $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span>☰</span></div>
+ <div class="profhead">${avatar(me.username)}<h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
+ <div class="pcounts"><div><b>${d.counts.following}</b><span>Mengikuti</span></div><div><b>${d.counts.followers}</b><span>Pengikut</span></div><div><b>${d.counts.videos}</b><span>Video</span></div></div></div>
+ <div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span style="color:#d63384;font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
+ <div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
+ <div class="menurow" onclick="openUpload()"><span>🎬</span><b style="flex:1">Upload Video</b><span>›</span></div>
+ <div class="menurow" onclick="go('live')"><span>📹</span><b style="flex:1">Live & Sawer</b><span>›</span></div>
+ ${d.owner?`<div class="menurow" onclick="openAdmin()"><span>🛡️</span><b style="flex:1">Admin Heri62 — ACC Topup/Penarikan</b><span>›</span></div>`:''}
+ <div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`}catch(e){toast(e.message)}}
+async function openAdmin(){try{const d=await api('/api/admin/pending');
+ sheet(`<h3>🛡️ Admin Heri62</h3><h4 style="margin:14px 0 6px">Topup menunggu</h4>
+ ${d.topups.map(t=>`<div class="menurow"><b style="flex:1">@${esc(t.username)} • ${t.coins} koin • ${rp(t.rp)} ${t.method}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminAct('/api/admin/topup/approve',${t.id})">ACC</button></div>`).join('')||'<p style="color:#888">Tidak ada</p>'}
+ <h4 style="margin:14px 0 6px">Penarikan menunggu</h4>
+ ${d.withdrawals.map(w=>`<div class="menurow"><b style="flex:1">@${esc(w.username)} • ${rp(w.rp)} ${w.method} ${esc(w.account)}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminAct('/api/admin/withdraw/paid',${w.id})">Sudah Dibayar</button></div>`).join('')||'<p style="color:#888">Tidak ada</p>'}`)}catch(e){toast(e.message)}}
+async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');openAdmin()}catch(e){toast(e.message)}}
+function logout(){token='';localStorage.removeItem('cgife_token');go('home');toast('Sudah keluar')}
+async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
+ $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
+function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p></div>
+ <input id="au" placeholder="Username"><input id="an" placeholder="Nama tampil (untuk daftar)"><input id="ap" type="password" placeholder="Kata sandi">
+ <button class="bigbtn" onclick="doAuth('login')">Masuk</button>
+ <button class="bigbtn btn-soft" style="margin-top:10px;color:#7c3aed" onclick="doAuth('register')">Daftar — bonus 200 koin</button>`)}
+async function doAuth(kind){try{const d=await api('/api/'+kind,'POST',{username:$('#au').value,name:$('#an').value,password:$('#ap').value});
+ token=d.token;localStorage.cgife_token=token;me=d.user;closeSheet();toast('Selamat datang di Cgife, @'+me.username);go('home')}catch(e){toast(e.message)}}
+function openUpload(){if(needLogin())return;sheet(`<h3>🎬 Upload Video</h3>
+ <input id="upfile" type="file" accept="video/*"><input id="upcap" placeholder="Caption #fyp #cgife"><input id="upmus" placeholder="Musik (opsional)">
+ <button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Maks 15MB, video vertikal paling bagus.</p>`)}
+async function doUpload(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu');if(f.size>15*1024*1024)return toast('Maks 15MB');
+ const btn=$('#upbtn');btn.disabled=true;btn.textContent='Mengunggah…';
+ try{const CH=200000,chunks=Math.ceil(f.size/CH);
+ const s=await api('/api/upload/start','POST',{caption:$('#upcap').value||'Video Cgife #fyp #cgife',music:$('#upmus').value,mime:f.type,size:f.size,chunks});
+ for(let i=0;i<chunks;i++){const buf=await f.slice(i*CH,(i+1)*CH).arrayBuffer();let bin='';const u=new Uint8Array(buf);for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
+  await api('/api/upload/chunk','POST',{video_id:s.video_id,idx:i,data:btoa(bin)});btn.textContent=`Mengunggah ${Math.round((i+1)/chunks*100)}%`}
+ closeSheet();toast('✅ Video tayang di Cgife');go('home')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Posting Video'}}
+/* LIVE */
+let pc=null,localStream=null,sigAfter=0;
+async function loadLive(){try{const d=await api('/api/feed');
+ $('#liveview').innerHTML=`<div style="padding:70px 24px;text-align:center;color:#fff"><div style="font-size:70px">📹</div><h2 style="margin:12px">Live Cgife</h2>
+ <p style="opacity:.85">Live dan terima sawer dari penonton.</p>
+ <button class="bigbtn" style="margin:22px 0 12px" onclick="startLive()">🔴 Mulai Live</button>
+ ${d.lives.length?'<h3 style="text-align:left;margin:16px 0 8px">Sedang Live</h3>'+d.lives.map(l=>`<div class="menurow" style="color:#fff;border-color:rgba(255,255,255,.2)">${avatar(l.username)}<b style="flex:1;text-align:left">@${esc(l.username)}<span class="livebadge">LIVE</span><div style="font-weight:400;font-size:13px;opacity:.8">${esc(l.title)}</div></b><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id})">Tonton</button></div>`).join(''):'<p style="opacity:.7">Belum ada yang live</p>'}</div>`}catch(e){toast(e.message)}}
+async function startLive(){if(needLogin())return;try{const d=await api('/api/live/start','POST',{title:'Live @'+(me?me.username:'cgife')});
+ curLive={id:d.live_id,host:true};showLive(me?me.username:'saya',true);
+ try{localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});const v=$('#livevid');v.srcObject=localStream;v.muted=true;v.play()}catch(e){toast('Kamera tidak diizinkan, live tanpa kamera')}
+ pollLive();}catch(e){toast(e.message)}}
+async function joinLive(id,username,hostId){if(needLogin())return;curLive={id,host:false,hostId};$('#feed').style.display='none';$('#liveview').classList.add('on');nav('live');showLive(username,false);pollLive();
+ try{pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  pc.ontrack=e=>{const v=$('#livevid');v.srcObject=e.streams[0];v.play().catch(()=>{})};
+  pc.onicecandidate=e=>{if(e.candidate)api('/api/signal','POST',{live_id:id,to_id:hostId,kind:'ice',data:e.candidate}).catch(()=>{})};
+  await api('/api/signal','POST',{live_id:id,to_id:hostId,kind:'join',data:{}});}catch(e){}}
+function showLive(username,isHost){chatAfter=0;sigAfter=0;
+ $('#liveview').innerHTML=`<video id="livevid" autoplay playsinline ${isHost?'muted':''}></video>
+ <div style="position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:9px;align-items:center">${avatar(username)}
+ <div><b>@${esc(username)}</b><span class="livebadge">LIVE</span><div style="font-size:12px;opacity:.9">👁 <span id="viewers">1</span></div></div></div>
+ <div style="position:absolute;top:14px;right:16px;z-index:6;font-size:26px;font-weight:900;font-style:italic;color:#ff7ac3;text-shadow:0 0 14px #ff2e88">Cgife</div>
+ <div style="position:absolute;top:56px;right:16px;z-index:6;font-size:24px;cursor:pointer" onclick="endLive()">✕</div>
+ <div class="livechat" id="livechat"></div>
+ <div class="liveinput"><input id="livein" placeholder="Tulis komentar…" onkeydown="if(event.key==='Enter')sendLiveChat()">
+ <button onclick="sendLiveChat()">➤</button><button onclick="openGift({live_id:${curLive.id},to:'${esc(username)}'})" style="background:linear-gradient(135deg,#f59e0b,#ff2e88)">🎁</button></div>`}
+async function sendLiveChat(){const t=$('#livein').value.trim();if(!t)return;$('#livein').value='';try{await api(`/api/live/${curLive.id}/chat`,'POST',{text:t})}catch(e){toast(e.message)}}
+function pollLive(){stopLivePoll();liveTimer=setInterval(async()=>{if(!curLive)return;
+ try{const d=await api(`/api/live/${curLive.id}/chat?after=${chatAfter}`);
+  d.chat.forEach(c=>{chatAfter=Math.max(chatAfter,c.id);const el=document.createElement('div');el.className='lc';el.innerHTML=`${avatar(c.username)}<div><b>${esc(c.username)}</b><div>${esc(c.text)}</div></div>`;const box=$('#livechat');if(box){box.appendChild(el);while(box.children.length>6)box.firstChild.remove()}});
+  const s=await api(`/api/signal?live=${curLive.id}&after=${sigAfter}`);
+  for(const sg of s.signals){sigAfter=Math.max(sigAfter,sg.id);await handleSignal(sg)}}catch(e){}},2500)}
+async function handleSignal(sg){const data=JSON.parse(sg.data||'{}');
+ if(curLive.host&&sg.kind==='join'){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.onicecandidate=e=>{if(e.candidate)api('/api/signal','POST',{live_id:curLive.id,to_id:sg.from_id,kind:'ice',data:e.candidate}).catch(()=>{})};
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  await api('/api/signal','POST',{live_id:curLive.id,to_id:sg.from_id,kind:'offer',data:offer});}
+ else if(!curLive.host&&sg.kind==='offer'&&pc){await pc.setRemoteDescription(data);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  await api('/api/signal','POST',{live_id:curLive.id,to_id:curLive.hostId,kind:'answer',data:ans});}
+ else if(sg.kind==='answer'&&pc)await pc.setRemoteDescription(data).catch(()=>{});
+ else if(sg.kind==='ice'&&pc)await pc.addIceCandidate(data).catch(()=>{});}
+function stopLivePoll(){if(liveTimer)clearInterval(liveTimer);liveTimer=null}
+async function endLive(){if(curLive&&curLive.host)await api('/api/live/stop','POST',{}).catch(()=>{});
+ if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;if(pc)pc.close();pc=null;curLive=null;stopLivePoll();go('home')}
+(async()=>{nav('home');if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins}catch(e){token=''}}loadFeed()})();
+</script></body></html>

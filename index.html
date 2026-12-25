@@ -2,7 +2,7 @@
 <title>Cgife — Hiburan • Live • Sawer Interaktif</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
+html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
 #app{max-width:480px;margin:0 auto;height:100dvh;position:relative;background:#000}
 .grad{background:linear-gradient(90deg,#ff2e88,#a855f7,#06b6d4)}
 .gradtext{background:linear-gradient(90deg,#ff2e88,#a855f7,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -10,7 +10,8 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#00
 #feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 #feed::-webkit-scrollbar{display:none}
 .slide{height:100dvh;scroll-snap-align:start;position:relative;background:#111}
-.slide video{width:100%;height:100%;object-fit:cover;display:block}
+.slide video{width:100%;height:100%;object-fit:cover;display:block;background:#1a1a22}
+.slide .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:flex-start;gap:30px;padding:20px 18px 12px;background:linear-gradient(rgba(0,0,0,.35),transparent)}
 .topbar .tab{font-size:17px;font-weight:600;color:rgba(255,255,255,.75);cursor:pointer;padding-bottom:5px}
 .topbar .tab.on{color:#fff;border-bottom:3px solid;border-image:linear-gradient(90deg,#ff2e88,#06b6d4) 1}
@@ -18,12 +19,17 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#00
 .logo{position:absolute;left:14px;top:14px;font-size:22px;font-weight:900;z-index:6}
 .rail{position:absolute;right:12px;bottom:92px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:18px}
 .rail .it{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-.rail .ic{font-size:34px;display:flex;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55));line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.rail .ic{width:38px;height:38px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5));line-height:1;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.rail .it:active .ic{transform:scale(.82)}
+.rail .it:active .avatar{transform:scale(.9)}
+.ic svg{display:block;shape-rendering:geometricPrecision}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.pop{animation:pop .38s cubic-bezier(.34,1.56,.64,1)}
 .rail .n{font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
 .rail .liked{color:#ff2e55}
-.avatar{width:50px;height:50px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;position:relative}
+.avatar{width:50px;height:50px;border-radius:50%;border:2px solid #fff;object-fit:cover;display:block;position:relative;background:#333;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .avatar .plus{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#ff2e55;color:#fff;width:19px;height:19px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
-.caption{position:absolute;left:14px;right:86px;bottom:88px;z-index:5;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.caption{position:absolute;left:14px;right:82px;bottom:88px;z-index:5;text-shadow:0 1px 5px rgba(0,0,0,.8)}
 .caption .un{font-weight:800;font-size:17px;margin-bottom:6px}
 .caption .cap{font-size:15px;line-height:1.35}
 .caption .mus{font-size:14px;margin-top:7px}
@@ -33,7 +39,10 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#00
 #nav.light{background:#fff;border-top:1px solid #eee;color:#111}
 #nav .nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;cursor:pointer;color:#fff}
 #nav.light .nv{color:#333}
-#nav .nv .ic{font-size:23px;line-height:1;display:flex}
+#nav .nv .ic{width:26px;height:26px;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+#nav .nv:active .ic{transform:scale(.8)}
+#nav .nv:active .create{transform:scale(.88)}
+#nav .create{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 #nav .nv.on{font-weight:800}
 #nav .nv.on span:last-child{border-bottom:2px solid #ff2e88;padding-bottom:1px}
 #nav .create{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;font-weight:300;box-shadow:0 4px 14px rgba(168,85,247,.55)}
@@ -65,11 +74,13 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#00
 .note{margin:14px 16px;background:#f5f7ff;border-radius:14px;padding:14px 16px;color:#445;font-size:14px;display:flex;gap:10px}
 /* SHEET */
 #sheetwrap{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
-#sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:20px 18px 26px;max-height:86dvh;overflow-y:auto}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#111;border-radius:28px 28px 0 0;padding:22px 18px 28px;max-height:88dvh;overflow-y:auto;box-shadow:0 -14px 44px rgba(0,0,0,.28);animation:sheetUp .32s cubic-bezier(.22,1,.36,1)}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
 .gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.gift{border:2px solid #f0f0f3;border-radius:16px;padding:14px 4px;text-align:center;cursor:pointer;background:#fffdf7}
-.gift.on{border-color:#ff2e88;background:#fff5f9}
-.gift .e{font-size:46px;line-height:1.15;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}.gift b{display:block;margin-top:6px;font-size:14px}.gift span{font-size:13px;color:#555}
+.gift{border:1.5px solid #f0eef5;border-radius:18px;padding:16px 4px 13px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#fbf9ff);box-shadow:0 6px 18px rgba(124,58,237,.07);transition:transform .18s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .18s}
+.gift:active{transform:scale(.94)}
+.gift.on{border-color:#ff2e88;background:linear-gradient(180deg,#fff5f9,#fdf4ff);box-shadow:0 10px 24px rgba(255,46,136,.16)}
+.gift .e{height:52px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 8px rgba(124,58,237,.18))}.gift b{display:block;margin-top:6px;font-size:14px}.gift span{font-size:13px;color:#555}
 .methods{display:flex;gap:7px;flex-wrap:nowrap;margin:10px 0 16px;flex-wrap:wrap}
 .method{flex:1;text-align:center;border:1.5px solid #e5e5ea;border-radius:11px;padding:10px 2px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
 .method.on{border-color:#ff2e88;color:#d63384}
@@ -93,7 +104,7 @@ input,textarea{width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:
 .liveinput input{flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:24px;margin:0}
 .liveinput input::placeholder{color:rgba(255,255,255,.8)}
 .liveinput button{border:0;border-radius:50%;width:50px;height:50px;font-size:23px;cursor:pointer;background:linear-gradient(135deg,#ff2e88,#7c3aed);color:#fff;flex:none}
-.flygift{position:absolute;right:26px;bottom:150px;font-size:56px;z-index:8;animation:fly 2.4s ease-out forwards;pointer-events:none}
+.flygift{position:absolute;right:22px;bottom:150px;width:64px;height:64px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));z-index:8;animation:fly 2.4s ease-out forwards;pointer-events:none}
 @keyframes fly{to{transform:translateY(-340px) rotate(-14deg) scale(1.25);opacity:0}}
 </style>
 <style>
@@ -114,14 +125,20 @@ input,textarea{width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:
 </div>
 <script>
 const API='https://cgife.temandekat62.workers.dev';
-let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',videos=[],curLive=null,liveTimer=null,chatAfter=0;
+let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',videos=[],curLive=null,liveTimer=null,chatAfter=0,nextCursor=null,feedLoading=false;
 const $=s=>document.querySelector(s);
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const GIFTUI={mawar:['🌹','Mawar','Rp2.000','#ffe4ec'],bintang:['⭐','Bintang','Rp10.000','#fff3d6'],roket:['🚀','Roket','Rp50.000','#e0f2fe'],mahkota:['👑','Mahkota','Rp100.000','#fef3c7']};
+const MUSIC=[['Suara asli',''],['Musik Ceria','musik-ceria.mp3'],['Musik Santai','musik-santai.mp3'],['Musik Semangat','musik-semangat.mp3'],['Musik Romantis','musik-romantis.mp3']];
+let musicAudio=null,musicName='';
+function playMusic(name){const t=MUSIC.find(m=>m[0]===name);if(!t||!t[1]){toast('♪ Suara asli video');return}
+ if(musicAudio&&musicName===name&&!musicAudio.paused){musicAudio.pause();toast('Musik berhenti');return}
+ if(!musicAudio)musicAudio=new Audio();musicAudio.src=API+'/music/'+t[1];musicAudio.loop=true;musicName=name;
+ musicAudio.play().then(()=>toast('♪ '+name)).catch(()=>toast('Ketuk lagi untuk memutar musik'))}
+const GIFTUI={mawar:['<svg width="50" height="50" viewBox="0 0 48 48"><path d="M24 42c0-8 1-14 4-20" stroke="#16a34a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M25 34c-6 1-10-2-11-7 5-1 9 2 11 7zm2-4c5-2 10 0 12 4-5 2-10 0-12-4z" fill="#22c55e"/><circle cx="24" cy="15" r="11" fill="#e11d48"/><path d="M24 6a9 9 0 019 9c0 6-4 10-9 10s-9-4-9-10a9 9 0 019-9z" fill="#f43f5e"/><path d="M24 10a5.5 5.5 0 015.5 5.5c0 3.4-2.4 5.5-5.5 5.5s-5.5-2.1-5.5-5.5A5.5 5.5 0 0124 10z" fill="#fb7185"/><path d="M24 13.4a2.6 2.6 0 012.6 2.6c0 1.7-1.1 2.6-2.6 2.6s-2.6-.9-2.6-2.6A2.6 2.6 0 0124 13.4z" fill="#881337"/></svg>','Mawar','Rp2.000','#ffe4ec'],bintang:['<svg width="50" height="50" viewBox="0 0 48 48"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M24 4l5.7 12.4L43 18.2l-9.8 9 2.6 13.3L24 34l-11.8 6.5L14.8 27.2l-9.8-9 13.3-1.8z" fill="url(#st)" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 10l3.4 7.6L24 31l-3.4-13.4z" fill="#fff7ed" opacity=".65"/></svg>','Bintang','Rp10.000','#fff3d6'],roket:['<svg width="50" height="50" viewBox="0 0 48 48"><path d="M24 3c6 5 9 12 9 20l-9 6-9-6c0-8 3-15 9-20z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24" cy="16" r="4.6" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6"/><path d="M15 23c-4 2-6 6-6 11l7-3zm18 0c4 2 6 6 6 11l-7-3z" fill="#f43f5e"/><path d="M20 32c1 5 2.4 8 4 12 1.6-4 3-7 4-12-2.6 1.4-5.4 1.4-8 0z" fill="#f59e0b"/><path d="M22.4 34c.6 3 1.2 4.8 1.6 6.6.4-1.8 1-3.6 1.6-6.6-1 .6-2.2.6-3.2 0z" fill="#fde68a"/></svg>','Roket','Rp50.000','#e0f2fe'],mahkota:['<svg width="52" height="50" viewBox="0 0 52 48"><defs><linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M6 36L3 14l13 9 10-16 10 16 13-9-3 22z" fill="url(#cr)" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="36" width="40" height="6" rx="3" fill="#d97706"/><circle cx="26" cy="27" r="4" fill="#e11d48"/><circle cx="14" cy="31" r="3" fill="#06b6d4"/><circle cx="38" cy="31" r="3" fill="#a855f7"/><circle cx="3" cy="12" r="3.4" fill="#fbbf24"/><circle cx="26" cy="5" r="3.8" fill="#fbbf24"/><circle cx="49" cy="12" r="3.4" fill="#fbbf24"/></svg>','Mahkota','Rp100.000','#fef3c7']};
 
 const IC={
-heart:f=>`<svg width="38" height="38" viewBox="0 0 24 24" fill="${f?'#ff2e55':'#fff'}"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>`,
+heart:f=>`<svg width="38" height="38" viewBox="0 0 24 24" fill="${f?'#ff2e55':'#fff'}"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>`,
 comment:`<svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.6 6.1-.2 1.2-.8 2.6-1.8 3.7 2.2-.2 4.2-1.1 5.6-2.2.8.2 1.7.4 2.6.4 5.5 0 10-3.6 10-8S17.5 3 12 3z"/><circle cx="8" cy="11" r="1.4" fill="#111"/><circle cx="12.5" cy="11" r="1.4" fill="#111"/><circle cx="17" cy="11" r="1.4" fill="#111"/></svg>`,
 share:`<svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M13 5.5V3l8 7-8 7v-2.6C6.5 14.4 3.6 16.4 2 20c.3-6.3 3.4-12.4 11-14.5z"/></svg>`,
 search:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg>`,
@@ -132,14 +149,16 @@ user:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circl
 wallet:`<svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2"/><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M15.5 12.5h5.5v3.5h-5.5a1.75 1.75 0 010-3.5z" fill="rgba(255,255,255,.25)"/><circle cx="17.6" cy="14.2" r="1" fill="#fff" stroke="none"/></svg>`,
 chart:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff2e88" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" opacity=".35"/><path d="M4 14l5-5 4 3 6-7"/></svg>`,
 giftS:`<svg width="26" height="26" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1" fill="#a855f7"/><rect x="5" y="13" width="14" height="8" rx="1" fill="#ff2e88"/><rect x="11" y="9" width="2" height="12" fill="#ffd166"/><circle cx="9" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/><circle cx="15" cy="6.5" r="2.4" fill="none" stroke="#ff2e88" stroke-width="1.8"/></svg>`,
+gift:`<svg width="38" height="38" viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="3.6" rx="1.2" fill="#ff2e88"/><rect x="4.6" y="13.1" width="14.8" height="7.9" rx="1.4" fill="#a855f7"/><rect x="10.9" y="9.5" width="2.2" height="11.5" fill="#ffd166"/><path d="M12 9.5C9.8 9.5 7.6 8 7.6 5.9 7.6 4.2 8.9 3 10.4 3c1.7 0 1.6 2.4 1.6 6.5zm0 0c2.2 0 4.4-1.5 4.4-3.6C16.4 4.2 15.1 3 13.6 3 11.9 3 12 5.4 12 9.5z" fill="#ffd166"/></svg>`,
+plus:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
 function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgife</span>`}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
 async function api(p,m='GET',b){const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'gagal');return d}
-function avatar(name,size){const hues=[330,265,190,20,150];const h=hues[(name||'c').charCodeAt(0)%5];return `<div class="avatar" style="background:linear-gradient(135deg,hsl(${h},85%,60%),hsl(${h+60},85%,55%))">${esc((name||'C')[0].toUpperCase())}</div>`}
+function avatar(name){return `<img class="avatar" src="${API}/api/avatar/${encodeURIComponent((name||'cgife').toLowerCase())}" alt="" loading="lazy">`}
 function nav(active,light){$('#nav').className=light?'light':'';
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['friends',IC.users,'Teman'],['create','+',''],['live',IC.live,'Live'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
- k==='create'?`<div class="nv" onclick="openUpload()"><div class="create grad">+</div></div>`:
+ k==='create'?`<div class="nv" onclick="openUpload()"><div class="create grad">${IC.plus}</div></div>`:
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
 function go(k){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
  if(k==='home'){$('#feed').style.display='block';nav('home');loadFeed()}
@@ -148,7 +167,7 @@ function go(k){document.querySelectorAll('.screen').forEach(s=>s.classList.remov
   if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
   if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
-async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode);videos=d.videos;
+async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&limit=10');videos=d.videos;nextCursor=d.next_cursor;
  const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
    ${topbar()}
    <div style="position:absolute;top:32%;left:0;right:0;text-align:center"><div style="font-size:80px">📹</div>
@@ -156,24 +175,34 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode);vide
    <button class="bigbtn" style="width:auto;padding:14px 34px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id})">Tonton Live</button></div>
    <div class="caption"><div class="un">@${esc(l.username)}</div><div class="cap">${esc(l.title)}</div></div></div>`).join('');
  $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><div style="font-size:64px">🎬</div><h2 style="color:#fff;margin:12px">Belum ada video</h2><p>Tekan + untuk upload video pertamamu</p></div></div>`);
- observeVideos();}catch(e){toast(e.message)}}
+ observeVideos();const feedEl=$('#feed');feedEl.onscroll=async()=>{if(feedLoading||!nextCursor)return;
+  if(feedEl.scrollTop+feedEl.clientHeight*2.2<feedEl.scrollHeight)return;feedLoading=true;
+  try{const d=await api('/api/feed?mode='+feedMode+'&limit=10&cursor='+nextCursor);nextCursor=d.next_cursor;
+   const start=videos.length;videos=videos.concat(d.videos);
+   feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
+ }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="toast('Pencarian segera hadir')">${IC.search}</span></div>`}
 function slide(v,i){return `<div class="slide">${topbar()}
- <video src="${API}/api/video/${v.id}/file" loop playsinline preload="${i<2?'auto':'metadata'}" onclick="this.paused?this.play():this.pause()"></video>
+ <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" onerror="this.remove()">
+ <video src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted autoplay playsinline webkit-playsinline preload="${i===0?'auto':'none'}" onclick="tapVideo(this)"></video>
  <div class="rail">
   <div class="it" onclick="followUser(${v.user_id},this)">${avatar(v.username)}${v.following?'':'<span class="plus" style="position:relative;bottom:12px;background:#ff2e55;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #000">+</span>'}</div>
   <div class="it" onclick="likeVideo(${v.id},this)"><span class="ic">${IC.heart(v.liked)}</span><span class="n">${fmt(v.likes)}</span></div>
   <div class="it" onclick="openComments(${v.id})"><span class="ic">${IC.comment}</span><span class="n">${fmt(v.comments)}</span></div>
   <div class="it" onclick="shareVideo()"><span class="ic">${IC.share}</span><span class="n">${fmt(v.views)}</span></div>
-  <div class="it" onclick="openGift({video_id:${v.id},to:'${esc(v.username)}'})"><span class="ic" style="font-size:40px">🎁</span><span class="n">Beri Hadiah</span>
-  <div class="disc">C</div></div>
+  <div class="it" onclick="openGift({video_id:${v.id},to:'${esc(v.username)}'})"><span class="ic">${IC.gift}</span><span class="n">Beri Hadiah</span>
+  <div class="disc" onclick="event.stopPropagation();playMusic('${esc(v.music||'Suara asli')}')">C</div></div>
  </div>
  <div class="caption"><div class="un">@${esc(v.username)} <span style="color:#06b6d4">✔</span></div>
- <div class="cap">${esc(v.caption)}</div><div class="mus">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
+ <div class="cap">${esc(v.caption)}</div><div class="mus" style="cursor:pointer" onclick="playMusic('${esc(v.music||'Suara asli')}')">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
 const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+' rb':n;
-function observeVideos(){const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.65});document.querySelectorAll('.slide').forEach(s=>io.observe(s))}
+function tapVideo(v){if(v.muted){v.muted=false;v.play().catch(()=>{});toast('🔊 Suara nyala')}else if(v.paused)v.play().catch(()=>{});else v.pause()}
+function observeVideos(){const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.muted=v.dataset.sound!=='1';
+   const vid=videos.find(x=>v.src.includes('/video/'+x.id+'/'));
+   (async()=>{if(vid&&await chipPlay(vid,v)){}v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+    if(vid)setTimeout(()=>chipCacheVideo(vid),4000)})()}else v.pause()}),{threshold:.65});document.querySelectorAll('.slide').forEach(s=>io.observe(s))}
 function needLogin(){if(token)return false;openAuth();return true}
-async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').classList.toggle('liked',d.liked);el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
+async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
 function shareVideo(){navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Link Cgife disalin')}
 function sheet(html){$('#sheet').innerHTML=html;$('#sheetwrap').style.display='block'}
@@ -188,15 +217,15 @@ async function openGift(ctx){if(needLogin())return;giftCtx=ctx;giftSel='mawar';
  try{const d=await api('/api/me');myCoins=d.coins}catch(e){}
  renderGift()}
 function renderGift(){sheet(`<div style="display:flex;justify-content:space-between;align-items:center">
- <div style="display:flex;gap:11px;align-items:center"><span style="font-size:34px">🎁</span><div><b style="font-size:19px">Kirim Sawer</b><div style="color:#666;font-size:14px">Saldo: ${myCoins.toLocaleString('id-ID')} Koin</div></div></div>
+ <div style="display:flex;gap:11px;align-items:center"><span style="display:flex">${IC.gift}</span><div><b style="font-size:19px">Kirim Sawer</b><div style="color:#666;font-size:14px">Saldo: ${myCoins.toLocaleString('id-ID')} Koin</div></div></div>
  <button onclick="openTopup()" style="border:0;background:#fff1f2;color:#d63384;font-weight:800;border-radius:20px;padding:9px 14px;cursor:pointer">🪙 Isi Saldo</button></div>
  <div class="gifts">${Object.entries(GIFTUI).map(([k,[e,n,p]])=>`<div class="gift ${giftSel===k?'on':''}" onclick="giftSel='${k}';renderGift()"><div class="e">${e}</div><b>${n}</b><span>${p}</span></div>`).join('')}</div>
  <b>Metode Pembayaran</b>
  <div class="methods">${['QRIS','DANA','GoPay','OVO'].map(m=>`<div class="method ${paySel===m?'on':''}" onclick="paySel='${m}';renderGift()">${m==='QRIS'?'<span style="color:#d6336c">▦ QRIS</span>':m==='DANA'?'<span style="color:#108ee9">◉ DANA</span>':m==='GoPay'?'<span style="color:#00aed6">◎ GoPay</span>':'<span style="color:#4c2a86">◉ OVO</span>'}</div>`).join('')}</div>
- <button class="bigbtn" onclick="sendGift()">Kirim Sawer 🎁</button>
+ <button class="bigbtn" onclick="sendGift()">Kirim Sawer</button>
  <p style="color:#888;font-size:13px;margin-top:11px;text-align:center">Sawer memakai koin. Isi saldo manual dulu, gateway ${paySel} resmi aktif setelah akun merchant Heri siap.</p>`)}
 async function sendGift(){try{const d=await api('/api/sawer','POST',{gift:giftSel,...giftCtx});myCoins=d.coins_left;closeSheet();toast(`🎁 ${d.gift} terkirim! Creator menerima ${rp(d.creator_rp)}`);flyGift(GIFTUI[giftSel][0])}catch(e){toast(e.message);if(/Koin kurang/.test(e.message))openTopup()}}
-function flyGift(e){const d=document.createElement('div');d.className='flygift';d.textContent=e;$('#app').appendChild(d);setTimeout(()=>d.remove(),2500)}
+function flyGift(e){const d=document.createElement('div');d.className='flygift';d.innerHTML=e;$('#app').appendChild(d);setTimeout(()=>d.remove(),2500)}
 function openTopup(){sheet(`<h3>🪙 Isi Saldo Koin</h3><p style="color:#666;margin:8px 0">Pilih paket, bayar manual ke admin (${paySel}), koin masuk setelah ACC Heri62.</p>
  ${[[100,10000],[300,30000],[1000,100000],[2500,250000]].map(([c,p])=>`<div class="menurow" onclick="doTopup(${c})"><span style="font-size:28px">🪙</span><b style="flex:1">${c.toLocaleString('id-ID')} Koin</b><span>${rp(p)}</span></div>`).join('')}`)}
 async function doTopup(coins){try{const d=await api('/api/topup','POST',{coins,method:paySel});sheet(`<div style="text-align:center;padding:14px"><div style="font-size:56px">🧾</div><h3>Topup tercatat</h3><p style="color:#666;margin:10px">${d.note}</p><button class="bigbtn" onclick="closeSheet()">Siap</button></div>`)}catch(e){toast(e.message)}}
@@ -233,6 +262,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
  <div class="menurow" onclick="openUpload()"><span>🎬</span><b style="flex:1">Upload Video</b><span>›</span></div>
  <div class="menurow" onclick="go('live')"><span>📹</span><b style="flex:1">Live & Sawer</b><span>›</span></div>
+ <div class="menurow" onclick="openChip()"><span>🧩</span><b style="flex:1">Chip Cache — server gratis Cgife</b><span style="color:#7c3aed;font-weight:800">${chipOn()?'Aktif':'Mati'}</span><span>›</span></div>
  ${d.owner?`<div class="menurow" onclick="openAdmin()"><span>🛡️</span><b style="flex:1">Admin Heri62 — ACC Topup/Penarikan</b><span>›</span></div>`:''}
  <div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`}catch(e){toast(e.message)}}
 async function openAdmin(){try{const d=await api('/api/admin/pending');
@@ -250,15 +280,107 @@ function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p styl
  <button class="bigbtn btn-soft" style="margin-top:10px;color:#7c3aed" onclick="doAuth('register')">Daftar — bonus 200 koin</button>`)}
 async function doAuth(kind){try{const d=await api('/api/'+kind,'POST',{username:$('#au').value,name:$('#an').value,password:$('#ap').value});
  token=d.token;localStorage.cgife_token=token;me=d.user;closeSheet();toast('Selamat datang di Cgife, @'+me.username);go('home')}catch(e){toast(e.message)}}
+function previewMusic(){playMusic($('#upmus').value)}
+let editFile=null,editURL='';
+function openEditor(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu untuk diedit');editFile=f;editURL=URL.createObjectURL(f);
+ sheet(`<h3>✂️ Edit Video</h3>
+ <video id="edvid" src="${editURL}" controls playsinline style="width:100%;max-height:300px;border-radius:16px;background:#000;margin:12px 0"></video>
+ <label style="font-weight:700">Potong mulai (detik)</label><input id="edstart" type="number" min="0" value="0">
+ <label style="font-weight:700">Potong selesai (detik, 0 = sampai akhir)</label><input id="edend" type="number" min="0" value="0">
+ <label style="font-weight:700">Teks di video</label><input id="edtext" placeholder="Tulis teks…">
+ <label style="font-weight:700">Filter</label>
+ <select id="edfilter" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff" onchange="document.querySelector('#edvid').style.filter=this.value">
+ <option value="none">Normal</option><option value="saturate(1.6) contrast(1.1)">Cerah</option><option value="sepia(.55) saturate(1.3)">Hangat</option><option value="grayscale(1) contrast(1.15)">Hitam Putih</option><option value="hue-rotate(35deg) saturate(1.5)">Neon</option></select>
+ <label style="font-weight:700">♪ Musik</label>
+ <select id="edmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option>${m[0]}</option>`).join('')}</select>
+ <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="playMusic(document.querySelector('#edmus').value)">▶ Dengar Musik</button>
+ <label style="font-weight:700">Sampul dari detik ke</label><input id="edcover" type="number" min="0" value="1">
+ <input id="edcap" placeholder="Caption #fyp #cgife">
+ <button class="bigbtn" id="edbtn" onclick="renderEdit()">Render & Posting Hasil Edit</button>
+ <p style="color:#888;font-size:13px;margin-top:9px">Render berjalan selama durasi potongan video.</p>`)}
+async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
+ try{const v=$('#edvid');await new Promise(r=>{if(v.readyState>=1)r();else v.onloadedmetadata=r});
+  const start=Math.max(0,+$('#edstart').value||0);let end=+$('#edend').value||v.duration;end=Math.min(end,v.duration);
+  if(end-start<0.5)throw new Error('Potongan terlalu pendek');
+  const W=540,H=Math.round(540*v.videoHeight/Math.max(1,v.videoWidth))||960;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const stream=c.captureStream(30);
+  let audioCtx=null;const mus=MUSIC.find(m=>m[0]===$('#edmus').value);
+  try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();const dest=audioCtx.createMediaStreamDestination();
+   const vs=audioCtx.createMediaElementSource(v);vs.connect(dest);
+   if(mus&&mus[1]){const ma=new Audio(API+'/music/'+mus[1]);ma.crossOrigin='anonymous';ma.loop=true;
+    const ms=audioCtx.createMediaElementSource(ma);const g=audioCtx.createGain();g.gain.value=.55;ms.connect(g);g.connect(dest);ma.play().catch(()=>{});v._ma=ma}
+   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+  const mime=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm';
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const parts=[];
+  rec.ondataavailable=e=>parts.push(e.data);
+  const done=new Promise(r=>rec.onstop=r);
+  v.currentTime=start;await new Promise(r=>v.onseeked=r);
+  const filter=$('#edfilter').value,text=$('#edtext').value.trim();
+  rec.start(500);await v.play();
+  const t0=performance.now();
+  await new Promise(res=>{const draw=()=>{x.filter=filter;x.drawImage(v,0,0,W,H);x.filter='none';
+    if(text){x.font='900 44px Arial';x.textAlign='center';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,W/2,H-70,W-40);x.fillStyle='#fff';x.fillText(text,W/2,H-70,W-40)}
+    btn.textContent='Merender… '+Math.round((performance.now()-t0)/1000)+' dtk';
+    if(v.currentTime>=end||v.ended)return res();requestAnimationFrame(draw)};draw()});
+  v.pause();if(v._ma)v._ma.pause();rec.stop();await done;if(audioCtx)audioCtx.close();
+  const blob=new Blob(parts,{type:mime});
+  // sampul
+  let poster='';try{v.currentTime=Math.min(+$('#edcover').value||1,v.duration);await new Promise(r=>v.onseeked=r);
+   x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.72).split(',')[1]}catch(e){}
+  btn.textContent='Mengunggah hasil edit…';
+  await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster);
+  closeSheet();toast('✅ Video hasil edit tayang');go('home');
+ }catch(e){toast(e.message);btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
+async function uploadBlob(blob,caption,music,poster){const CH=800000,chunks=Math.ceil(blob.size/CH);
+ const s=await api('/api/upload/start','POST',{caption,music,mime:blob.type,size:blob.size,chunks});
+ for(let i=0;i<chunks;i++){const buf=await blob.slice(i*CH,(i+1)*CH).arrayBuffer();let bin='';const u=new Uint8Array(buf);
+  for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
+  for(let t=0;;t++){try{await api('/api/upload/chunk','POST',{video_id:s.video_id,idx:i,data:btoa(bin)});break}catch(e){if(t>=4)throw e;await new Promise(r=>setTimeout(r,1500))}}}
+ if(poster)await api('/api/upload/poster','POST',{video_id:s.video_id,data:poster}).catch(()=>{});
+ return s.video_id}
+/* CHIP CACHE — potongan video di HP penonton yang setuju */
+const chipOn=()=>localStorage.cgife_chip==='1';
+function chipDB(){return new Promise((res,rej)=>{const r=indexedDB.open('cgife-chip',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('chunks');r.onsuccess=()=>res(r.result);r.onerror=rej})}
+async function chipPut(key,blob){const db=await chipDB();return new Promise(res=>{const tx=db.transaction('chunks','readwrite');tx.objectStore('chunks').put(blob,key);tx.oncomplete=res})}
+async function chipGet(key){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
+async function chipKeys(){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
+async function chipCacheVideo(v){if(!chipOn()||!v||v.size>30*1048576)return;
+ try{if(await chipGet('v'+v.id))return;const r=await fetch(API+'/api/video/'+v.id+'/file');if(!r.ok)return;
+  await chipPut('v'+v.id,await r.blob());chipHeartbeat()}catch(e){}}
+async function chipHeartbeat(){if(!chipOn()||!token)return;try{const keys=await chipKeys();
+ const vids=keys.map(k=>+String(k).slice(1)).filter(Boolean);
+ const d=await api('/api/chip/heartbeat','POST',{videos:vids});window._chipPeers=d.peers}catch(e){}}
+async function chipPlay(v,el){if(!chipOn())return false;const b=await chipGet('v'+v.id).catch(()=>null);
+ if(b){el.src=URL.createObjectURL(b);el.dataset.chip='1';return true}return false}
+function openChip(){sheet(`<div style="text-align:center"><div style="font-size:52px">🧩</div>
+ <h3 style="font-size:22px">Chip Cache Cgife</h3>
+ <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgife: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Kalau chip tidak ada, otomatis ambil dari CDN.</p>
+ <div id="chipstat" style="background:#f5f3ff;border-radius:16px;padding:14px;margin:12px 0">Memuat…</div>
+ <button class="bigbtn" onclick="toggleChip()">${chipOn()?'Matikan Chip Cache':'Aktifkan Chip Cache'}</button>
+ <p style="color:#888;font-size:13px;margin-top:11px">Hanya video yang kamu tonton, maks 30MB per video. Bisa dimatikan kapan saja, tidak menghapus video siapa pun.</p></div>`);
+ chipKeys().then(async keys=>{let total=0;for(const k of keys){const b=await chipGet(k);total+=b?b.size:0}
+  const el=document.querySelector('#chipstat');if(el)el.innerHTML=`🧩 <b>${keys.length} video</b> tersimpan di chip HP ini • <b>${(total/1048576).toFixed(1)} MB</b><br><span style="color:#666">Status: ${chipOn()?'Aktif ✔':'Nonaktif'}</span>`}).catch(()=>{})}
+function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'🧩 Chip Cache aktif':'Chip Cache mati');chipHeartbeat();openChip()}
 function openUpload(){if(needLogin())return;sheet(`<h3>🎬 Upload Video</h3>
- <input id="upfile" type="file" accept="video/*"><input id="upcap" placeholder="Caption #fyp #cgife"><input id="upmus" placeholder="Musik (opsional)">
- <button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Maks 15MB, video vertikal paling bagus.</p>`)}
-async function doUpload(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu');if(f.size>15*1024*1024)return toast('Maks 15MB');
+ <input id="upfile" type="file" accept="video/*"><input id="upcap" placeholder="Caption #fyp #cgife">
+ <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
+ <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option>${m[0]}</option>`).join('')}</select>
+ <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
+ <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video (potong, teks, filter, sampul)</button>
+ <button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.</p>`)}
+async function doUpload(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu');if(f.size>300*1024*1024)return toast('Maks 300MB, kompres dulu videonya');
  const btn=$('#upbtn');btn.disabled=true;btn.textContent='Mengunggah…';
- try{const CH=200000,chunks=Math.ceil(f.size/CH);
+ try{const CH=800000,chunks=Math.ceil(f.size/CH);
  const s=await api('/api/upload/start','POST',{caption:$('#upcap').value||'Video Cgife #fyp #cgife',music:$('#upmus').value,mime:f.type,size:f.size,chunks});
  for(let i=0;i<chunks;i++){const buf=await f.slice(i*CH,(i+1)*CH).arrayBuffer();let bin='';const u=new Uint8Array(buf);for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
-  await api('/api/upload/chunk','POST',{video_id:s.video_id,idx:i,data:btoa(bin)});btn.textContent=`Mengunggah ${Math.round((i+1)/chunks*100)}%`}
+  for(let t=0;;t++){try{await api('/api/upload/chunk','POST',{video_id:s.video_id,idx:i,data:btoa(bin)});break}catch(e){if(t>=4)throw e;await new Promise(r=>setTimeout(r,1500))}}
+  btn.textContent=`Mengunggah ${Math.round((i+1)/chunks*100)}% (${(f.size/1048576).toFixed(0)}MB)`}
+ try{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=url;
+  await new Promise((res,rej)=>{v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=res;v.onerror=rej;setTimeout(rej,8000)});
+  const c=document.createElement('canvas');c.width=360;c.height=Math.round(360*v.videoHeight/Math.max(1,v.videoWidth))||640;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  await api('/api/upload/poster','POST',{video_id:s.video_id,data:c.toDataURL('image/jpeg',.72).split(',')[1]});URL.revokeObjectURL(url)}catch(e){}
  closeSheet();toast('✅ Video tayang di Cgife');go('home')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Posting Video'}}
 /* LIVE */
 let pc=null,localStream=null,sigAfter=0;

@@ -11,13 +11,34 @@ html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Robot
 #feed::-webkit-scrollbar{display:none}
 .slide{width:100%;height:100dvh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden}
 .slide video{position:absolute;inset:0;width:100%!important;height:100%!important;min-width:100%;min-height:100%;object-fit:cover!important;object-position:center center;display:block;background:#000;filter:contrast(1.06) saturate(1.1)}
-.slide .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
+.slide .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:1;pointer-events:none;transition:opacity .35s}
+.slide.playing .poster{opacity:0}
+.slide .vspin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;z-index:2;pointer-events:none;animation:vspin .8s linear infinite}
+.slide.playing .vspin{display:none}
+@keyframes vspin{to{transform:rotate(360deg)}}
+.slide .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);z-index:2;display:none;align-items:center;justify-content:center;pointer-events:none}
+.slide .vplay svg{margin-left:5px}
+.slide.paused .vplay{display:flex}
+.slide.paused .vspin{display:none}
+.slide .sndbtn{position:absolute;top:62px;right:14px;z-index:6;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:9px 14px 9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.slide .sndbtn:active{transform:scale(.94)}
+.slide .sndbtn.on{background:linear-gradient(90deg,#ff2e88,#a855f7);border-color:rgba(255,255,255,.85)}
+.slide .vctrl{position:absolute;left:14px;right:14px;bottom:98px;z-index:7;display:flex;align-items:center;gap:8px}
+.slide .vtime{font-size:12.5px;font-weight:700;text-shadow:0 1px 4px #000;background:rgba(0,0,0,.4);border-radius:999px;padding:5px 10px}
+.slide .vctrl .sp{flex:1}
+.slide .vpill{background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px}
+.slide .vpill:active{transform:scale(.93)}
+.slide .vpill.on{background:linear-gradient(90deg,#ff2e88,#a855f7);border-color:rgba(255,255,255,.85)}
+.slide .seek{position:absolute;left:0;right:0;bottom:70px;height:26px;z-index:8;cursor:pointer;touch-action:none}
+.slide .seek .track{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.32)}
+.slide .seek .fill{position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,#ff2e88,#a855f7,#06b6d4)}
+.slide .seek .knob{position:absolute;bottom:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.6);left:0}
 .topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:flex-start;gap:30px;padding:20px 18px 12px;background:linear-gradient(rgba(0,0,0,.35),transparent)}
 .topbar .tab{font-size:17px;font-weight:600;color:rgba(255,255,255,.75);cursor:pointer;padding-bottom:5px}
 .topbar .tab.on{color:#fff;border-bottom:3px solid;border-image:linear-gradient(90deg,#ff2e88,#06b6d4) 1}
 .topbar .search{position:absolute;right:16px;font-size:22px;cursor:pointer}
 .logo{position:absolute;left:14px;top:14px;font-size:22px;font-weight:900;z-index:6}
-.rail{position:absolute;right:12px;bottom:92px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rail{position:absolute;right:12px;bottom:138px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:16px}
 .rail .it{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .rail .ic{width:32px;height:32px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5));line-height:1;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .rail .it:active .ic{transform:scale(.82)}
@@ -29,7 +50,7 @@ html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Robot
 .rail .liked{color:#ff2e55}
 .avatar{width:44px;height:44px;border-radius:50%;border:2px solid #fff;object-fit:cover;display:block;position:relative;background:#333;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .avatar .plus{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#ff2e55;color:#fff;width:19px;height:19px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
-.caption{position:absolute;left:14px;right:82px;bottom:88px;z-index:5;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.caption{position:absolute;left:14px;right:82px;bottom:138px;z-index:5;text-shadow:0 1px 5px rgba(0,0,0,.8)}
 .caption .un{font-weight:800;font-size:17px;margin-bottom:6px}
 .caption .cap{font-size:15px;line-height:1.35}
 .caption .mus{font-size:14px;margin-top:7px}
@@ -162,7 +183,7 @@ function nav(active,light){$('#nav').className=light?'light':'';
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
 function go(k){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
  if(k==='home'){$('#feed').style.display='block';nav('home');loadFeed()}
- else{$('#feed').style.display='none';
+ else{$('#feed').style.display='none';pauseAllVideos();
   if(k==='wallet'){$('#scr-wallet').classList.add('on');nav('profile',1);loadWallet()}
   if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
@@ -182,9 +203,15 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
-function slide(v,i){return `<div class="slide">${topbar()}
- <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" onerror="this.remove()">
- <video src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted autoplay playsinline webkit-playsinline preload="${i===0?'auto':'none'}" onclick="tapVideo(this)"></video>
+function slide(v,i){return `<div class="slide" data-vid="${v.id}">${topbar()}
+ <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>1?'loading="lazy"':''} onerror="this.remove()">
+ <video ${i===0?`src="${API}/api/video/${v.id}/file" autoplay`:''} data-src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="metadata" disablepictureinpicture onclick="tapVideo(this)"></video>
+ <div class="vspin"></div><div class="vplay"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
+ <div class="sndbtn" onclick="event.stopPropagation();toggleSound(this)"></div>
+ <div class="vctrl"><span class="vtime">0:00 / 0:00</span><span class="sp"></span>
+  <span class="vpill vspeed" onclick="event.stopPropagation();cycleSpeed(this)">1x</span>
+  <span class="vpill vloop on" onclick="event.stopPropagation();toggleLoop(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M17 3l4 4-4 4"/><path d="M3 11a8 8 0 0114-4M7 21l-4-4 4-4"/><path d="M21 13a8 8 0 01-14 4"/></svg>Ulangi</span></div>
+ <div class="seek"><div class="track"></div><div class="fill"></div><div class="knob"></div></div>
  <div class="rail">
   <div class="it" onclick="followUser(${v.user_id},this)">${avatar(v.username)}${v.following?'':'<span class="plus" style="position:relative;bottom:12px;background:#ff2e55;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #000">+</span>'}</div>
   <div class="it" onclick="likeVideo(${v.id},this)"><span class="ic">${IC.heart(v.liked)}</span><span class="n">${fmt(v.likes)}</span></div>
@@ -196,11 +223,85 @@ function slide(v,i){return `<div class="slide">${topbar()}
  <div class="caption"><div class="un">@${esc(v.username)} <span style="color:#06b6d4">✔</span></div>
  <div class="cap">${esc(v.caption)}</div><div class="mus" style="cursor:pointer" onclick="playMusic('${esc(v.music||'Suara asli')}')">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
 const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+' rb':n;
-function tapVideo(v){if(v.muted){v.muted=false;v.play().catch(()=>{});toast('🔊 Suara nyala')}else if(v.paused)v.play().catch(()=>{});else v.pause()}
-function observeVideos(){const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.muted=v.dataset.sound!=='1';
-   const vid=videos.find(x=>v.src.includes('/video/'+x.id+'/'));
-   (async()=>{if(vid&&await chipPlay(vid,v)){}v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
-    if(vid)setTimeout(()=>chipCacheVideo(vid),4000)})()}else v.pause()}),{threshold:.65});document.querySelectorAll('.slide').forEach(s=>io.observe(s))}
+const SND_OFF='<svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Ketuk suara</span>';
+const SND_ON='<svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.5 9.2a4 4 0 010 5.6M18.2 6.8a7.4 7.4 0 010 10.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>Suara nyala</span>';
+function updateSoundBtn(s){const v=s.querySelector('video'),b=s.querySelector('.sndbtn');if(!v||!b)return;
+ const on=!v.muted&&v.volume>0;b.innerHTML=on?SND_ON:SND_OFF;b.classList.toggle('on',on)}
+function toggleSound(btn){const s=btn.closest('.slide'),v=s.querySelector('video');
+ if(v.muted||v.paused){soundOn=true;v.dataset.sound='1';v.muted=false;v.volume=1;v.dataset.want='1';s.classList.remove('paused');
+   ensureSrc(v).then(()=>v.play().then(()=>toast('🔊 Suara nyala')).catch(()=>{v.muted=true;v.dataset.sound='0';updateSoundBtn(s);v.play().catch(()=>{})}))}
+ else{soundOn=false;v.dataset.sound='0';v.muted=true;toast('🔇 Suara mati')}
+ updateSoundBtn(s)}
+function tapVideo(v){const s=v.closest('.slide');
+ if(v.paused){soundOn=true;v.dataset.sound='1';v.muted=false;v.volume=1;s.classList.remove('paused');
+   v.play().then(()=>toast('🔊 Suara nyala')).catch(()=>{v.muted=true;v.dataset.sound='0';updateSoundBtn(s);v.play().catch(()=>s.classList.add('paused'))});}
+ else if(v.muted){soundOn=true;v.dataset.sound='1';v.muted=false;v.volume=1;toast('🔊 Suara nyala')}
+ else{v.dataset.want='0';v.pause()}
+ updateSoundBtn(s)}
+let feedIO=null,nearIO=null,curSlide=null,soundOn=false,playSpeed=1,loopOn=true;
+const fmtT=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;
+ return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(d).padStart(2,'0')};
+function updateSeek(s){const v=s.querySelector('video');if(!v)return;
+ const dur=v.duration||0,pct=dur?Math.min(100,v.currentTime/dur*100):0;
+ const f=s.querySelector('.seek .fill'),k=s.querySelector('.seek .knob'),t=s.querySelector('.vtime');
+ if(f)f.style.width=pct+'%';if(k)k.style.left=pct+'%';
+ if(t)t.textContent=fmtT(v.currentTime)+' / '+fmtT(dur)}
+function cycleSpeed(el){playSpeed=playSpeed===1?1.5:playSpeed===1.5?2:1;
+ document.querySelectorAll('.slide video').forEach(v=>v.playbackRate=playSpeed);
+ document.querySelectorAll('.vspeed').forEach(b=>{b.textContent=String(playSpeed).replace('.',',')+'x';
+  b.classList.toggle('on',playSpeed!==1)});toast('⏩ Kecepatan '+String(playSpeed).replace('.',',')+'x')}
+function toggleLoop(el){loopOn=!loopOn;
+ document.querySelectorAll('.slide video').forEach(v=>v.loop=loopOn);
+ document.querySelectorAll('.vloop').forEach(b=>b.classList.toggle('on',loopOn));
+ toast(loopOn?'🔁 Ulangi nyala':'Ulangi mati')}
+function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.closest('.slide');
+ v.volume=1;v.playbackRate=playSpeed;v.loop=loopOn;updateSoundBtn(s);updateSeek(s);
+ const sb=s.querySelector('.vspeed');if(sb){sb.textContent=String(playSpeed).replace('.',',')+'x';sb.classList.toggle('on',playSpeed!==1)}
+ const lb=s.querySelector('.vloop');if(lb)lb.classList.toggle('on',loopOn);
+ v.addEventListener('timeupdate',()=>updateSeek(s));
+ v.addEventListener('loadedmetadata',()=>updateSeek(s));
+ v.addEventListener('durationchange',()=>updateSeek(s));
+ const seek=s.querySelector('.seek');
+ if(seek){let dragging=false;
+  const seekTo=e=>{const r=seek.getBoundingClientRect();
+   const ratio=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+   if(v.duration){v.currentTime=ratio*v.duration;updateSeek(s)}};
+  seek.addEventListener('pointerdown',e=>{e.stopPropagation();dragging=true;
+   try{seek.setPointerCapture(e.pointerId)}catch(_){}seekTo(e)});
+  seek.addEventListener('pointermove',e=>{if(dragging)seekTo(e)});
+  seek.addEventListener('pointerup',e=>{dragging=false;seekTo(e);
+   if(v.dataset.want==='1')v.play().catch(()=>{})});
+  seek.addEventListener('click',e=>e.stopPropagation())}
+ v.addEventListener('volumechange',()=>updateSoundBtn(s));
+ v.addEventListener('playing',()=>{s.classList.add('playing');s.classList.remove('paused');updateSoundBtn(s)});
+ v.addEventListener('pause',()=>{if(v.dataset.want==='1'&&s===curSlide)s.classList.add('paused')});
+ v.addEventListener('error',()=>{if(v.dataset.want==='1'&&!v.dataset.retried){v.dataset.retried='1';
+   setTimeout(()=>{if(v.dataset.want==='1'){const t=v.currentTime||0;v.load();if(t>1)v.currentTime=t;playVisible(v)}},1200)}});}
+async function ensureSrc(v){if(v.getAttribute('src'))return;
+ const vid=videos.find(x=>String(x.id)===v.closest('.slide').dataset.vid);
+ if(vid){const ok=await Promise.race([chipPlay(vid,v),new Promise(r=>setTimeout(()=>r(false),250))]);
+   if(ok)return}
+ if(!v.getAttribute('src'))v.src=v.dataset.src}
+function playVisible(v){v.dataset.want='1';v.volume=1;v.muted=!soundOn;v.dataset.sound=soundOn?'1':'0';updateSoundBtn(v.closest('.slide'));
+ ensureSrc(v).then(()=>{if(v.dataset.want!=='1')return;
+  v.play().catch(()=>{soundOn=false;v.muted=true;v.dataset.sound='0';
+   v.play().catch(()=>{const s=v.closest('.slide');if(s===curSlide)s.classList.add('paused')})})})}
+function observeVideos(){if(feedIO)feedIO.disconnect();if(nearIO)nearIO.disconnect();
+ document.querySelectorAll('.slide video').forEach(wireVideo);
+ // slide berikutnya: siapkan metadata saja, jangan unduh semua video sekaligus
+ nearIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+   const v=e.target.querySelector('video');if(v&&!v.getAttribute('src')&&e.target!==curSlide)ensureSrc(v)}),
+   {root:$('#feed'),rootMargin:'60% 0px 60% 0px'});
+ feedIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;
+   if(e.isIntersecting&&e.intersectionRatio>=.6){curSlide=e.target;playVisible(v);
+     const vid=videos.find(x=>String(x.id)===e.target.dataset.vid);
+     if(vid)setTimeout(()=>{if(curSlide===e.target)chipCacheVideo(vid)},20000)}
+   else if(v.dataset.want==='1'){v.dataset.want='0';v.pause();
+     e.target.classList.remove('paused')}}),{root:$('#feed'),threshold:[0,.6]});
+ document.querySelectorAll('.slide').forEach(s=>{feedIO.observe(s);nearIO.observe(s)})}
+function pauseAllVideos(){document.querySelectorAll('.slide video').forEach(v=>{v.dataset.want='0';v.pause()})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAllVideos();
+ else if(curSlide&&$('#feed').style.display!=='none'){const v=curSlide.querySelector('video');if(v)playVisible(v)}});
 function needLogin(){if(token)return false;openAuth();return true}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
@@ -356,14 +457,26 @@ function chipDB(){return new Promise((res,rej)=>{const r=indexedDB.open('cgife-c
 async function chipPut(key,blob){const db=await chipDB();return new Promise(res=>{const tx=db.transaction('chunks','readwrite');tx.objectStore('chunks').put(blob,key);tx.oncomplete=res})}
 async function chipGet(key){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
 async function chipKeys(){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
-async function chipCacheVideo(v){if(!chipOn()||!v||v.size>30*1048576)return;
- try{if(await chipGet('v'+v.id))return;const ks=await chipKeys();let tot=0;for(const k of ks){const b=await chipGet(k);tot+=b?b.size:0}if(tot+v.size>200*1048576)return;const r=await fetch(API+'/api/video/'+v.id+'/file');if(!r.ok)return;
-  await chipPut('v'+v.id,await r.blob());chipHeartbeat()}catch(e){}}
+async function chipDel(key){const db=await chipDB();return new Promise(res=>{const tx=db.transaction('chunks','readwrite');tx.objectStore('chunks').delete(key);tx.oncomplete=res;tx.onerror=res})}
+async function chipCacheVideo(v){if(!chipOn()||!v||!v.size||v.size>30*1048576)return;
+ const conn=navigator.connection;if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
+ try{const have=await chipGet('v'+v.id);if(have&&have.size===v.size)return;if(have)await chipDel('v'+v.id);
+  const ks=await chipKeys();let tot=0;for(const k of ks){const b=await chipGet(k);tot+=b?b.size:0}if(tot+v.size>200*1048576)return;
+  // unduh per potongan 1MB pelan-pelan di latar, berhenti bila penonton pindah video
+  const parts=[];for(let a=0;a<v.size;a+=1048576){
+   if(document.hidden||!curSlide||curSlide.dataset.vid!==String(v.id))return;
+   const r=await fetch(API+'/api/video/'+v.id+'/file',{headers:{range:`bytes=${a}-${Math.min(a+1048575,v.size-1)}`}});
+   if(!r.ok)return;parts.push(await r.blob());
+   await new Promise(r2=>setTimeout(r2,600))}
+  const blob=new Blob(parts,{type:v.mime||'video/mp4'});
+  if(blob.size!==v.size)return;
+  await chipPut('v'+v.id,blob);chipHeartbeat()}catch(e){}}
 async function chipHeartbeat(){if(!chipOn()||!token)return;try{const keys=await chipKeys();
  const vids=keys.map(k=>+String(k).slice(1)).filter(Boolean);
  const d=await api('/api/chip/heartbeat','POST',{videos:vids});window._chipPeers=d.peers}catch(e){}}
 async function chipPlay(v,el){if(!chipOn())return false;const b=await chipGet('v'+v.id).catch(()=>null);
- if(b){el.src=URL.createObjectURL(b);el.dataset.chip='1';return true}return false}
+ if(b&&b.size===v.size){el.src=URL.createObjectURL(b);el.dataset.chip='1';return true}
+ if(b)chipDel('v'+v.id).catch(()=>{});return false}
 function openChip(){if(!document.querySelector('#scr-profile').classList.contains('on'))return;sheet(`<div style="text-align:center"><div style="font-size:34px">🧩</div>
  <h3 style="font-size:22px">Chip Cache Cgife</h3>
  <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgife: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Kalau chip tidak ada, otomatis ambil dari CDN.</p>

@@ -267,14 +267,20 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 /* FULL VIDEO 9:16 seperti referensi TikTok (Heri 26 Des 2026): film landscape lama
    ter-encode 720x1280 dengan blur besar di file; crop tengah memenuhi layar. */
 .slide.fullcrop video,.slide.fullcrop .poster{transform:scale(3.16) translateZ(0);transform-origin:center center}
-.rail{right:8px;bottom:118px;gap:17px}
+.rail{right:8px;bottom:86px;gap:15px}
 .rail .ic{width:40px;height:40px;background:none;border:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 .rail .ic svg{width:34px;height:34px}
 .rail .it:active .ic{transform:scale(.86);background:none}
 .rail .avatar{width:48px;height:48px}
 .rail .n{font-size:12px;font-weight:700}
-.caption{bottom:118px;right:70px}
-.slide .vctrl{bottom:84px}
+/* Caption kecil rapi seperti TikTok (Heri 26 Des 2026): nama pembuat turun ke
+   bawah, deskripsi maks 2 baris font kecil, ketuk untuk buka penuh. */
+.caption{bottom:82px;right:72px;left:12px}
+.caption .un{font-size:15px;font-weight:700;margin-bottom:3px}
+.caption .cap{font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.94);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.caption .cap.open{-webkit-line-clamp:unset}
+.caption .mus{font-size:11.5px;margin-top:4px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .vctrl{bottom:auto;top:54px;left:12px;right:auto}
 .slide .sndbtn{top:56px}
 </style></head><body><div id="app">
 <div id="feed"></div>
@@ -283,12 +289,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-7</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-11</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-9';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-11';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -384,8 +390,8 @@ function slide(v,i){const full=v.username==='cgife.movie'&&/^🎬/.test(v.captio
   <div class="it" onclick="openGift({video_id:${v.id},to:'${esc(v.username)}'})"><span class="ic">${IC.gift}</span><span class="n">Beri Hadiah</span>
   <div class="disc" onclick="event.stopPropagation();playMusic('${esc(v.music||'Suara asli')}')">C</div></div>
  </div>
- <div class="caption"><div class="un">@${esc(v.username)} <span style="color:#06b6d4">✔</span></div>
- <div class="cap">${esc(v.caption)}</div><div class="mus" style="cursor:pointer" onclick="playMusic('${esc(v.music||'Suara asli')}')">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
+ <div class="caption">${v.boost_weight?'<div style="display:inline-block;background:rgba(0,0,0,.55);color:#ffd60a;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin-bottom:3px">Promosi</div>':''}<div class="un">@${esc(v.username)} <span style="color:#06b6d4">✔</span></div>
+ <div class="cap" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(v.caption)}</div><div class="mus" style="cursor:pointer" onclick="playMusic('${esc(v.music||'Suara asli')}')">♪ ${esc(v.music||'Suara asli')}</div></div></div>`}
 const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+' rb':n;
 const SND_OFF='<svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Ketuk suara</span>';
 const SND_ON='<svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M15.5 9.2a4 4 0 010 5.6M18.2 6.8a7.4 7.4 0 010 10.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>Suara nyala</span>';
@@ -803,9 +809,9 @@ async function loadStudio(){if(needLogin()){go('home');return}
   <div class="sec">Video Saya</div>
   ${d.videos.length?d.videos.map(v=>{const sch=v.publish_at&&v.publish_at>d.now;
     return `<div class="strow"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-    <div style="flex:1;min-width:0"><div class="cap2">${esc(v.caption)}${sch?'<span class="stbadge">Terjadwal</span>':''}</div>
+    <div style="flex:1;min-width:0"><div class="cap2">${esc(v.caption)}${sch?'<span class="stbadge">Terjadwal</span>':''}${v.boost_ends?'<span class="stbadge" style="background:#ffd60a;color:#111">Boost s.d. '+fmtDate(v.boost_ends)+'</span>':''}</div>
     <div class="meta">▶ ${fmtFull(v.views)} tayangan • ♥ ${fmtFull(v.likes)} • 💬 ${fmtFull(v.comments)} • Sawer ${rp(v.gift_rp)}<br>${sch?'Tayang '+fmtDate(v.publish_at):'Tayang '+fmtDate(v.publish_at||v.created)} • ♪ ${esc(v.music||'Suara asli')}</div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="stbtn" onclick="editStudioVideo(${v.id})">Edit / Jadwal</button>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="stbtn" style="background:#111;color:#ffd60a" onclick="openBoost(${v.id})">Boost</button><button class="stbtn" onclick="editStudioVideo(${v.id})">Edit / Jadwal</button>
     <button class="stbtn red" onclick="deleteStudioVideo(${v.id})">Hapus</button></div></div></div>`}).join('')
    :'<p style="color:#888;padding:8px 16px 30px">Belum ada video. Upload video pertamamu, statistiknya tampil di sini.</p>'}
   <div style="height:30px"></div>`;
@@ -828,6 +834,21 @@ async function saveStudioVideo(id){const cap=$('#stcap').value.trim();if(!cap)re
  try{const d=await api('/api/creator/video/'+id,'PUT',{caption:cap,music:$('#stmus').value,publish_at:pub>nowS()?pub:0});
   closeSheet();toast(d.scheduled?'🗓️ Terjadwal tayang '+fmtDate(d.video.publish_at):'✅ Video diperbarui');loadStudio();loadFeed()}
  catch(e){toast(e.message)}}
+let boostSel='populer',boostVid=0,boostPkgs=null;
+async function openBoost(id){boostVid=id;const v=studioVideos.find(x=>x.id===id);
+ try{const d=await api('/api/boosts');boostPkgs=d.packages;myCoins=(await api('/api/me')).coins;
+  const mine=d.boosts.filter(b=>b.video_id===id);
+  sheet(`<h3>Boost Video</h3>
+  <p style="color:#666;font-size:13px;margin:6px 0">Promosi sah: video ditampilkan lebih sering di feed <b>Untuk Kamu</b> dengan label Promosi. Tayangan, suka, dan pengikut dari penonton asli, bukan bot. Hasil tidak dijamin.</p>
+  <p style="font-weight:700;font-size:14px">${esc(v?v.caption:'')}</p>
+  <p style="color:#888;font-size:13px">Koin saya: <b>${fmtFull(myCoins)}</b> • <a style="color:#d63384;font-weight:700;cursor:pointer" onclick="openTopup()">Isi saldo</a></p>
+  ${Object.entries(boostPkgs).map(([k,p])=>`<div class="menurow" id="bp-${k}" onclick="boostSel='${k}';document.querySelectorAll('[id^=bp-]').forEach(e=>e.style.outline='');this.style.outline='2px solid #111'" style="${k===boostSel?'outline:2px solid #111':''}"><div style="flex:1"><b>${p.name} • ${p.days} hari</b><div style="color:#888;font-size:13px">${p.desc}</div></div><b>${fmtFull(p.coins)} koin</b></div>`).join('')}
+  <button class="bigbtn" style="margin-top:12px;background:#111;color:#ffd60a" onclick="doBoost()">Boost Sekarang</button>
+  ${mine.length?'<div class="sec" style="padding-left:0">Hasil Boost video ini</div>'+mine.map(b=>`<div class="menurow"><div style="flex:1"><b>${esc(b.package)} • ${b.active?'Aktif s.d. '+fmtDate(b.ends):'Selesai'}</b><div style="color:#888;font-size:13px">+${fmtFull(b.views_gain)} tayangan • +${fmtFull(b.likes_gain)} suka • +${fmtFull(b.followers_gain)} pengikut sejak Boost</div></div></div>`).join(''):''}`);
+ }catch(e){toast(e.message)}}
+async function doBoost(){try{const d=await api('/api/boost','POST',{video_id:boostVid,package:boostSel});myCoins=d.coins_left;
+  closeSheet();toast('Boost '+d.name+' aktif '+d.days+' hari');loadStudio();loadFeed()}
+ catch(e){toast(e.message);if(/Koin kurang/.test(e.message))openTopup()}}
 async function deleteStudioVideo(id){const v=studioVideos.find(x=>x.id===id);
  if(!confirm('Hapus video ini permanen?\n\n'+(v?v.caption:'')))return;
  try{await api('/api/creator/video/'+id,'DELETE');closeSheet();toast('Video dihapus');loadStudio();loadFeed()}

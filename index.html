@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cgife"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>Cgife — Hiburan • Live • Sawer Interaktif</title>
+<link rel="preconnect" href="https://cgife.temandekat62.workers.dev" crossorigin><link rel="dns-prefetch" href="https://cgife.temandekat62.workers.dev"><title>Cgife — Hiburan • Live • Sawer Interaktif</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
@@ -282,6 +282,9 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .caption .mus{font-size:11.5px;margin-top:4px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .vctrl{bottom:auto;top:54px;left:12px;right:auto}
 .slide .sndbtn{top:56px}
+/* Scroll tanpa muter (Heri 26 Des 23:15): spinner dimatikan total, poster instan yang tampil sampai frame pertama jalan. */
+.slide .vspin{display:none!important}
+.slide .poster{transition:none}
 </style></head><body><div id="app">
 <div id="feed"></div>
 <div class="screen" id="scr-wallet"></div>
@@ -289,12 +292,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-12</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-13</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-12';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-13';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -372,10 +375,11 @@ async function loadFeed(){try{const _t0=performance.now();const d=await api('/ap
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
+function srcFor(v){return API+'/api/video/'+v.id+'/file'+(((v.low_size|0)>0)?'?q=hemat':qHemat())}
 function qHemat(){const c=navigator.connection;return (localStorage.cgife_slow==='1'||(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<2.5))))?'?q=hemat':''}
 function slide(v,i){const full=v.username==='cgife.movie'&&/^🎬/.test(v.caption||'')&&!/Heri/.test(v.caption||'');return `<div class="slide${full?' fullcrop':''}" data-vid="${v.id}">${topbar()}
- <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>0?'loading="lazy"':''} decoding="async" onerror="this.remove()">
- <video ${i===0?`src="${API}/api/video/${v.id}/file${qHemat()}" autoplay`:''} data-src="${API}/api/video/${v.id}/file${qHemat()}" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="${i===0?'auto':'none'}" disablepictureinpicture onclick="tapVideo(this)"></video>
+ <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" loading="eager" fetchpriority="${i<3?'high':'auto'}" decoding="async" onerror="this.remove()">
+ <video ${i===0?`src="${srcFor(v)}" autoplay`:''} data-src="${srcFor(v)}" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="${i<3?'auto':'none'}" disablepictureinpicture onclick="tapVideo(this)"></video>
  <div class="vspin"></div><div class="vplay"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
  <div class="sndbtn" onclick="event.stopPropagation();toggleSound(this)"></div>
  <div class="vctrl"><span class="vtime">0:00 / 0:00</span><span class="sp"></span>
@@ -424,6 +428,10 @@ function toggleLoop(el){loopOn=!loopOn;
  document.querySelectorAll('.slide video').forEach(v=>v.loop=loopOn);
  document.querySelectorAll('.vloop').forEach(b=>b.classList.toggle('on',loopOn));
  toast(loopOn?'Ulangi nyala':'Ulangi mati')}
+function preloadSlide(sl){if(!sl)return;const img=sl.querySelector('.poster');if(img){img.loading='eager';img.fetchPriority='high'}
+ const v=sl.querySelector('video');if(!v||v.dataset.want==='1')return;v.preload='auto';ensureSrc(v)}
+function preloadNext(sl,n){let x=sl;for(let k=0;k<(n||2)&&x;k++){x=x.nextElementSibling;preloadSlide(x)}
+ let y=sl;for(let k=0;k<1&&y;k++){y=y.previousElementSibling;preloadSlide(y)}}
 function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.closest('.slide');
  v.volume=1;v.playbackRate=playSpeed;v.loop=loopOn;updateSoundBtn(s);updateSeek(s);
  const sb=s.querySelector('.vspeed');if(sb){sb.textContent=String(playSpeed).replace('.',',')+'x';sb.classList.toggle('on',playSpeed!==1)}
@@ -443,17 +451,16 @@ function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.cl
    if(v.dataset.want==='1')v.play().catch(()=>{})});
   seek.addEventListener('click',e=>e.stopPropagation())}
  v.addEventListener('volumechange',()=>updateSoundBtn(s));
- v.addEventListener('playing',()=>{clearTimeout(v._stallT);s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
-   setTimeout(()=>{if(s!==curSlide||v.paused)return;const nx=s.nextElementSibling;const nv=nx&&nx.querySelector('video');
-     if(nv&&!nv.getAttribute('src')){nv.preload='metadata';ensureSrc(nv)}},3000)});
- v.addEventListener('waiting',()=>{if(v.dataset.want!=='1')return;s.classList.add('buffering');
+ v.addEventListener('playing',()=>{clearTimeout(v._stallT);if(!s.dataset.viewed){s.dataset.viewed='1';try{navigator.sendBeacon(API+'/api/video/'+s.dataset.vid+'/view')}catch(_){}}s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
+   preloadNext(s,2)});
+ v.addEventListener('waiting',()=>{if(v.dataset.want!=='1')return;
    if(!v.dataset.hemat&&!/[?&]q=hemat/.test(v.currentSrc||v.src||'')){clearTimeout(v._stallT);
     v._stallT=setTimeout(()=>{if(v.dataset.want!=='1'||v.readyState>=3)return;
      v.dataset.hemat='1';localStorage.cgife_slow='1';const t=v.currentTime||0;
      v.src=v.dataset.src.split('?')[0]+'?q=hemat';v.load();
      v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t}catch(_){}},{once:true});
-     v.play().catch(()=>{})},2500)}});
- v.addEventListener('stalled',()=>{if(v.dataset.want==='1')s.classList.add('buffering')});
+     v.play().catch(()=>{})},1200)}});
+ v.addEventListener('stalled',()=>{});
  v.addEventListener('canplay',()=>s.classList.remove('buffering'));
  v.addEventListener('pause',()=>{if(v.dataset.want==='1'&&s===curSlide)s.classList.add('paused')});
  v.addEventListener('error',()=>{if(v.dataset.want==='1'&&!v.dataset.retried){v.dataset.retried='1';
@@ -473,16 +480,16 @@ function playVisible(v){v.dataset.want='1';v.volume=1;v.muted=!soundOn;v.dataset
 function observeVideos(){if(feedIO)feedIO.disconnect();if(nearIO)nearIO.disconnect();
  document.querySelectorAll('.slide video').forEach(wireVideo);
  // slide berikutnya: siapkan metadata saja, jangan unduh semua video sekaligus
- nearIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
-   const img=e.target.querySelector('.poster');if(img)img.loading='eager'}),
-   {root:$('#feed'),rootMargin:'35% 0px 35% 0px'});
+ nearIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)preloadSlide(e.target)}),
+   {root:$('#feed'),rootMargin:'120% 0px 120% 0px'});
  feedIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;
-   if(e.isIntersecting&&e.intersectionRatio>=.6){curSlide=e.target;playVisible(v);
+   if(e.isIntersecting&&e.intersectionRatio>=.25){if(curSlide&&curSlide!==e.target){const ov=curSlide.querySelector('video');if(ov&&ov.dataset.want==='1'){ov.dataset.want='0';ov.pause()}}
+     curSlide=e.target;if(v.dataset.want!=='1')playVisible(v);preloadNext(e.target,2);
      const vid=videos.find(x=>String(x.id)===e.target.dataset.vid);
      if(vid)setTimeout(()=>{if(curSlide===e.target)chipCacheVideo(vid)},45000)}
    else if(v.dataset.want==='1'){v.dataset.want='0';v.pause();
-     e.target.classList.remove('paused')}}),{root:$('#feed'),threshold:[0,.6]});
- document.querySelectorAll('.slide').forEach(s=>{feedIO.observe(s);nearIO.observe(s)})}
+     e.target.classList.remove('paused')}}),{root:$('#feed'),threshold:[0,.25,.6]});
+ const _sl=document.querySelectorAll('.slide');_sl.forEach(s=>{feedIO.observe(s);nearIO.observe(s)});preloadSlide(_sl[1]);preloadSlide(_sl[2])}
 function pauseAllVideos(){document.querySelectorAll('.slide video').forEach(v=>{v.dataset.want='0';v.pause()})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAllVideos();
  else if(curSlide&&$('#feed').style.display!=='none'){const v=curSlide.querySelector('video');if(v)playVisible(v)}});

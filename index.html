@@ -21,7 +21,7 @@ html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Robot
 .slide .vplay svg{margin-left:5px}
 .slide.paused .vplay{display:flex}
 .slide.paused .vspin{display:none}
-.slide .sndbtn{position:absolute;top:62px;right:14px;z-index:6;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:9px 14px 9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.slide .sndbtn{position:absolute;top:62px;right:14px;z-index:6;display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:9px 14px 9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .slide .sndbtn:active{transform:scale(.94)}
 .slide .sndbtn.on{background:linear-gradient(90deg,#ff2e88,#a855f7);border-color:rgba(255,255,255,.85)}
 .slide .vctrl{position:absolute;left:14px;right:14px;bottom:98px;z-index:7;display:flex;align-items:center;gap:8px}
@@ -154,11 +154,11 @@ button:active,.bigbtn:active{transform:scale(.98)}
 .topbar .tab{font-size:16px;font-weight:600;color:rgba(255,255,255,.72);padding-bottom:6px;position:relative;transition:color .2s}
 .topbar .tab.on{color:#fff;border:0}
 .topbar .tab.on::after{content:'';position:absolute;left:50%;bottom:0;width:22px;height:3px;border-radius:3px;background:#fff;transform:translateX(-50%)}
-.topbar .search{right:14px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center}
+.topbar .search{right:14px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
 .topbar .search svg{width:20px;height:20px}
 .rail{right:10px;bottom:132px;gap:14px;z-index:6}
 .rail .it{gap:4px}
-.rail .ic{width:46px;height:46px;border-radius:50%;background:rgba(20,20,24,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);filter:none;transition:transform .16s var(--ease),background .16s}
+.rail .ic{width:46px;height:46px;border-radius:50%;background:rgba(20,20,24,.34);border:1px solid rgba(255,255,255,.14);filter:none;transition:transform .16s var(--ease),background .16s}
 .rail .ic svg{width:25px;height:25px}
 .rail .it:active .ic{transform:scale(.88);background:rgba(20,20,24,.55)}
 .rail .disc{margin-top:8px}
@@ -169,20 +169,20 @@ button:active,.bigbtn:active{transform:scale(.98)}
 .caption .cap{font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.96)}
 .caption .mus{font-size:13px;color:rgba(255,255,255,.85);margin-top:6px}
 .disc{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle,#2a2a30 0 28%,#111 29% 100%);font-size:11px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.slide .sndbtn{top:58px;right:14px;background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 13px 8px 10px;font-size:12.5px;font-weight:600;box-shadow:none;transition:transform .15s var(--ease)}
+.slide .sndbtn{top:58px;right:14px;background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);padding:8px 13px 8px 10px;font-size:12.5px;font-weight:600;box-shadow:none;transition:transform .15s var(--ease)}
 .slide .sndbtn.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent}
 .slide .sndbtn.on svg{filter:invert(1)}
-.slide .vpill{background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:12.5px;font-weight:600;padding:7px 12px}
+.slide .vpill{background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:600;padding:7px 12px}
 .slide .vpill.on{background:rgba(255,255,255,.92);color:#111}
 .slide .vpill.on svg{stroke:#111}
-.slide .vtime{background:rgba(20,20,24,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;font-weight:600}
+.slide .vtime{background:rgba(20,20,24,.42);font-size:12px;font-weight:600}
 .slide .seek .track{height:3px;background:rgba(255,255,255,.28)}
 .slide .seek .fill{height:3px;background:#fff}
 .slide .seek .knob{width:11px;height:11px;bottom:-4px}
 .slide .vspin{width:38px;height:38px;margin:-19px 0 0 -19px;border-width:3px;border-color:rgba(255,255,255,.25);border-top-color:#fff}
-.slide .vplay{width:66px;height:66px;background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.slide .vplay{width:66px;height:66px;background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px)}
 /* NAV */
-#nav{height:64px;background:rgba(0,0,0,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)}
+#nav{height:64px;background:rgba(0,0,0,.88);border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)}
 #nav.light{background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
 #nav .nv{font-size:10.5px;font-weight:500;color:rgba(255,255,255,.72);gap:2px;transition:color .18s}
 #nav.light .nv{color:#9a9aa3}
@@ -223,7 +223,7 @@ button:active,.bigbtn:active{transform:scale(.98)}
 input,textarea{border:1px solid var(--line);border-radius:14px;background:#f7f7f9;outline:none;transition:border-color .18s,background .18s}
 input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 /* SHEET + GIFT elegan */
-#sheetwrap{background:rgba(10,10,14,.44);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .28s var(--ease)}
+#sheetwrap{background:rgba(10,10,14,.44);opacity:0;transition:opacity .28s var(--ease)}
 #sheetwrap.on{opacity:1}
 #sheet{border-radius:26px 26px 0 0;padding:14px 18px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.22);transform:translateY(102%);transition:transform .34s var(--ease);animation:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #sheetwrap.on #sheet{transform:none}
@@ -239,7 +239,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .gift span{font-size:12px;color:var(--mut)}
 .method{border:1px solid var(--line);border-radius:12px;font-weight:600;background:#fbfbfc}
 .method.on{border-color:var(--ink);color:var(--ink);background:#fff}
-.toast{display:block;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .25s var(--ease),transform .25s var(--ease);background:rgba(22,22,27,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 20px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.toast{display:block;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .25s var(--ease),transform .25s var(--ease);background:rgba(22,22,27,.92);padding:12px 20px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.28)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .flygift{width:56px;height:56px;animation:fly 2s var(--ease) forwards}
 .livebadge{background:var(--pink);border-radius:4px}
@@ -254,12 +254,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-profile"></div>
 <div class="screen" id="scr-friends"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-4</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-4';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-5';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -321,7 +321,7 @@ function go(k){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.cl
   if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
   if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
-async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&limit=10');videos=d.videos;nextCursor=d.next_cursor;
+async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&limit=6');videos=d.videos;nextCursor=d.next_cursor;
  const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
    ${topbar()}
    <div style="position:absolute;top:32%;left:0;right:0;text-align:center">
@@ -331,14 +331,14 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
  $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><h2 style="color:#fff;margin:12px">Belum ada video</h2><p>Tekan + untuk upload video pertamamu</p></div></div>`);
  observeVideos();const feedEl=$('#feed');feedEl.onscroll=async()=>{if(feedLoading||!nextCursor)return;
   if(feedEl.scrollTop+feedEl.clientHeight*2.2<feedEl.scrollHeight)return;feedLoading=true;
-  try{const d=await api('/api/feed?mode='+feedMode+'&limit=10&cursor='+nextCursor);nextCursor=d.next_cursor;
+  try{const d=await api('/api/feed?mode='+feedMode+'&limit=6&cursor='+nextCursor);nextCursor=d.next_cursor;
    const start=videos.length;videos=videos.concat(d.videos);
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
 function slide(v,i){return `<div class="slide" data-vid="${v.id}">${topbar()}
- <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>1?'loading="lazy"':''} onerror="this.remove()">
- <video ${i===0?`src="${API}/api/video/${v.id}/file" autoplay`:''} data-src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="metadata" disablepictureinpicture onclick="tapVideo(this)"></video>
+ <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>0?'loading="lazy"':''} decoding="async" onerror="this.remove()">
+ <video ${i===0?`src="${API}/api/video/${v.id}/file" autoplay`:''} data-src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="none" disablepictureinpicture onclick="tapVideo(this)"></video>
  <div class="vspin"></div><div class="vplay"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
  <div class="sndbtn" onclick="event.stopPropagation();toggleSound(this)"></div>
  <div class="vctrl"><span class="vtime">0:00 / 0:00</span><span class="sp"></span>
@@ -424,11 +424,11 @@ function observeVideos(){if(feedIO)feedIO.disconnect();if(nearIO)nearIO.disconne
  // slide berikutnya: siapkan metadata saja, jangan unduh semua video sekaligus
  nearIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
    const v=e.target.querySelector('video');if(v&&!v.getAttribute('src')&&e.target!==curSlide)ensureSrc(v)}),
-   {root:$('#feed'),rootMargin:'60% 0px 60% 0px'});
+   {root:$('#feed'),rootMargin:'35% 0px 35% 0px'});
  feedIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;
    if(e.isIntersecting&&e.intersectionRatio>=.6){curSlide=e.target;playVisible(v);
      const vid=videos.find(x=>String(x.id)===e.target.dataset.vid);
-     if(vid)setTimeout(()=>{if(curSlide===e.target)chipCacheVideo(vid)},20000)}
+     if(vid)setTimeout(()=>{if(curSlide===e.target)chipCacheVideo(vid)},45000)}
    else if(v.dataset.want==='1'){v.dataset.want='0';v.pause();
      e.target.classList.remove('paused')}}),{root:$('#feed'),threshold:[0,.6]});
  document.querySelectorAll('.slide').forEach(s=>{feedIO.observe(s);nearIO.observe(s)})}
@@ -498,7 +498,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.26-4</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.26-5</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -533,7 +533,7 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <button class="bigbtn" style="background:#1877f2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="fbLogin()"><span style="font-size:22px;font-weight:900;line-height:1">f</span>Masuk dengan Facebook</button>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.26-4 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.26-5 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -623,7 +623,7 @@ async function chipPut(key,blob){const db=await chipDB();return new Promise(res=
 async function chipGet(key){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
 async function chipKeys(){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
 async function chipDel(key){const db=await chipDB();return new Promise(res=>{const tx=db.transaction('chunks','readwrite');tx.objectStore('chunks').delete(key);tx.oncomplete=res;tx.onerror=res})}
-async function chipCacheVideo(v){if(!chipOn()||!v||!v.size||v.size>30*1048576)return;
+async function chipCacheVideo(v){if(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')))return;if(!chipOn()||!v||!v.size||v.size>30*1048576)return;
  const conn=navigator.connection;if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
  try{const have=await chipGet('v'+v.id);if(have&&have.size===v.size)return;if(have)await chipDel('v'+v.id);
   const ks=await chipKeys();let tot=0;for(const k of ks){const b=await chipGet(k);tot+=b?b.size:0}if(tot+v.size>200*1048576)return;

@@ -281,7 +281,7 @@ function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.cl
    setTimeout(()=>{if(v.dataset.want==='1'){const t=v.currentTime||0;v.load();if(t>1)v.currentTime=t;playVisible(v)}},1200)}});}
 async function ensureSrc(v){if(v.getAttribute('src'))return;
  const vid=videos.find(x=>String(x.id)===v.closest('.slide').dataset.vid);
- if(vid){const ok=await Promise.race([chipPlay(vid,v),new Promise(r=>setTimeout(()=>r(false),250))]);
+ if(vid){const ok=await Promise.race([chipPlay(vid,v),new Promise(r=>setTimeout(()=>r(false),4500))]);
    if(ok)return}
  if(!v.getAttribute('src'))v.src=v.dataset.src}
 function playVisible(v){v.dataset.want='1';v.volume=1;v.muted=!soundOn;v.dataset.sound=soundOn?'1':'0';updateSoundBtn(v.closest('.slide'));
@@ -394,7 +394,7 @@ let authCfg=null;
 async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/api/auth/config')}catch{authCfg={google:{},facebook:{}}}return authCfg}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
  const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();
+function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();chipStart();
  toast((d.baru?'Selamat datang di Cgife, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('home')}
 async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
@@ -508,16 +508,74 @@ async function chipHeartbeat(){if(!chipOn()||!token)return;try{const keys=await 
  const d=await api('/api/chip/heartbeat','POST',{videos:vids});window._chipPeers=d.peers}catch(e){}}
 async function chipPlay(v,el){if(!chipOn())return false;const b=await chipGet('v'+v.id).catch(()=>null);
  if(b&&b.size===v.size){el.src=URL.createObjectURL(b);el.dataset.chip='1';return true}
- if(b)chipDel('v'+v.id).catch(()=>{});return false}
+ if(b)chipDel('v'+v.id).catch(()=>{});
+ const p2p=await chipFetchP2P(v,4000).catch(()=>null);
+ if(p2p){el.src=URL.createObjectURL(p2p);el.dataset.chip='p2p';return true}
+ return false}
+/* CHIP P2P — potongan video dikirim langsung HP penonton ke HP penonton lewat WebRTC.
+   Server hanya perantara sinyal (tawaran/jawaban/ICE) + cadangan asal bila tidak ada peer. */
+const CHIP_ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+let chipSigAfter=0,chipSigTimer=null,chipHbTimer=null;const chipSess={};
+function chipStat(kind,vid,bytes){try{const k='cgife_chip_'+kind;localStorage[k]=String((+localStorage[k]||0)+bytes)}catch(e){}
+ api('/api/chip/stat','POST',{kind,video_id:vid,bytes}).catch(()=>{})}
+async function chipSignal(to,kind,data){try{await api('/api/chip/signal','POST',{to_id:to,kind,data})}catch(e){}}
+function chipStart(){if(!token||!chipOn())return;chipHeartbeat();
+ if(!chipHbTimer)chipHbTimer=setInterval(()=>{if(chipOn()&&token&&!document.hidden)chipHeartbeat()},60000);
+ if(!chipSigTimer)chipSigTimer=setInterval(chipPollSignal,4000);chipPollSignal()}
+async function chipPollSignal(){if(!token||!chipOn())return;try{
+ const d=await api('/api/chip/signal?after='+chipSigAfter);
+ for(const s of d.signals||[]){chipSigAfter=Math.max(chipSigAfter,s.id);chipOnSignal(s).catch(()=>{})}}catch(e){}}
+async function chipOnSignal(s){const d=s.data||{};
+ if(s.kind==='want')return chipServe(s.from_id,d);
+ const sess=chipSess[d.sess];if(!sess)return;
+ if(s.kind==='offer'&&sess.role==='get'){await sess.pc.setRemoteDescription(d.sdp);
+  const ans=await sess.pc.createAnswer();await sess.pc.setLocalDescription(ans);
+  chipSignal(s.from_id,'answer',{sess:d.sess,sdp:ans})}
+ else if(s.kind==='answer'&&sess.role==='serve'){await sess.pc.setRemoteDescription(d.sdp)}
+ else if(s.kind==='ice'&&d.cand){try{await sess.pc.addIceCandidate(d.cand)}catch(e){}}}
+async function chipServe(to,d){if(!chipOn())return;
+ const blob=await chipGet('v'+d.video_id).catch(()=>null);if(!blob)return;
+ const pc=new RTCPeerConnection(CHIP_ICE);const sess={role:'serve',pc};chipSess[d.sess]=sess;
+ pc.onicecandidate=e=>{if(e.candidate)chipSignal(to,'ice',{sess:d.sess,cand:e.candidate.toJSON()})};
+ const dc=pc.createDataChannel('chip');dc.binaryType='arraybuffer';
+ dc.onopen=async()=>{try{dc.send(JSON.stringify({t:'meta',size:blob.size,mime:blob.type||'video/mp4'}));
+   const CH=65536;for(let a=0;a<blob.size;a+=CH){
+    while(dc.bufferedAmount>4*1048576)await new Promise(r=>setTimeout(r,50));
+    if(dc.readyState!=='open')return;dc.send(await blob.slice(a,a+CH).arrayBuffer())}
+   dc.send(JSON.stringify({t:'end'}));chipStat('served',d.video_id,blob.size);
+   setTimeout(()=>{try{pc.close()}catch(e){}delete chipSess[d.sess]},3000)}catch(e){}};
+ const off=await pc.createOffer();await pc.setLocalDescription(off);
+ chipSignal(to,'offer',{sess:d.sess,sdp:off});
+ setTimeout(()=>{if(chipSess[d.sess]===sess){try{pc.close()}catch(e){}delete chipSess[d.sess]}},90000)}
+function chipFetchP2P(v,timeoutMs){return new Promise(async resolve=>{
+ if(!chipOn()||!token||!v||!v.size)return resolve(null);
+ try{await chipHeartbeat()}catch(e){}
+ const peers=(window._chipPeers||[]).filter(p=>(p.videos||[]).includes(v.id));
+ if(!peers.length)return resolve(null);
+ const to=peers[0].user_id,sess='s'+Math.random().toString(36).slice(2)+Date.now();
+ const pc=new RTCPeerConnection(CHIP_ICE);const parts=[];let mime=v.mime||'video/mp4',done=false;
+ const finish=b=>{if(done)return;done=true;try{pc.close()}catch(e){}delete chipSess[sess];resolve(b)};
+ chipSess[sess]={role:'get',pc};
+ pc.onicecandidate=e=>{if(e.candidate)chipSignal(to,'ice',{sess,cand:e.candidate.toJSON()})};
+ pc.ondatachannel=e=>{const dc=e.channel;dc.binaryType='arraybuffer';
+  dc.onmessage=ev=>{if(typeof ev.data==='string'){const m=JSON.parse(ev.data);
+    if(m.t==='meta')mime=m.mime||mime;
+    if(m.t==='end'){const blob=new Blob(parts,{type:mime});
+     if(blob.size===v.size){chipPut('v'+v.id,blob).catch(()=>{});
+      chipStat('received',v.id,blob.size);chipHeartbeat();finish(blob)}
+     else finish(null)}return}
+   parts.push(ev.data)}};
+ chipSignal(to,'want',{sess,video_id:v.id});
+ setTimeout(()=>finish(null),timeoutMs||30000)})}
 function openChip(){if(!document.querySelector('#scr-profile').classList.contains('on'))return;sheet(`<div style="text-align:center"><div style="font-size:34px">🧩</div>
  <h3 style="font-size:22px">Chip Cache Cgife</h3>
- <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgife: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Kalau chip tidak ada, otomatis ambil dari CDN.</p>
+ <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgife: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Potongan itu juga dikirim langsung ke penonton lain yang menonton video sama, jadi server tidak perlu mengirim ulang. Kalau chip tidak ada, otomatis ambil dari server.</p>
  <div id="chipstat" style="background:#f5f3ff;border-radius:16px;padding:14px;margin:12px 0">Memuat…</div>
  <button class="bigbtn" onclick="toggleChip()">${chipOn()?'Matikan Chip Cache':'Aktifkan Chip Cache'}</button>
  <p style="color:#888;font-size:13px;margin-top:11px">Aktif otomatis tanpa popup. Hanya video yang kamu tonton, maks 30MB per video dan total 200MB di HP ini. Bisa dimatikan kapan saja di sini, tidak menghapus video siapa pun.</p><button class="bigbtn btn-soft" style="margin-top:12px;color:#7c3aed" onclick="closeSheet()">Tutup</button></div>`);
  chipKeys().then(async keys=>{let total=0;for(const k of keys){const b=await chipGet(k);total+=b?b.size:0}
-  const el=document.querySelector('#chipstat');if(el)el.innerHTML=`🧩 <b>${keys.length} video</b> tersimpan di chip HP ini • <b>${(total/1048576).toFixed(1)} MB</b><br><span style="color:#666">Status: ${chipOn()?'Aktif ✔':'Nonaktif'}</span>`}).catch(()=>{})}
-function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'🧩 Chip Cache aktif':'Chip Cache mati');chipHeartbeat();openChip()}
+  const el=document.querySelector('#chipstat');if(el)el.innerHTML=`🧩 <b>${keys.length} video</b> tersimpan di chip HP ini • <b>${(total/1048576).toFixed(1)} MB</b><br><span style="color:#666">Status: ${chipOn()?'Aktif ✔':'Nonaktif'}<br>📤 Terkirim ke penonton lain: <b>${((+localStorage.cgife_chip_served||0)/1048576).toFixed(1)} MB</b> • 📥 Diterima dari penonton: <b>${((+localStorage.cgife_chip_received||0)/1048576).toFixed(1)} MB</b></span>`}).catch(()=>{})}
+function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'🧩 Chip Cache aktif':'Chip Cache mati');if(chipOn())chipStart();else{clearInterval(chipSigTimer);clearInterval(chipHbTimer);chipSigTimer=chipHbTimer=null}openChip()}
 function openUpload(){if(needLogin())return;sheet(`<h3>🎬 Upload Video</h3>
  <input id="upfile" type="file" accept="video/*"><input id="upcap" placeholder="Caption #fyp #cgife">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
@@ -598,5 +656,5 @@ async function installApp(){
   if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgife sedang dipasang')}return}
  toast('Ketuk ⋮ di Chrome → Tambahkan ke layar utama')}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-(async()=>{nav('home');if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins}catch(e){token=''}}loadFeed()})();
+(async()=>{nav('home');if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins;chipStart()}catch(e){token=''}}loadFeed()})();
 </script></body></html>

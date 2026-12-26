@@ -96,6 +96,7 @@ html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Robot
 .note{margin:14px 16px;background:#f5f7ff;border-radius:14px;padding:14px 16px;color:#445;font-size:14px;display:flex;gap:10px}
 /* SHEET */
 #sheetwrap{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+#sheetx{position:absolute;top:12px;right:12px;width:38px;height:38px;border:none;border-radius:50%;background:#f3f4f6;color:#111;font-size:19px;font-weight:800;cursor:pointer;z-index:5}
 #sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#111;border-radius:28px 28px 0 0;padding:22px 18px 28px;max-height:88dvh;overflow-y:auto;box-shadow:0 -14px 44px rgba(0,0,0,.28);animation:sheetUp .32s cubic-bezier(.22,1,.36,1)}
 @keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
 .gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
@@ -327,7 +328,7 @@ function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownlo
  <div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span>🧩</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`)}
 function openSearch(){sheet(`<h3>🔍 Cari di Cgife</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
 async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();feedMode='fyp';loadFeed()">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
-function sheet(html){$('#sheet').innerHTML=html;$('#sheetwrap').style.display='block'}
+function sheet(html){$('#sheet').innerHTML='<button id="sheetx" aria-label="Tutup" onclick="closeSheet()">✕</button>'+html;$('#sheetwrap').style.display='block'}
 function closeSheet(){$('#sheetwrap').style.display='none'}
 $('#sheetwrap').onclick=e=>{if(e.target.id==='sheetwrap')closeSheet()};
 async function openComments(id){sheet(`<h3 style="text-align:center">Komentar</h3><div id="cmts" style="margin:14px 0">Memuat…</div>
@@ -411,7 +412,7 @@ async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/ap
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
  const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();chipStart();
- toast((d.baru?'Selamat datang di Cgife, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('home')}
+ toast((d.baru?'Selamat datang di Cgife, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('profile')}
 async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
@@ -420,8 +421,13 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <div style="text-align:center;margin-top:18px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
-  google.accounts.id.initialize({client_id:cfg.google.client_id,callback:async r=>{
-   try{authDone(await api('/api/auth/google','POST',{credential:r.credential}))}catch(e){toast(e.message)}}});
+  google.accounts.id.initialize({client_id:cfg.google.client_id,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true,callback:async r=>{
+   const n2=$('#authnote');
+   if(!r||!r.credential){if(n2){n2.style.color='#dc2626';n2.textContent='Masuk Google belum selesai. Ketuk tombol Google lagi, atau tutup dengan ✕ di kanan atas.'}return}
+   if(n2){n2.style.color='#666';n2.textContent='Memproses masuk Google…'}
+   try{authDone(await api('/api/auth/google','POST',{credential:r.credential}))}
+   catch(e){const n3=$('#authnote');if(n3){n3.style.color='#dc2626';n3.textContent='Gagal masuk Google: '+e.message+'. Ketuk tombol Google untuk coba lagi, atau tutup dengan ✕.'}toast(e.message)}}});
+  window.addEventListener('focus',()=>{setTimeout(()=>{const n4=$('#authnote');if(n4&&!token&&$('#sheetwrap').style.display==='block'&&!n4.textContent){n4.style.color='#666';n4.textContent='Kalau jendela Google sudah tertutup tapi belum masuk, ketuk tombol Google lagi.'}},1200)},{once:true});
   const gb=$('#gbtn');if(gb)google.accounts.id.renderButton(gb,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'id',width:300});
  }catch{note.textContent='Tombol Google gagal dimuat, cek koneksi.'}}
  else{const gb=$('#gbtn');if(gb)gb.innerHTML='<button class="bigbtn" style="background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(0,0,0,.12)" onclick="toast(\'Masuk Google menunggu Client ID dari Heri\')"><b style="color:#4285f4">G</b>&nbsp; Masuk dengan Google</button>';

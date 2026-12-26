@@ -289,12 +289,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-11</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-12</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-11';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-12';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -357,7 +357,7 @@ function go(k){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.cl
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
   if(k==='studio'){$('#scr-studio').classList.add('on');nav('profile',1);loadStudio()}
   if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
-async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&limit=6'+(shareId?'&v='+shareId:''));videos=d.videos;nextCursor=d.next_cursor;
+async function loadFeed(){try{const _t0=performance.now();const d=await api('/api/feed?mode='+feedMode+'&limit=6'+(shareId?'&v='+shareId:''));videos=d.videos;nextCursor=d.next_cursor;if(performance.now()-_t0>1500)localStorage.cgife_slow='1';
  const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
    ${topbar()}
    <div style="position:absolute;top:32%;left:0;right:0;text-align:center">
@@ -372,7 +372,7 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
-function qHemat(){const c=navigator.connection;return c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5))?'?q=hemat':''}
+function qHemat(){const c=navigator.connection;return (localStorage.cgife_slow==='1'||(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<2.5))))?'?q=hemat':''}
 function slide(v,i){const full=v.username==='cgife.movie'&&/^🎬/.test(v.caption||'')&&!/Heri/.test(v.caption||'');return `<div class="slide${full?' fullcrop':''}" data-vid="${v.id}">${topbar()}
  <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>0?'loading="lazy"':''} decoding="async" onerror="this.remove()">
  <video ${i===0?`src="${API}/api/video/${v.id}/file${qHemat()}" autoplay`:''} data-src="${API}/api/video/${v.id}/file${qHemat()}" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="${i===0?'auto':'none'}" disablepictureinpicture onclick="tapVideo(this)"></video>
@@ -443,10 +443,16 @@ function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.cl
    if(v.dataset.want==='1')v.play().catch(()=>{})});
   seek.addEventListener('click',e=>e.stopPropagation())}
  v.addEventListener('volumechange',()=>updateSoundBtn(s));
- v.addEventListener('playing',()=>{s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
+ v.addEventListener('playing',()=>{clearTimeout(v._stallT);s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
    setTimeout(()=>{if(s!==curSlide||v.paused)return;const nx=s.nextElementSibling;const nv=nx&&nx.querySelector('video');
      if(nv&&!nv.getAttribute('src')){nv.preload='metadata';ensureSrc(nv)}},3000)});
- v.addEventListener('waiting',()=>{if(v.dataset.want==='1')s.classList.add('buffering')});
+ v.addEventListener('waiting',()=>{if(v.dataset.want!=='1')return;s.classList.add('buffering');
+   if(!v.dataset.hemat&&!/[?&]q=hemat/.test(v.currentSrc||v.src||'')){clearTimeout(v._stallT);
+    v._stallT=setTimeout(()=>{if(v.dataset.want!=='1'||v.readyState>=3)return;
+     v.dataset.hemat='1';localStorage.cgife_slow='1';const t=v.currentTime||0;
+     v.src=v.dataset.src.split('?')[0]+'?q=hemat';v.load();
+     v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t}catch(_){}},{once:true});
+     v.play().catch(()=>{})},2500)}});
  v.addEventListener('stalled',()=>{if(v.dataset.want==='1')s.classList.add('buffering')});
  v.addEventListener('canplay',()=>s.classList.remove('buffering'));
  v.addEventListener('pause',()=>{if(v.dataset.want==='1'&&s===curSlide)s.classList.add('paused')});

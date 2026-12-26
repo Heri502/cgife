@@ -178,7 +178,22 @@ cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width=
 function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgife</span>`}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
 async function api(p,m='GET',b){const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'gagal');return d}
-function avatar(name){return `<img class="avatar" src="${API}/api/avatar/${encodeURIComponent((name||'cgife').toLowerCase())}" alt="" loading="lazy">`}
+function avatar(name,v){return `<img class="avatar" src="${API}/api/avatar/${encodeURIComponent((name||'cgife').toLowerCase())}${v?'?v='+v:''}" alt="" loading="lazy">`}
+// Foto profil: pilih dari galeri/kamera HP, potong tengah persegi + kompres 512px JPEG di HP, baru upload.
+function openPhotoMenu(){sheet(`<h3>Foto Profil</h3>
+ <div class="menurow" onclick="document.getElementById('photofile').click()"><span>📷</span><b style="flex:1">Upload / Ganti Foto Profil</b><span>›</span></div>
+ <div class="menurow" onclick="deletePhoto()"><span>🗑️</span><b style="flex:1">Hapus Foto Profil</b><span>›</span></div>
+ <input id="photofile" type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)">`)}
+async function uploadPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;toast('Mengompres foto…');
+ try{const bmp=await createImageBitmap(f).catch(()=>null);
+  const img=bmp||await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+  const side=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=512;
+  cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,512,512);
+  const data=cv.toDataURL('image/jpeg',0.85).split(',')[1];
+  const d=await api('/api/profile/photo','POST',{mime:'image/jpeg',data});
+  if(me)me.avatar_v=d.avatar_v;closeSheet();toast('✅ Foto profil terpasang');loadProfile();loadFeed();
+ }catch(e){toast('Gagal upload foto: '+e.message)}}
+async function deletePhoto(){try{await api('/api/profile/photo','DELETE');if(me)me.avatar_v=0;closeSheet();toast('Foto profil dihapus');loadProfile();loadFeed()}catch(e){toast(e.message)}}
 function nav(active,light){$('#nav').className=light?'light':'';
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['friends',IC.users,'Teman'],['create','+',''],['live',IC.live,'Live'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
  k==='create'?`<div class="nv" onclick="openUpload()"><div class="create grad">${IC.plus}</div></div>`:
@@ -195,7 +210,7 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
    ${topbar()}
    <div style="position:absolute;top:32%;left:0;right:0;text-align:center"><div style="font-size:40px">📹</div>
    <h2>@${esc(l.username)}<span class="livebadge">LIVE</span></h2><p style="margin:8px">${esc(l.title)}</p>
-   <button class="bigbtn" style="width:auto;padding:14px 34px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id})">Tonton Live</button></div>
+   <button class="bigbtn" style="width:auto;padding:14px 34px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">Tonton Live</button></div>
    <div class="caption"><div class="un">@${esc(l.username)}</div><div class="cap">${esc(l.title)}</div></div></div>`).join('');
  $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><div style="font-size:38px">🎬</div><h2 style="color:#fff;margin:12px">Belum ada video</h2><p>Tekan + untuk upload video pertamamu</p></div></div>`);
  observeVideos();const feedEl=$('#feed');feedEl.onscroll=async()=>{if(feedLoading||!nextCursor)return;
@@ -215,7 +230,7 @@ function slide(v,i){return `<div class="slide" data-vid="${v.id}">${topbar()}
   <span class="vpill vloop on" onclick="event.stopPropagation();toggleLoop(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M17 3l4 4-4 4"/><path d="M3 11a8 8 0 0114-4M7 21l-4-4 4-4"/><path d="M21 13a8 8 0 01-14 4"/></svg>Ulangi</span></div>
  <div class="seek"><div class="track"></div><div class="fill"></div><div class="knob"></div></div>
  <div class="rail">
-  <div class="it" onclick="followUser(${v.user_id},this)">${avatar(v.username)}${v.following?'':'<span class="plus" style="position:relative;bottom:12px;background:#ff2e55;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #000">+</span>'}</div>
+  <div class="it" onclick="followUser(${v.user_id},this)">${avatar(v.username,v.avatar_v)}${v.following?'':'<span class="plus" style="position:relative;bottom:12px;background:#ff2e55;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #000">+</span>'}</div>
   <div class="it" onclick="likeVideo(${v.id},this)"><span class="ic">${IC.heart(v.liked)}</span><span class="n">${fmt(v.likes)}</span></div>
   <div class="it" onclick="openComments(${v.id})"><span class="ic">${IC.comment}</span><span class="n">${fmt(v.comments)}</span></div>
   <div class="it" onclick="shareVideo(${v.id})"><span class="ic">${IC.share}</span><span class="n">${fmt(v.views)}</span></div>
@@ -308,15 +323,16 @@ function needLogin(){if(token)return false;openAuth();return true}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
-function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span>🧩</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`)}
+function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="openPhotoMenu()"><span>📷</span><b style="flex:1">Ganti Foto Profil</b><span>›</span></div>
+ <div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span>🧩</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span>🚪</span><b style="flex:1">Keluar</b></div>`)}
 function openSearch(){sheet(`<h3>🔍 Cari di Cgife</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
-async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();feedMode='fyp';loadFeed()">${avatar(v.username)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
+async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();feedMode='fyp';loadFeed()">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
 function sheet(html){$('#sheet').innerHTML=html;$('#sheetwrap').style.display='block'}
 function closeSheet(){$('#sheetwrap').style.display='none'}
 $('#sheetwrap').onclick=e=>{if(e.target.id==='sheetwrap')closeSheet()};
 async function openComments(id){sheet(`<h3 style="text-align:center">Komentar</h3><div id="cmts" style="margin:14px 0">Memuat…</div>
  <div style="display:flex;gap:9px"><input id="cmtin" placeholder="Tulis komentar…" style="margin:0"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="sendComment(${id})">Kirim</button></div>`);
- try{const d=await api(`/api/video/${id}/comments`);$('#cmts').innerHTML=d.comments.length?d.comments.map(c=>`<div class="cmt">${avatar(c.username)}<div><b>@${esc(c.username)}</b><div>${esc(c.text)}</div></div></div>`).join(''):'<p style="color:#888;text-align:center">Belum ada komentar</p>'}catch(e){toast(e.message)}}
+ try{const d=await api(`/api/video/${id}/comments`);$('#cmts').innerHTML=d.comments.length?d.comments.map(c=>`<div class="cmt">${avatar(c.username,c.avatar_v)}<div><b>@${esc(c.username)}</b><div>${esc(c.text)}</div></div></div>`).join(''):'<p style="color:#888;text-align:center">Belum ada komentar</p>'}catch(e){toast(e.message)}}
 async function sendComment(id){if(needLogin())return;const t=$('#cmtin').value.trim();if(!t)return;try{await api(`/api/video/${id}/comments`,'POST',{text:t});openComments(id)}catch(e){toast(e.message)}}
 let giftSel='mawar',giftCtx=null,paySel='QRIS';
 async function openGift(ctx){if(needLogin())return;giftCtx=ctx;giftSel='mawar';
@@ -369,7 +385,7 @@ async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$(
 async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
- <div class="profhead">${avatar(me.username)}<h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
+ <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid #fff">📷</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
  <div class="pcounts"><div><b>${d.counts.following}</b><span>Mengikuti</span></div><div><b>${d.counts.followers}</b><span>Pengikut</span></div><div><b>${d.counts.videos}</b><span>Video</span></div></div></div>
  <div class="menurow" onclick="go('wallet')"><span>👛</span><b style="flex:1">Dompet Creator</b><span style="color:#d63384;font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
  <div class="menurow" onclick="openTopup()"><span>🪙</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
@@ -387,7 +403,7 @@ async function openAdmin(){try{const d=await api('/api/admin/pending');
 async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');openAdmin()}catch(e){toast(e.message)}}
 function logout(){token='';localStorage.removeItem('cgife_token');go('home');toast('Sudah keluar')}
 async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
- $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
+ $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
 // Masuk dengan Google / Facebook. ID diisi dari backend /api/auth/config
 // (secret Worker GOOGLE_CLIENT_ID, FACEBOOK_APP_ID). Kosong = belum aktif, tombol jujur bilang menunggu.
 let authCfg=null;
@@ -601,19 +617,19 @@ async function loadLive(){try{const d=await api('/api/feed');
  $('#liveview').innerHTML=`<div style="padding:56px 24px;text-align:center;color:#fff"><div style="width:64px;height:64px;margin:0 auto;border-radius:20px;background:linear-gradient(135deg,#ff2e88,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(255,46,136,.35)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-3v10l-7-3"/></svg></div><h2 style="margin:14px 0 6px;font-size:22px">Live Cgife</h2>
  <p style="opacity:.85;font-size:14px">Live dan terima sawer dari penonton.</p>
  <button class="bigbtn" style="margin:20px 0 12px" onclick="startLive()">Mulai Live</button>
- ${d.lives.length?'<h3 style="text-align:left;margin:16px 0 8px">Sedang Live</h3>'+d.lives.map(l=>`<div class="menurow" style="color:#fff;border-color:rgba(255,255,255,.2)">${avatar(l.username)}<b style="flex:1;text-align:left">@${esc(l.username)}<span class="livebadge">LIVE</span><div style="font-weight:400;font-size:13px;opacity:.8">${esc(l.title)}</div></b><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id})">Tonton</button></div>`).join(''):'<p style="opacity:.7">Belum ada yang live</p>'}</div>`}catch(e){toast(e.message)}}
+ ${d.lives.length?'<h3 style="text-align:left;margin:16px 0 8px">Sedang Live</h3>'+d.lives.map(l=>`<div class="menurow" style="color:#fff;border-color:rgba(255,255,255,.2)">${avatar(l.username,l.avatar_v)}<b style="flex:1;text-align:left">@${esc(l.username)}<span class="livebadge">LIVE</span><div style="font-weight:400;font-size:13px;opacity:.8">${esc(l.title)}</div></b><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">Tonton</button></div>`).join(''):'<p style="opacity:.7">Belum ada yang live</p>'}</div>`}catch(e){toast(e.message)}}
 async function startLive(){if(needLogin())return;try{const d=await api('/api/live/start','POST',{title:'Live @'+(me?me.username:'cgife')});
- curLive={id:d.live_id,host:true};showLive(me?me.username:'saya',true);
+ curLive={id:d.live_id,host:true};showLive(me?me.username:'saya',true,me?me.avatar_v:0);
  try{localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});const v=$('#livevid');v.srcObject=localStream;v.muted=true;v.play()}catch(e){toast('Kamera tidak diizinkan, live tanpa kamera')}
  pollLive();}catch(e){toast(e.message)}}
-async function joinLive(id,username,hostId){if(needLogin())return;curLive={id,host:false,hostId};$('#feed').style.display='none';$('#liveview').classList.add('on');nav('live');showLive(username,false);pollLive();
+async function joinLive(id,username,hostId,av){if(needLogin())return;curLive={id,host:false,hostId};$('#feed').style.display='none';$('#liveview').classList.add('on');nav('live');showLive(username,false,av);pollLive();
  try{pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
   pc.ontrack=e=>{const v=$('#livevid');v.srcObject=e.streams[0];v.play().catch(()=>{})};
   pc.onicecandidate=e=>{if(e.candidate)api('/api/signal','POST',{live_id:id,to_id:hostId,kind:'ice',data:e.candidate}).catch(()=>{})};
   await api('/api/signal','POST',{live_id:id,to_id:hostId,kind:'join',data:{}});}catch(e){}}
-function showLive(username,isHost){chatAfter=0;sigAfter=0;
+function showLive(username,isHost,av){chatAfter=0;sigAfter=0;
  $('#liveview').innerHTML=`<video id="livevid" autoplay playsinline ${isHost?'muted':''}></video>
- <div style="position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:9px;align-items:center">${avatar(username)}
+ <div style="position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:9px;align-items:center">${avatar(username,av)}
  <div><b>@${esc(username)}</b><span class="livebadge">LIVE</span><div style="font-size:12px;opacity:.9">👁 <span id="viewers">1</span></div></div></div>
  <div style="position:absolute;top:14px;right:16px;z-index:6;font-size:26px;font-weight:900;font-style:italic;color:#ff7ac3;text-shadow:0 0 14px #ff2e88">Cgife</div>
  <div style="position:absolute;top:56px;right:16px;z-index:6;font-size:24px;cursor:pointer" onclick="endLive()">✕</div>
@@ -623,7 +639,7 @@ function showLive(username,isHost){chatAfter=0;sigAfter=0;
 async function sendLiveChat(){const t=$('#livein').value.trim();if(!t)return;$('#livein').value='';try{await api(`/api/live/${curLive.id}/chat`,'POST',{text:t})}catch(e){toast(e.message)}}
 function pollLive(){stopLivePoll();liveTimer=setInterval(async()=>{if(!curLive)return;
  try{const d=await api(`/api/live/${curLive.id}/chat?after=${chatAfter}`);
-  d.chat.forEach(c=>{chatAfter=Math.max(chatAfter,c.id);const el=document.createElement('div');el.className='lc';el.innerHTML=`${avatar(c.username)}<div><b>${esc(c.username)}</b><div>${esc(c.text)}</div></div>`;const box=$('#livechat');if(box){box.appendChild(el);while(box.children.length>6)box.firstChild.remove()}});
+  d.chat.forEach(c=>{chatAfter=Math.max(chatAfter,c.id);const el=document.createElement('div');el.className='lc';el.innerHTML=`${avatar(c.username,c.avatar_v)}<div><b>${esc(c.username)}</b><div>${esc(c.text)}</div></div>`;const box=$('#livechat');if(box){box.appendChild(el);while(box.children.length>6)box.firstChild.remove()}});
   const s=await api(`/api/signal?live=${curLive.id}&after=${sigAfter}`);
   for(const sg of s.signals){sigAfter=Math.max(sigAfter,sg.id);await handleSignal(sg)}}catch(e){}},2500)}
 async function handleSignal(sg){const data=JSON.parse(sg.data||'{}');

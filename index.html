@@ -247,19 +247,34 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .liveinput button{background:#fff;color:#111;width:48px;height:48px;font-size:20px}
 .liveinput button svg{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 16px}
+.stcard{background:#f7f7f9;border:1px solid #ececf1;border-radius:16px;padding:14px}
+.stcard .v{font-size:22px;font-weight:800;letter-spacing:-.02em}.stcard .t{color:#777;font-size:12.5px;margin-top:2px}
+.stbars{display:flex;align-items:flex-end;gap:8px;height:96px;padding:14px 16px 4px}
+.stbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.stbar i{display:block;width:100%;max-width:34px;background:#111;border-radius:8px 8px 3px 3px;min-height:4px}
+.stbar span{font-size:11px;color:#888}
+.strow{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f3;align-items:center}
+.strow img{width:54px;height:72px;object-fit:cover;border-radius:10px;background:#111;flex:none}
+.strow .cap2{font-weight:700;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.strow .meta{color:#888;font-size:12.5px;margin-top:4px;line-height:1.5}
+.stbadge{display:inline-block;background:#fff3d6;color:#92600a;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.stbtn{border:1px solid #e3e3ea;background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.stbtn.red{color:#dc2626;border-color:#fecaca}
 </style>
 </head><body><div id="app">
 <div id="feed"></div>
 <div class="screen" id="scr-wallet"></div>
 <div class="screen" id="scr-profile"></div>
 <div class="screen" id="scr-friends"></div>
+<div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.26-6</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-5';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-6';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -320,6 +335,7 @@ function go(k){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.cl
   if(k==='wallet'){$('#scr-wallet').classList.add('on');nav('profile',1);loadWallet()}
   if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
+  if(k==='studio'){$('#scr-studio').classList.add('on');nav('profile',1);loadStudio()}
   if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
 async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&limit=6');videos=d.videos;nextCursor=d.next_cursor;
  const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
@@ -440,7 +456,7 @@ async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/ap
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
 function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="openPhotoMenu()"><span class="mic">◎</span><b style="flex:1">Ganti Foto Profil</b><span>›</span></div>
- <div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div>`)}
+ <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Studio Creator</b><span>›</span></div><div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div>`)}
 function openSearch(){sheet(`<h3>Cari di Cgife</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
 async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();feedMode='fyp';loadFeed()">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
 function sheet(html){const w=$('#sheetwrap');$('#sheet').innerHTML='<div class="grab"></div><button id="sheetx" aria-label="Tutup" onclick="closeSheet()">✕</button>'+html;w.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
@@ -498,11 +514,12 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.26-5</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.26-6</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
  <div class="pcounts"><div><b>${d.counts.following}</b><span>Mengikuti</span></div><div><b>${d.counts.followers}</b><span>Pengikut</span></div><div><b>${d.counts.videos}</b><span>Video</span></div></div></div>
+ <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Studio Creator</b><span style="color:#888;font-size:13px">statistik & video saya</span><span>›</span></div>
  <div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span style="color:#d63384;font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
  <div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
  <div class="menurow" onclick="openUpload()"><span>🎬</span><b style="flex:1">Upload Video</b><span>›</span></div>
@@ -533,7 +550,7 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <button class="bigbtn" style="background:#1877f2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="fbLogin()"><span style="font-size:22px;font-weight:900;line-height:1">f</span>Masuk dengan Facebook</button>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.26-5 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.26-6 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -719,11 +736,14 @@ function openUpload(){if(needLogin())return;sheet(`<h3>🎬 Upload Video</h3>
  <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option>${m[0]}</option>`).join('')}</select>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
  <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video (potong, teks, filter, sampul)</button>
+ <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang (kosongkan = tayang sekarang)</label>
+ <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
  <button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.</p>`)}
 async function doUpload(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu');if(f.size>300*1024*1024)return toast('Maks 300MB, kompres dulu videonya');
  const btn=$('#upbtn');btn.disabled=true;btn.textContent='Mengunggah…';
  try{const CH=800000,chunks=Math.ceil(f.size/CH);
- const s=await api('/api/upload/start','POST',{caption:$('#upcap').value||'Video Cgife #fyp #cgife',music:$('#upmus').value,mime:f.type,size:f.size,chunks});
+ const sched=$('#upsched')&&$('#upsched').value?Math.floor(new Date($('#upsched').value).getTime()/1000):0;
+ const s=await api('/api/upload/start','POST',{caption:$('#upcap').value||'Video Cgife #fyp #cgife',music:$('#upmus').value,mime:f.type,size:f.size,chunks,...(sched>nowS()?{publish_at:sched}:{})});
  for(let i=0;i<chunks;i++){const buf=await f.slice(i*CH,(i+1)*CH).arrayBuffer();let bin='';const u=new Uint8Array(buf);for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
   for(let t=0;;t++){try{await api('/api/upload/chunk','POST',{video_id:s.video_id,idx:i,data:btoa(bin)});break}catch(e){if(t>=4)throw e;await new Promise(r=>setTimeout(r,1500))}}
   btn.textContent=`Mengunggah ${Math.round((i+1)/chunks*100)}% (${(f.size/1048576).toFixed(0)}MB)`}
@@ -731,7 +751,65 @@ async function doUpload(){const f=$('#upfile').files[0];if(!f)return toast('Pili
   await new Promise((res,rej)=>{v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=res;v.onerror=rej;setTimeout(rej,8000)});
   const c=document.createElement('canvas');c.width=540;c.height=Math.round(540*v.videoHeight/Math.max(1,v.videoWidth))||640;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   await api('/api/upload/poster','POST',{video_id:s.video_id,data:c.toDataURL('image/jpeg',.85).split(',')[1]});URL.revokeObjectURL(url)}catch(e){}
- closeSheet();toast('✅ Video tayang di Cgife');go('home')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Posting Video'}}
+ closeSheet();if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}else{toast('✅ Video tayang di Cgife');go('home')}}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Posting Video'}}
+
+/* ===== Studio Creator ===== */
+let studioVideos=[];
+const fmtFull=n=>Number(n||0).toLocaleString('id-ID');
+const fmtDate=t=>new Date(t*1000).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function loadStudio(){if(needLogin()){go('home');return}
+ $('#scr-studio').innerHTML=`<div class="shead"><span class="back" onclick="go('profile')">‹</span>Studio Creator<span></span></div><p style="color:#888;padding:18px">Memuat statistik…</p>`;
+ try{const d=await api('/api/creator/studio');studioVideos=d.videos;const t=d.totals;
+  const maxDay=Math.max(1,...d.days.map(x=>x.comments+x.uploads*3+Math.round(x.gift_rp/10000)));
+  const dayName=t2=>new Date(t2*1000).toLocaleDateString('id-ID',{weekday:'short'});
+  $('#scr-studio').innerHTML=`<div class="shead"><span class="back" onclick="go('profile')">‹</span>Studio Creator<span style="cursor:pointer" onclick="loadStudio()">↻</span></div>
+  <div class="stgrid">
+   <div class="stcard"><div class="v">${fmtFull(t.views)}</div><div class="t">Total tayangan</div></div>
+   <div class="stcard"><div class="v">${fmtFull(t.likes)}</div><div class="t">Total suka</div></div>
+   <div class="stcard"><div class="v">${fmtFull(t.comments)}</div><div class="t">Total komentar</div></div>
+   <div class="stcard"><div class="v">${fmtFull(t.followers)}</div><div class="t">Pengikut</div></div>
+   <div class="stcard"><div class="v">${rp(t.gift_rp)}</div><div class="t">Sawer diterima (${fmtFull(t.gift_coins)} koin)</div></div>
+   <div class="stcard"><div class="v">${rp(t.gift_rp_7d)}</div><div class="t">Sawer 7 hari terakhir</div></div>
+   <div class="stcard"><div class="v">${fmtFull(t.videos)}</div><div class="t">Video saya</div></div>
+   <div class="stcard"><div class="v">${fmtFull(t.scheduled)}</div><div class="t">Terjadwal belum tayang</div></div>
+  </div>
+  <div class="sec">Aktivitas 7 hari <span style="color:#999;font-weight:400;font-size:12px">komentar + upload + sawer</span></div>
+  <div class="stbars">${d.days.map(x=>{const val=x.comments+x.uploads*3+Math.round(x.gift_rp/10000);
+    return `<div class="stbar" title="${x.comments} komentar, ${x.uploads} upload, sawer ${rp(x.gift_rp)}"><i style="height:${Math.max(4,Math.round(val/maxDay*72))}px"></i><span>${dayName(x.day)}</span></div>`}).join('')}</div>
+  <div style="padding:8px 16px"><button class="bigbtn" onclick="openUpload()">+ Upload Video Baru</button>
+  <button class="bigbtn btn-soft" style="margin-top:10px" onclick="go('wallet')">Dompet Creator • ${rp(d.creator_rp)}</button></div>
+  <div class="sec">Video Saya</div>
+  ${d.videos.length?d.videos.map(v=>{const sch=v.publish_at&&v.publish_at>d.now;
+    return `<div class="strow"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <div style="flex:1;min-width:0"><div class="cap2">${esc(v.caption)}${sch?'<span class="stbadge">Terjadwal</span>':''}</div>
+    <div class="meta">▶ ${fmtFull(v.views)} tayangan • ♥ ${fmtFull(v.likes)} • 💬 ${fmtFull(v.comments)} • Sawer ${rp(v.gift_rp)}<br>${sch?'Tayang '+fmtDate(v.publish_at):'Tayang '+fmtDate(v.publish_at||v.created)} • ♪ ${esc(v.music||'Suara asli')}</div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="stbtn" onclick="editStudioVideo(${v.id})">Edit / Jadwal</button>
+    <button class="stbtn red" onclick="deleteStudioVideo(${v.id})">Hapus</button></div></div></div>`}).join('')
+   :'<p style="color:#888;padding:8px 16px 30px">Belum ada video. Upload video pertamamu, statistiknya tampil di sini.</p>'}
+  <div style="height:30px"></div>`;
+ }catch(e){$('#scr-studio').innerHTML=`<div class="shead"><span class="back" onclick="go('profile')">‹</span>Studio Creator<span></span></div><p style="color:#c00;padding:18px">${esc(e.message)}</p>`}}
+function localDT(t){const d=new Date(t*1000),p=n=>String(n).padStart(2,'0');
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
+function editStudioVideo(id){const v=studioVideos.find(x=>x.id===id);if(!v)return;
+ sheet(`<h3>Edit Video</h3>
+ <label style="font-weight:700;display:block;margin-top:12px">Judul / caption</label>
+ <input id="stcap" value="${esc(v.caption)}" maxlength="300">
+ <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
+ <select id="stmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option ${m[0]===(v.music||'Suara asli')?'selected':''}>${m[0]}</option>`).join('')}</select>
+ <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang</label>
+ <input id="stsched" type="datetime-local" value="${v.publish_at?localDT(v.publish_at):''}" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
+ <p style="color:#888;font-size:13px">Waktu akan datang = video disembunyikan dari feed sampai waktunya. Kosongkan / waktu lewat = tayang sekarang.</p>
+ <button class="bigbtn" onclick="saveStudioVideo(${id})">Simpan</button>
+ <button class="bigbtn btn-soft" style="margin-top:10px;color:#dc2626" onclick="deleteStudioVideo(${id})">Hapus Video Ini</button>`)}
+async function saveStudioVideo(id){const cap=$('#stcap').value.trim();if(!cap)return toast('Judul tidak boleh kosong');
+ const sv=$('#stsched').value;const pub=sv?Math.floor(new Date(sv).getTime()/1000):0;
+ try{const d=await api('/api/creator/video/'+id,'PUT',{caption:cap,music:$('#stmus').value,publish_at:pub>nowS()?pub:0});
+  closeSheet();toast(d.scheduled?'🗓️ Terjadwal tayang '+fmtDate(d.video.publish_at):'✅ Video diperbarui');loadStudio();loadFeed()}
+ catch(e){toast(e.message)}}
+async function deleteStudioVideo(id){const v=studioVideos.find(x=>x.id===id);
+ if(!confirm('Hapus video ini permanen?\n\n'+(v?v.caption:'')))return;
+ try{await api('/api/creator/video/'+id,'DELETE');closeSheet();toast('Video dihapus');loadStudio();loadFeed()}
+ catch(e){toast(e.message)}}
 /* LIVE */
 let pc=null,localStream=null,sigAfter=0;
 async function loadLive(){try{const d=await api('/api/feed');

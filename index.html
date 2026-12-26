@@ -16,6 +16,7 @@ html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Robot
 .slide.playing .poster{opacity:0}
 .slide .vspin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;z-index:2;pointer-events:none;animation:vspin .8s linear infinite}
 .slide.playing .vspin{display:none}
+.slide.buffering .vspin{display:block}
 @keyframes vspin{to{transform:rotate(360deg)}}
 .slide .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);z-index:2;display:none;align-items:center;justify-content:center;pointer-events:none}
 .slide .vplay svg{margin-left:5px}
@@ -274,7 +275,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-7';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-8';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -352,9 +353,10 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
+function qHemat(){const c=navigator.connection;return c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5))?'?q=hemat':''}
 function slide(v,i){return `<div class="slide" data-vid="${v.id}">${topbar()}
  <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>0?'loading="lazy"':''} decoding="async" onerror="this.remove()">
- <video ${i===0?`src="${API}/api/video/${v.id}/file" autoplay`:''} data-src="${API}/api/video/${v.id}/file" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="none" disablepictureinpicture onclick="tapVideo(this)"></video>
+ <video ${i===0?`src="${API}/api/video/${v.id}/file${qHemat()}" autoplay`:''} data-src="${API}/api/video/${v.id}/file${qHemat()}" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="${i===0?'auto':'none'}" disablepictureinpicture onclick="tapVideo(this)"></video>
  <div class="vspin"></div><div class="vplay"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
  <div class="sndbtn" onclick="event.stopPropagation();toggleSound(this)"></div>
  <div class="vctrl"><span class="vtime">0:00 / 0:00</span><span class="sp"></span>
@@ -422,15 +424,23 @@ function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.cl
    if(v.dataset.want==='1')v.play().catch(()=>{})});
   seek.addEventListener('click',e=>e.stopPropagation())}
  v.addEventListener('volumechange',()=>updateSoundBtn(s));
- v.addEventListener('playing',()=>{s.classList.add('playing');s.classList.remove('paused');updateSoundBtn(s)});
+ v.addEventListener('playing',()=>{s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
+   setTimeout(()=>{if(s!==curSlide||v.paused)return;const nx=s.nextElementSibling;const nv=nx&&nx.querySelector('video');
+     if(nv&&!nv.getAttribute('src')){nv.preload='metadata';ensureSrc(nv)}},3000)});
+ v.addEventListener('waiting',()=>{if(v.dataset.want==='1')s.classList.add('buffering')});
+ v.addEventListener('stalled',()=>{if(v.dataset.want==='1')s.classList.add('buffering')});
+ v.addEventListener('canplay',()=>s.classList.remove('buffering'));
  v.addEventListener('pause',()=>{if(v.dataset.want==='1'&&s===curSlide)s.classList.add('paused')});
  v.addEventListener('error',()=>{if(v.dataset.want==='1'&&!v.dataset.retried){v.dataset.retried='1';
    setTimeout(()=>{if(v.dataset.want==='1'){const t=v.currentTime||0;v.load();if(t>1)v.currentTime=t;playVisible(v)}},1200)}});}
 async function ensureSrc(v){if(v.getAttribute('src'))return;
  const vid=videos.find(x=>String(x.id)===v.closest('.slide').dataset.vid);
- if(vid){const ok=await Promise.race([chipPlay(vid,v),new Promise(r=>setTimeout(()=>r(false),4500))]);
-   if(ok)return}
- if(!v.getAttribute('src'))v.src=v.dataset.src}
+ // Anti muter-muter: hanya chip lokal (cepat) yang ditunggu maks 300ms.
+ // P2P/heartbeat TIDAK menahan putar lagi (dulu sampai 4,5 detik spinner).
+ if(vid&&chipOn()){const ok=await Promise.race([chipLocal(vid,v),new Promise(r=>setTimeout(()=>r(false),300))]);
+   if(ok)return;
+   if((window._chipPeers||[]).some(p=>(p.videos||[]).includes(vid.id)))chipFetchP2P(vid,20000).catch(()=>null)}
+ if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src}}
 function playVisible(v){v.dataset.want='1';v.volume=1;v.muted=!soundOn;v.dataset.sound=soundOn?'1':'0';updateSoundBtn(v.closest('.slide'));
  ensureSrc(v).then(()=>{if(v.dataset.want!=='1')return;
   v.play().catch(()=>{soundOn=false;v.muted=true;v.dataset.sound='0';
@@ -439,7 +449,7 @@ function observeVideos(){if(feedIO)feedIO.disconnect();if(nearIO)nearIO.disconne
  document.querySelectorAll('.slide video').forEach(wireVideo);
  // slide berikutnya: siapkan metadata saja, jangan unduh semua video sekaligus
  nearIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
-   const v=e.target.querySelector('video');if(v&&!v.getAttribute('src')&&e.target!==curSlide)ensureSrc(v)}),
+   const img=e.target.querySelector('.poster');if(img)img.loading='eager'}),
    {root:$('#feed'),rootMargin:'35% 0px 35% 0px'});
  feedIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;
    if(e.isIntersecting&&e.intersectionRatio>=.6){curSlide=e.target;playVisible(v);
@@ -605,7 +615,7 @@ async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
     const ms=audioCtx.createMediaElementSource(ma);const g=audioCtx.createGain();g.gain.value=.55;ms.connect(g);g.connect(dest);ma.play().catch(()=>{});v._ma=ma}
    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
   const mime=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm';
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const parts=[];
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(navigator.connection&&navigator.connection.downlink&&navigator.connection.downlink<2)?600000:1000000});const parts=[];
   rec.ondataavailable=e=>parts.push(e.data);
   const done=new Promise(r=>rec.onstop=r);
   v.currentTime=start;await new Promise(r=>v.onseeked=r);
@@ -641,7 +651,7 @@ async function chipGet(key){const db=await chipDB();return new Promise(res=>{con
 async function chipKeys(){const db=await chipDB();return new Promise(res=>{const q=db.transaction('chunks').objectStore('chunks').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
 async function chipDel(key){const db=await chipDB();return new Promise(res=>{const tx=db.transaction('chunks','readwrite');tx.objectStore('chunks').delete(key);tx.oncomplete=res;tx.onerror=res})}
 async function chipCacheVideo(v){if(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')))return;if(!chipOn()||!v||!v.size||v.size>30*1048576)return;
- const conn=navigator.connection;if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
+ const conn=navigator.connection;if(conn&&(conn.saveData||/2g|3g/.test(conn.effectiveType||'')||(conn.downlink&&conn.downlink<2)))return;
  try{const have=await chipGet('v'+v.id);if(have&&have.size===v.size)return;if(have)await chipDel('v'+v.id);
   const ks=await chipKeys();let tot=0;for(const k of ks){const b=await chipGet(k);tot+=b?b.size:0}if(tot+v.size>200*1048576)return;
   // unduh per potongan 1MB pelan-pelan di latar, berhenti bila penonton pindah video
@@ -656,12 +666,11 @@ async function chipCacheVideo(v){if(navigator.connection&&(navigator.connection.
 async function chipHeartbeat(){if(!chipOn()||!token)return;try{const keys=await chipKeys();
  const vids=keys.map(k=>+String(k).slice(1)).filter(Boolean);
  const d=await api('/api/chip/heartbeat','POST',{videos:vids});window._chipPeers=d.peers}catch(e){}}
-async function chipPlay(v,el){if(!chipOn())return false;const b=await chipGet('v'+v.id).catch(()=>null);
+async function chipLocal(v,el){const b=await chipGet('v'+v.id).catch(()=>null);
  if(b&&b.size===v.size){el.src=URL.createObjectURL(b);el.dataset.chip='1';return true}
  if(b)chipDel('v'+v.id).catch(()=>{});
- const p2p=await chipFetchP2P(v,4000).catch(()=>null);
- if(p2p){el.src=URL.createObjectURL(p2p);el.dataset.chip='p2p';return true}
  return false}
+async function chipPlay(v,el){if(!chipOn())return false;return chipLocal(v,el)}
 /* CHIP P2P — potongan video dikirim langsung HP penonton ke HP penonton lewat WebRTC.
    Server hanya perantara sinyal (tawaran/jawaban/ICE) + cadangan asal bila tidak ada peer. */
 const CHIP_ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};

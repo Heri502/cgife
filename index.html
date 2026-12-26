@@ -263,7 +263,20 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .stbtn{border:1px solid #e3e3ea;background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
 .stbtn.red{color:#dc2626;border-color:#fecaca}
 </style>
-</head><body><div id="app">
+<style id="fullvideo">
+/* FULL VIDEO 9:16 seperti referensi TikTok (Heri 26 Des 2026): film landscape lama
+   ter-encode 720x1280 dengan blur besar di file; crop tengah memenuhi layar. */
+.slide.fullcrop video,.slide.fullcrop .poster{transform:scale(3.16) translateZ(0);transform-origin:center center}
+.rail{right:8px;bottom:118px;gap:17px}
+.rail .ic{width:40px;height:40px;background:none;border:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+.rail .ic svg{width:34px;height:34px}
+.rail .it:active .ic{transform:scale(.86);background:none}
+.rail .avatar{width:48px;height:48px}
+.rail .n{font-size:12px;font-weight:700}
+.caption{bottom:118px;right:70px}
+.slide .vctrl{bottom:84px}
+.slide .sndbtn{top:56px}
+</style></head><body><div id="app">
 <div id="feed"></div>
 <div class="screen" id="scr-wallet"></div>
 <div class="screen" id="scr-profile"></div>
@@ -275,7 +288,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-8';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.26-9';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -354,7 +367,7 @@ async function loadFeed(){try{const d=await api('/api/feed?mode='+feedMode+'&lim
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
 function qHemat(){const c=navigator.connection;return c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5))?'?q=hemat':''}
-function slide(v,i){return `<div class="slide" data-vid="${v.id}">${topbar()}
+function slide(v,i){const full=v.username==='cgife.movie'&&/^🎬/.test(v.caption||'')&&!/Heri/.test(v.caption||'');return `<div class="slide${full?' fullcrop':''}" data-vid="${v.id}">${topbar()}
  <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" ${i>0?'loading="lazy"':''} decoding="async" onerror="this.remove()">
  <video ${i===0?`src="${API}/api/video/${v.id}/file${qHemat()}" autoplay`:''} data-src="${API}/api/video/${v.id}/file${qHemat()}" poster="${API}/api/video/${v.id}/poster" loop muted playsinline webkit-playsinline x5-playsinline preload="${i===0?'auto':'none'}" disablepictureinpicture onclick="tapVideo(this)"></video>
  <div class="vspin"></div><div class="vplay"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>

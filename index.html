@@ -307,7 +307,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-6';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-7';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -386,7 +386,8 @@ async function loadFeed(){try{const _t0=performance.now();const d=await api('/ap
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
 function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
-function srcFor(v){return API+'/api/video/'+v.id+'/file'+qHemat()}
+function srcFor(v){const panjang=(v.size||0)>25*1024*1024&&(v.low_size||0)>0;
+ return API+'/api/video/'+v.id+'/file'+(panjang?'?q=hemat':qHemat())}
 function qHemat(){const c=navigator.connection;return (c&&(c.saveData||/2g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.2)))?'?q=hemat':''}
 function slide(v,i){const full=v.username==='cgife.movie'&&/^🎬/.test(v.caption||'')&&!/Heri/.test(v.caption||'');return `<div class="slide${full?' fullcrop':''}" data-vid="${v.id}">${topbar()}
  <img class="poster" src="${API}/api/video/${v.id}/poster" alt="" loading="eager" fetchpriority="${i<3?'high':'auto'}" decoding="async" onerror="this.remove()">
@@ -439,8 +440,16 @@ function toggleLoop(el){loopOn=!loopOn;
  document.querySelectorAll('.slide video').forEach(v=>v.loop=loopOn);
  document.querySelectorAll('.vloop').forEach(b=>b.classList.toggle('on',loopOn));
  toast(loopOn?'Ulangi nyala':'Ulangi mati')}
+function bufAhead(v){try{if(!v||!v.buffered||!v.buffered.length)return 0;
+ for(let i=0;i<v.buffered.length;i++)if(v.buffered.start(i)<=v.currentTime+.5&&v.buffered.end(i)>=v.currentTime)
+  return v.buffered.end(i)-v.currentTime}catch(_){}return 0}
 function preloadSlide(sl){if(!sl)return;const img=sl.querySelector('.poster');if(img){img.loading='eager';img.fetchPriority='high'}
- const v=sl.querySelector('video');if(!v||v.dataset.want==='1')return;v.preload='auto';ensureSrc(v)}
+ const v=sl.querySelector('video');if(!v||v.dataset.want==='1')return;
+ // Anti macet: jangan unduh video berikut kalau video sekarang (apalagi
+ // video panjang) buffernya <8 detik — bandwidth untuk yang sedang diputar.
+ if(curSlide&&sl!==curSlide){const cv=curSlide.querySelector('video');
+  if(cv&&cv.dataset.want==='1'&&!cv.paused&&cv.duration>60&&bufAhead(cv)<8)return}
+ v.preload='auto';ensureSrc(v)}
 function preloadNext(sl,n){let x=sl;for(let k=0;k<(n||2)&&x;k++){x=x.nextElementSibling;preloadSlide(x)}
  let y=sl;for(let k=0;k<1&&y;k++){y=y.previousElementSibling;preloadSlide(y)}}
 function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.closest('.slide');
@@ -452,26 +461,33 @@ function wireVideo(v){if(v.dataset.wired)return;v.dataset.wired='1';const s=v.cl
  v.addEventListener('durationchange',()=>updateSeek(s));
  const seek=s.querySelector('.seek');
  if(seek){let dragging=false;
-  const seekTo=e=>{const r=seek.getBoundingClientRect();
-   const ratio=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
-   if(v.duration){v.currentTime=ratio*v.duration;updateSeek(s)}};
+  const ratioOf=e=>{const r=seek.getBoundingClientRect();
+   return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+  const seekTo=e=>{if(v.duration){v.currentTime=ratioOf(e)*v.duration;updateSeek(s)}};
   seek.addEventListener('pointerdown',e=>{e.stopPropagation();dragging=true;
-   try{seek.setPointerCapture(e.pointerId)}catch(_){}seekTo(e)});
-  seek.addEventListener('pointermove',e=>{if(dragging)seekTo(e)});
+   try{seek.setPointerCapture(e.pointerId)}catch(_){}});
+  seek.addEventListener('pointermove',e=>{if(!dragging||!v.duration)return;
+   const pct=ratioOf(e)*100,f=seek.querySelector('.fill'),k=seek.querySelector('.knob'),t=s.querySelector('.vtime');
+   if(f)f.style.width=pct+'%';if(k)k.style.left=pct+'%';
+   if(t)t.textContent=fmtT(ratioOf(e)*v.duration)+' / '+fmtT(v.duration)});
   seek.addEventListener('pointerup',e=>{dragging=false;seekTo(e);
    if(v.dataset.want==='1')v.play().catch(()=>{})});
   seek.addEventListener('click',e=>e.stopPropagation())}
  v.addEventListener('volumechange',()=>updateSoundBtn(s));
- v.addEventListener('playing',()=>{clearTimeout(v._stallT);if(!s.dataset.viewed){s.dataset.viewed='1';try{navigator.sendBeacon(API+'/api/video/'+s.dataset.vid+'/view')}catch(_){}}s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
+ v.addEventListener('playing',()=>{clearTimeout(v._stallT);v.dataset.ulang='0';if(!s.dataset.viewed){s.dataset.viewed='1';try{navigator.sendBeacon(API+'/api/video/'+s.dataset.vid+'/view')}catch(_){}}s.classList.add('playing');s.classList.remove('paused','buffering');updateSoundBtn(s);
    preloadNext(s,2)});
- v.addEventListener('waiting',()=>{if(v.dataset.want!=='1')return;
-   if(!v.dataset.hemat&&!/[?&]q=hemat/.test(v.currentSrc||v.src||'')){clearTimeout(v._stallT);
-    v._stallT=setTimeout(()=>{if(v.dataset.want!=='1'||v.readyState>=3)return;
-     v.dataset.hemat='1';const t=v.currentTime||0;
-     v.src=v.dataset.src.split('?')[0]+'?q=hemat';v.load();
-     v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t}catch(_){}},{once:true});
-     v.play().catch(()=>{})},1200)}});
- v.addEventListener('stalled',()=>{});
+ const muatUlang=()=>{const t=v.currentTime||0;v.load();
+   v.addEventListener('loadedmetadata',()=>{try{if(t>1)v.currentTime=t}catch(_){}},{once:true});
+   v.play().catch(()=>{})};
+ const jagaMacet=()=>{if(v.dataset.want!=='1')return;clearTimeout(v._stallT);
+   const sudahHemat=/[?&]q=hemat/.test(v.currentSrc||v.src||'');
+   v._stallT=setTimeout(()=>{if(v.dataset.want!=='1'||v.readyState>=3)return;
+     if(!sudahHemat&&!v.dataset.hemat){v.dataset.hemat='1';
+       v.src=v.dataset.src.split('?')[0]+'?q=hemat';muatUlang()}
+     else if((v.dataset.ulang|0)<6){v.dataset.ulang=(v.dataset.ulang|0)+1;muatUlang();jagaMacet()}
+    },sudahHemat?4000:800)};
+ v.addEventListener('waiting',jagaMacet);
+ v.addEventListener('stalled',jagaMacet);
  v.addEventListener('canplay',()=>s.classList.remove('buffering'));
  v.addEventListener('pause',()=>{if(v.dataset.want==='1'&&s===curSlide)s.classList.add('paused')});
  v.addEventListener('error',()=>{if(v.dataset.want==='1'&&!v.dataset.retried){v.dataset.retried='1';
@@ -567,7 +583,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-6</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-7</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -616,7 +632,7 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-6 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-7 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';

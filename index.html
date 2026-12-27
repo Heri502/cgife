@@ -292,12 +292,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.27-2</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.27-3</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-2';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-3';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -305,7 +305,8 @@ let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',shareId=
 const $=s=>document.querySelector(s);
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MUSIC=[['Suara asli',''],['Musik Ceria','musik-ceria.mp3'],['Musik Santai','musik-santai.mp3'],['Musik Semangat','musik-semangat.mp3'],['Musik Romantis','musik-romantis.mp3']];
+const MUSIC=[['Suara asli','',''],['DJ Jedag Jedug Viral','dj-jedag-jedug.mp3','DJ Viral'],['DJ Beat FYP','dj-beat-fyp.mp3','DJ Viral'],['DJ Viral Dance','dj-viral-dance.mp3','DJ Viral'],['DJ Bass Horeg','dj-bass-horeg.mp3','DJ Viral'],['DJ Koplo Jedag','dj-koplo-jedag.mp3','DJ Viral'],['DJ Funkot Party','dj-funkot-party.mp3','DJ Viral'],['DJ Phonk Drift','dj-phonk-drift.mp3','DJ Viral'],['DJ EDM Drop','dj-edm-drop.mp3','DJ Viral'],['DJ Remix Santuy','dj-remix-santuy.mp3','DJ Santai'],['DJ Slow Remix','dj-slow-remix.mp3','DJ Santai'],['DJ Chill Beat','dj-chill-beat.mp3','DJ Santai'],['DJ Semangat Pagi','dj-semangat-pagi.mp3','DJ Santai'],['Musik Ceria','musik-ceria.mp3','Musik'],['Musik Santai','musik-santai.mp3','Musik'],['Musik Semangat','musik-semangat.mp3','Musik'],['Musik Romantis','musik-romantis.mp3','Musik']];
+function musicOptions(sel){let out='',cat=null;for(const m of MUSIC){if(m[2]!==cat){if(cat!==null)out+='</optgroup>';cat=m[2];out+=`<optgroup label="${cat||'Suara'}">`}out+=`<option ${m[0]===sel?'selected':''}>${m[0]}</option>`}return out+'</optgroup>'}
 let musicAudio=null,musicName='';
 function playMusic(name){const t=MUSIC.find(m=>m[0]===name);if(!t||!t[1]){toast('♪ Suara asli video');return}
  if(musicAudio&&musicName===name&&!musicAudio.paused){musicAudio.pause();toast('Musik berhenti');return}
@@ -556,7 +557,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-2</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-3</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -592,7 +593,7 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <button class="bigbtn" style="background:#1877f2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="fbLogin()"><span style="font-size:22px;font-weight:900;line-height:1">f</span>Masuk dengan Facebook</button>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-2 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-3 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -620,7 +621,7 @@ function adminAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p sty
 async function doAuth(){try{authDone(await api('/api/login','POST',{username:$('#au').value,password:$('#ap').value}))}catch(e){toast(e.message)}}
 function previewMusic(){playMusic($('#upmus').value)}
 let editFile=null,editURL='';
-function openEditor(){const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu untuk diedit');editFile=f;editURL=URL.createObjectURL(f);
+function openEditor(){window._edSticker='';const f=$('#upfile').files[0];if(!f)return toast('Pilih video dulu untuk diedit');editFile=f;editURL=URL.createObjectURL(f);
  sheet(`<h3>✂️ Edit Video</h3>
  <video id="edvid" src="${editURL}" controls playsinline style="width:100%;max-height:300px;border-radius:16px;background:#000;margin:12px 0"></video>
  <label style="font-weight:700">Potong mulai (detik)</label><input id="edstart" type="number" min="0" value="0">
@@ -628,9 +629,19 @@ function openEditor(){const f=$('#upfile').files[0];if(!f)return toast('Pilih vi
  <label style="font-weight:700">Teks di video</label><input id="edtext" placeholder="Tulis teks…">
  <label style="font-weight:700">Filter</label>
  <select id="edfilter" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff" onchange="document.querySelector('#edvid').style.filter=this.value">
- <option value="none">Normal</option><option value="saturate(1.6) contrast(1.1)">Cerah</option><option value="sepia(.55) saturate(1.3)">Hangat</option><option value="grayscale(1) contrast(1.15)">Hitam Putih</option><option value="hue-rotate(35deg) saturate(1.5)">Neon</option></select>
+ <option value="none">Normal</option><option value="saturate(1.6) contrast(1.1)">Cerah</option><option value="saturate(1.9) contrast(1.2) brightness(1.05)">Vivid Viral</option><option value="sepia(.55) saturate(1.3)">Hangat</option><option value="hue-rotate(-18deg) saturate(1.25) brightness(1.06)">Dingin</option><option value="sepia(.8) contrast(.92) brightness(1.05)">Vintage</option><option value="brightness(.82) contrast(1.25) saturate(1.3)">Malam</option><option value="brightness(1.12) contrast(.94) saturate(1.15)">Beauty</option><option value="grayscale(1) contrast(1.15)">Hitam Putih</option><option value="hue-rotate(35deg) saturate(1.5)">Neon</option></select>
+ <label style="font-weight:700">Kecepatan video</label>
+ <select id="edspeed" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff" onchange="document.querySelector('#edvid').playbackRate=+this.value">
+ <option value="0.5">0,5x Lambat</option><option value="1" selected>1x Normal</option><option value="1.5">1,5x Cepat</option><option value="2">2x Sangat Cepat</option><option value="3">3x Kilat</option></select>
+ <label style="font-weight:700">Stiker</label>
+ <div id="edstick" style="display:flex;gap:8px;flex-wrap:wrap;margin:7px 0">${['','🔥','❤️','😂','😍','👍','⭐','🎉','🐱','💯','✨'].map(e=>`<button type="button" data-st="${e}" onclick="document.querySelectorAll('#edstick button').forEach(b=>b.style.outline='');this.style.outline='3px solid #111';window._edSticker=this.dataset.st" style="font-size:26px;border:1.5px solid #e5e5ea;background:#fff;border-radius:13px;padding:8px 12px">${e||'🚫'}</button>`).join('')}</div>
+ <label style="font-weight:700">Warna teks</label>
+ <div style="display:flex;gap:8px;margin:7px 0"><input id="edtextcolor" type="color" value="#ffffff" style="width:64px;height:48px;border:1.5px solid #e5e5ea;border-radius:13px;background:#fff;padding:4px">
+ <select id="edtextpos" style="flex:1;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;background:#fff"><option value="bawah">Teks di bawah</option><option value="tengah">Teks di tengah</option><option value="atas">Teks di atas</option></select></div>
+ <label style="font-weight:700">Volume musik <span id="edmusvolv">70%</span></label><input id="edmusvol" type="range" min="0" max="100" value="70" style="width:100%" oninput="document.querySelector('#edmusvolv').textContent=this.value+'%'">
+ <label style="font-weight:700">Volume suara asli <span id="edorigvolv">100%</span></label><input id="edorigvol" type="range" min="0" max="100" value="100" style="width:100%" oninput="document.querySelector('#edorigvolv').textContent=this.value+'%'">
  <label style="font-weight:700">♪ Musik</label>
- <select id="edmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option>${m[0]}</option>`).join('')}</select>
+ <select id="edmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="playMusic(document.querySelector('#edmus').value)">▶ Dengar Musik</button>
  <label style="font-weight:700">Sampul dari detik ke</label><input id="edcover" type="number" min="0" value="1">
  <input id="edcap" placeholder="Caption #fyp #cgife">
@@ -645,20 +656,21 @@ async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
   const stream=c.captureStream(30);
   let audioCtx=null;const mus=MUSIC.find(m=>m[0]===$('#edmus').value);
   try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();const dest=audioCtx.createMediaStreamDestination();
-   const vs=audioCtx.createMediaElementSource(v);vs.connect(dest);
+   const vs=audioCtx.createMediaElementSource(v);const og=audioCtx.createGain();og.gain.value=(+($('#edorigvol')||{}).value||100)/100;vs.connect(og);og.connect(dest);
    if(mus&&mus[1]){const ma=new Audio(API+'/music/'+mus[1]);ma.crossOrigin='anonymous';ma.loop=true;
-    const ms=audioCtx.createMediaElementSource(ma);const g=audioCtx.createGain();g.gain.value=.55;ms.connect(g);g.connect(dest);ma.play().catch(()=>{});v._ma=ma}
+    const ms=audioCtx.createMediaElementSource(ma);const g=audioCtx.createGain();g.gain.value=(+($('#edmusvol')||{}).value||70)/100;ms.connect(g);g.connect(dest);ma.play().catch(()=>{});v._ma=ma}
    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
   const mime=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm';
   const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(navigator.connection&&navigator.connection.downlink&&navigator.connection.downlink<2)?600000:1000000});const parts=[];
   rec.ondataavailable=e=>parts.push(e.data);
   const done=new Promise(r=>rec.onstop=r);
   v.currentTime=start;await new Promise(r=>v.onseeked=r);
-  const filter=$('#edfilter').value,text=$('#edtext').value.trim();
+  const filter=$('#edfilter').value,text=$('#edtext').value.trim(),sticker=window._edSticker||'',tcol=($('#edtextcolor')||{}).value||'#fff',tpos=($('#edtextpos')||{}).value||'bawah';v.playbackRate=+($('#edspeed')||{}).value||1;
   rec.start(500);await v.play();
   const t0=performance.now();
   await new Promise(res=>{const draw=()=>{x.filter=filter;x.drawImage(v,0,0,W,H);x.filter='none';
-    if(text){x.font='900 44px Arial';x.textAlign='center';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,W/2,H-70,W-40);x.fillStyle='#fff';x.fillText(text,W/2,H-70,W-40)}
+    if(text){const ty=tpos==='atas'?80:tpos==='tengah'?H/2:H-70;x.font='900 44px Arial';x.textAlign='center';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,W/2,ty,W-40);x.fillStyle=tcol;x.fillText(text,W/2,ty,W-40)}
+    if(sticker){x.font='110px Arial';x.textAlign='right';const bob=Math.sin(performance.now()/280)*10;x.fillText(sticker,W-24,140+bob)}
     btn.textContent='Merender… '+Math.round((performance.now()-t0)/1000)+' dtk';
     if(v.currentTime>=end||v.ended)return res();requestAnimationFrame(draw)};draw()});
   v.pause();if(v._ma)v._ma.pause();rec.stop();await done;if(audioCtx)audioCtx.close();
@@ -777,9 +789,9 @@ function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'�
 function openUpload(){if(needLogin())return;sheet(`<h3>🎬 Upload Video</h3>
  <input id="upfile" type="file" accept="video/*"><input id="upcap" placeholder="Caption #fyp #cgife">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
- <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option>${m[0]}</option>`).join('')}</select>
+ <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgife, aman dipakai semua kreator.</p>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
- <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video (potong, teks, filter, sampul)</button>
+ <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video Pro (potong, teks, stiker, filter, kecepatan, musik DJ)</button>
  <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang (kosongkan = tayang sekarang)</label>
  <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
  <button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.</p>`)}
@@ -839,7 +851,7 @@ function editStudioVideo(id){const v=studioVideos.find(x=>x.id===id);if(!v)retur
  <label style="font-weight:700;display:block;margin-top:12px">Judul / caption</label>
  <input id="stcap" value="${esc(v.caption)}" maxlength="300">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
- <select id="stmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${MUSIC.map(m=>`<option ${m[0]===(v.music||'Suara asli')?'selected':''}>${m[0]}</option>`).join('')}</select>
+ <select id="stmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions(v.music||'Suara asli')}</select>
  <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang</label>
  <input id="stsched" type="datetime-local" value="${v.publish_at?localDT(v.publish_at):''}" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
  <p style="color:#888;font-size:13px">Waktu akan datang = video disembunyikan dari feed sampai waktunya. Kosongkan / waktu lewat = tayang sekarang.</p>

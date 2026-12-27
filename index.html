@@ -148,7 +148,8 @@ button:active,.bigbtn:active{transform:scale(.98)}
 /* FEED smooth */
 #feed{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto;will-change:scroll-position}
 .slide{contain:layout paint;transform:translateZ(0)}
-.slide video{filter:none;transform:translateZ(0)}
+.slide video{filter:contrast(1.07) saturate(1.13) brightness(1.02);transform:translateZ(0)}
+.slide .poster{filter:contrast(1.07) saturate(1.13) brightness(1.02)}
 .slide::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .slide::before{content:'';position:absolute;left:0;right:0;top:0;height:110px;z-index:3;pointer-events:none;background:linear-gradient(rgba(0,0,0,.38),transparent)}
 .topbar{z-index:6;justify-content:center;gap:26px;padding:16px 18px 10px;background:none}
@@ -306,7 +307,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-4';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.27-6';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -566,7 +567,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google / Facebook</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-4</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.27-6</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -603,10 +604,10 @@ async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');op
 function logout(){token='';localStorage.removeItem('cgife_token');go('home');toast('Sudah keluar')}
 async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
  $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
-// Masuk dengan Google / Facebook. ID diisi dari backend /api/auth/config
-// (secret Worker GOOGLE_CLIENT_ID, FACEBOOK_APP_ID). Kosong = belum aktif, tombol jujur bilang menunggu.
+// Masuk dengan Google saja (perintah Heri 27 Des 2026).
+// Client ID dari backend /api/auth/config (secret Worker GOOGLE_CLIENT_ID).
 let authCfg=null;
-async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/api/auth/config')}catch{authCfg={google:{},facebook:{}}}return authCfg}
+async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/api/auth/config')}catch{authCfg={google:{}}}return authCfg}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
  const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();chipStart();
@@ -614,9 +615,8 @@ function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;cl
 async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
- <button class="bigbtn" style="background:#1877f2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="fbLogin()"><span style="font-size:22px;font-weight:900;line-height:1">f</span>Masuk dengan Facebook</button>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-4 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.27-6 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -628,19 +628,11 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
   const gb=$('#gbtn');if(gb)google.accounts.id.renderButton(gb,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'id',width:300});
  }catch{note.textContent='Tombol Google gagal dimuat, cek koneksi.'}}
  else{const gb=$('#gbtn');if(gb)gb.innerHTML='<button class="bigbtn" style="background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(0,0,0,.12)" onclick="toast(\'Masuk Google menunggu Client ID dari Heri\')"><b style="color:#4285f4">G</b>&nbsp; Masuk dengan Google</button>';
-  note.textContent='Masuk Google/Facebook aktif setelah ID resmi Heri dipasang.'}}
-async function fbLogin(){const cfg=await getAuthCfg();
- if(!cfg.facebook||!cfg.facebook.configured)return toast('Masuk Facebook menunggu App ID dari Heri');
- try{await loadScript('https://connect.facebook.net/id_ID/sdk.js');
-  FB.init({appId:cfg.facebook.app_id,cookie:true,xfbml:false,version:'v21.0'});
-  FB.login(async r=>{if(r.authResponse&&r.authResponse.accessToken){
-   try{authDone(await api('/api/auth/facebook','POST',{accessToken:r.authResponse.accessToken}))}catch(e){toast(e.message)}}
-   else toast('Masuk Facebook dibatalkan')},{scope:'public_profile,email'});
- }catch{toast('Facebook gagal dimuat, cek koneksi')}}
+  note.textContent='Masuk Google aktif setelah Client ID resmi Heri dipasang.'}}
 function adminAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Masuk admin</p></div>
  <input id="au" placeholder="Username" value="heri62"><input id="ap" type="password" placeholder="Kata sandi">
  <button class="bigbtn" onclick="doAuth()">Masuk</button>
- <div style="text-align:center;margin-top:14px"><a href="#" onclick="openAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">← Masuk dengan Google / Facebook</a></div>`)}
+ <div style="text-align:center;margin-top:14px"><a href="#" onclick="openAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">← Masuk dengan Google</a></div>`)}
 async function doAuth(){try{authDone(await api('/api/login','POST',{username:$('#au').value,password:$('#ap').value}))}catch(e){toast(e.message)}}
 function previewMusic(){playMusic($('#upmus').value)}
 let editFile=null,editURL='';

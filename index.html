@@ -460,12 +460,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-14</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-15</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-14';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-15';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -506,7 +506,7 @@ async function api(p,m='GET',b,opt={}){const ctl=typeof AbortController!=='undef
  const timer=ctl?setTimeout(()=>ctl.abort(),opt.timeout||25000):null;
  try{const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined,...(ctl?{signal:ctl.signal}:{})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgife sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||r.status>=500;
+  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgife sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||(r.status>=500&&r.status!==507);
   if(r.status===401&&token&&!/^\/api\/(login|auth\/|register)/.test(p)){token='';me=null;try{localStorage.removeItem('cgife_token')}catch(_){}}
   throw e}
   return d;
@@ -527,6 +527,9 @@ async function apiRetry(p,m,b,opt={}){const tries=opt.tries||6;let last;
 function pesanError(e){const m=(e&&e.message)||'';
  if(e&&(e.name==='NotReadableError'||/could not be read|permission problems|reference to a file/i.test(m)))
   return 'Video tidak bisa dibaca dari galeri HP'+(e.pct!=null&&e.pct>0?' (putus di '+e.pct+'%)':'')+'. Pilih ulang videonya, tunggu tulisan Video siap diposting, lalu ketuk Posting Video';
+ if(e&&(e.name==='QuotaExceededError'||/quota|storage.*full|ruang.*penuh/i.test(m)))return 'Ruang penyimpanan aplikasi di HP penuh. Hapus video/aplikasi yang tidak perlu, lalu pilih ulang videonya';
+ if(e&&e.status===401)return 'Sesi masuk kedaluwarsa. Masuk Google lagi, lalu ketuk Coba Posting Lagi — unggahan lanjut dari potongan terakhir, tidak mulai dari 0';
+ if(e&&e.status===507)return m||'Ruang penyimpanan server penuh, coba lagi nanti';
  if(/failed to fetch|networkerror|load failed/i.test(m))return 'Koneksi putus, periksa internet lalu coba lagi';
  if(e&&e.name==='AbortError')return 'Koneksi lambat, waktu kirim habis, coba lagi';
  return m||'Terjadi gangguan, coba lagi'}
@@ -934,8 +937,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAllVi
  else if(curSlide&&$('#feed').style.display!=='none'){const v=curSlide.querySelector('video');if(v)playVisible(v)}});
 function needLogin(){if(token)return false;openAuth();return true}
 async function verifySession(){if(!token)return false;
- try{const d=await api('/api/me');me=d.user;myCoins=d.coins;return true}
- catch(e){if(e.status===401){toast('Sesi masuk kedaluwarsa, masuk Google lagi dulu');openAuth()}else toast(pesanError(e));return false}}
+ try{const d=await apiRetry('/api/me','GET',null,{timeout:15000,tries:3});me=d.user;myCoins=d.coins;return true}
+ catch(e){if(e.status===401){toast('Sesi masuk kedaluwarsa, masuk Google lagi dulu');openAuth();return false}
+  /* jaringan sesaat putus bukan berarti sesi mati: jangan blokir upload,
+     jalur upload sendiri mencoba lagi berkali-kali */
+  return true}}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;if(me&&id===me.id)return toast('Ini akunmu sendiri');try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');videos.forEach(v=>{if(v.user_id===id)v.following=d.following?1:0});document.querySelectorAll('.slide').forEach(sl=>{const vv=videos.find(x=>String(x.id)===sl.dataset.vid);if(vv&&vv.user_id===id){const pl=sl.querySelector('.rail .plus');if(pl)pl.style.display=d.following?'none':'flex'}});if(el&&el.tagName==='BUTTON')el.textContent=d.following?'Mengikuti':'Ikuti'}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
@@ -1194,7 +1200,9 @@ async function openEditor(){window._edSticker='';
  <input id="edcap" placeholder="Caption #fyp #cgife">
  <button class="bigbtn" id="edbtn" onclick="renderEdit()">Render & Posting Hasil Edit</button>
  <p style="color:#888;font-size:13px;margin-top:9px">Render berjalan selama durasi potongan video.</p>`)}
-async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
+async function renderEdit(){const btn=$('#edbtn');
+ if(uploadingNow)return toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');
+ uploadingNow=true;btn.disabled=true;
  try{const v=$('#edvid');await new Promise(r=>{if(v.readyState>=1)r();else v.onloadedmetadata=r});
   const start=Math.max(0,+$('#edstart').value||0);let end=+$('#edend').value||v.duration;end=Math.min(end,v.duration);
   if(end-start<0.5)throw new Error('Potongan terlalu pendek');
@@ -1226,10 +1234,30 @@ async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
   let poster='';try{v.currentTime=Math.min(+$('#edcover').value||1,v.duration);await new Promise(r=>v.onseeked=r);
    x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.92).split(',')[1]}catch(e){}
   btn.textContent='Mengunggah hasil edit…';
-  await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster,{onProgress:(pct,msg)=>{btn.textContent=msg}});
-  pickedVideo=null;hapusSalinanOPFS();closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
- }catch(e){toast(pesanError(e));btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
+  await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster,{name:'video-edit-cgife.mp4',onProgress:(pct,msg)=>{if(btn.isConnected)btn.textContent=msg;uploadPill(pct>=100?'':'⬆️ '+msg)}});
+  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
+ }catch(e){uploadPill('');toast(pesanError(e));if(btn.isConnected){btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
+ finally{uploadingNow=false}}
 let lastUpload=null;/* untuk lanjut upload yang putus, bukan mulai dari 0 */
+let uploadingNow=false,uploadPillMsg='';
+function uploadPill(msg){uploadPillMsg=msg||'';
+ let el=document.getElementById('uppill');
+ if(!msg){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='uppill';
+  el.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:60;background:#111;color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.35);line-height:1.4';
+  document.body.appendChild(el)}
+ el.textContent=msg}
+/* Resume disimpan di HP: aplikasi termuat ulang/ditutup di tengah upload
+   tidak lagi mengulang dari 0. Sidik jari file (ukuran+nama+contoh isi)
+   memastikan resume hanya untuk video yang sama persis. */
+function simpanResume(){try{if(lastUpload)localStorage.cgife_upload_resume=JSON.stringify({...lastUpload,at:Date.now()});
+ else localStorage.removeItem('cgife_upload_resume')}catch(e){}}
+function bacaResume(){try{const r=JSON.parse(localStorage.cgife_upload_resume||'null');
+ if(r&&Date.now()-r.at<7*86400000)return r}catch(e){}return null}
+async function sidikJari(blob,name){let h=2166136261;const campur=b=>{for(let i=0;i<b.length;i+=97){h^=b[i];h=Math.imul(h,16777619)}};
+ try{for(const off of[0,Math.max(0,Math.floor(blob.size/2)-16384),Math.max(0,blob.size-32768)])
+  campur(new Uint8Array(await blob.slice(off,Math.min(blob.size,off+32768)).arrayBuffer()))}catch(e){}
+ return blob.size+':'+(name||'')+':'+(h>>>0).toString(36)}
 async function uploadBlob(blob,caption,music,poster,opt={}){
  if(!blob||!blob.size)throw new Error('Video kosong, pilih video lain');
  if(blob.size>300*1024*1024)throw new Error('Maks 300MB, kompres dulu videonya');
@@ -1239,11 +1267,14 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
  /* 28 Des malam: upload besar macet karena potongan teks base64 (+33% berat)
     dikirim satu-satu (200MB = 256 kiriman berurutan). Sekarang potongan BINER
     1-2MB, 4 kiriman sekaligus, dan kalau putus lanjut dari potongan terakhir. */
- const resume=(lastUpload&&lastUpload.size===blob.size)?lastUpload:null;
- const CH=resume?resume.CH:(verySlow?256000:slow?512000:blob.size>80*1024*1024?2000000:blob.size>20*1024*1024?1000000:512000);
- const PAR=verySlow?1:slow?2:4;
- const chunks=Math.ceil(blob.size/CH);
- const uploadKey=resume?resume.key:(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);
+ const fp=await sidikJari(blob,opt.name||blob.name||'');
+ if(!lastUpload)lastUpload=bacaResume();
+ const resume=(lastUpload&&lastUpload.size===blob.size&&lastUpload.fp===fp)?lastUpload:null;
+ if(lastUpload&&!resume){lastUpload=null;simpanResume()}
+ let CH=resume?resume.CH:(verySlow?256000:slow?512000:blob.size>80*1024*1024?2000000:blob.size>20*1024*1024?1000000:512000);
+ const PAR=verySlow?1:slow?2:blob.size>80*1024*1024?3:4;
+ let chunks=Math.ceil(blob.size/CH);
+ let uploadKey=resume?resume.key:(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);
  const prog=(pct,msg)=>{if(opt.onProgress)opt.onProgress(pct,msg)};
  let wake=null;try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
  let videoId=0,doneBytes=0;const t0=Date.now();
@@ -1253,11 +1284,19 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
   prog(pct,`Mengunggah ${pct}% (${(doneBytes/1048576).toFixed(0)}/${(blob.size/1048576).toFixed(0)}MB)`+(sp?` • ${(sp/1048576).toFixed(1)}MB/dtk • sisa ±${eta>=60?Math.round(eta/60)+' mnt':eta+' dtk'}`:'')+' — jangan tutup aplikasi')};
  try{
   prog(0,resume?'Melanjutkan unggahan dari potongan terakhir…':'Menyiapkan unggahan… jangan tutup aplikasi');
-  const s=await apiRetry('/api/upload/start','POST',{caption,music,mime:blob.type||'video/mp4',size:blob.size,chunks,chunk_size:CH,upload_key:uploadKey,require_finish:1,...(opt.duration?{duration:Math.round(opt.duration)}:{}),...(opt.publish_at?{publish_at:opt.publish_at}:{})},
-   {timeout:30000,tries:6,onRetry:(n,max,sec)=>prog(0,`Koneksi putus, mencoba lagi ${n}/${max} dalam ${sec} dtk…`)});
+  let s;
+  for(let percobaan=0;;percobaan++){
+   try{s=await apiRetry('/api/upload/start','POST',{caption,music,mime:blob.type||'video/mp4',size:blob.size,chunks,chunk_size:CH,upload_key:uploadKey,require_finish:1,...(opt.duration&&isFinite(opt.duration)?{duration:Math.round(opt.duration)}:{}),...(opt.publish_at?{publish_at:opt.publish_at}:{})},
+    {timeout:30000,tries:6,onRetry:(n,max,sec)=>prog(0,`Koneksi putus, mencoba lagi ${n}/${max} dalam ${sec} dtk…`)});break}
+   catch(e){/* kunci resume ternyata milik video lain: buang, mulai kunci baru sekali */
+    if(e.status===409&&percobaan<1){lastUpload=null;simpanResume();
+     uploadKey=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);continue}
+    throw e}}
   videoId=s.video_id;
-  if(s.state==='done'&&s.duplicate){lastUpload=null;prog(100,'Unggahan selesai');return videoId}
-  lastUpload={key:uploadKey,size:blob.size,CH,videoId};
+  if(s.state==='done'&&s.duplicate){lastUpload=null;simpanResume();prog(100,'Unggahan selesai');return videoId}
+  /* ikuti ukuran potongan yang server simpan (resume dari jaringan beda) */
+  if(s.chunk_size&&s.chunk_size!==CH){CH=s.chunk_size;chunks=Math.ceil(blob.size/CH)}
+  lastUpload={key:uploadKey,size:blob.size,CH,videoId,fp,name:opt.name||blob.name||'',caption,music};simpanResume();
   const have=new Set(Array.isArray(s.received)?s.received:[]);
   for(const i of have)doneBytes+=Math.min(CH,blob.size-i*CH);
   const sendChunk=async i=>{
@@ -1265,13 +1304,13 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
    let last;
    for(let t=0;t<8;t++){
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;
-    const timer=ctl?setTimeout(()=>ctl.abort(),240000):null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),CH>=1000000?360000:240000):null;
     try{const buf=await part.arrayBuffer();/* baca dulu: gagal baca != gagal jaringan */
      const r=await fetch(`${API}/api/upload/chunkbin?video_id=${videoId}&idx=${i}`,
       {method:'POST',headers:{'content-type':'application/octet-stream',...(token?{authorization:'Bearer '+token}:{})},body:buf,...(ctl?{signal:ctl.signal}:{})});
      const d=await r.json().catch(()=>({}));
      if(!r.ok){const e=new Error(d.error||'Server Cgife sedang sibuk, coba lagi');e.status=r.status;e.data=d;
-      e.retryable=r.status===408||r.status===429||r.status>=500;throw e}
+      e.retryable=r.status===408||r.status===429||(r.status>=500&&r.status!==507);throw e}
      doneBytes+=part.size;showProg();return;
     }catch(e){last=e;
      const retryable=e.retryable||!e.status;
@@ -1283,24 +1322,29 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
    throw last};
   const queue=[];for(let i=0;i<chunks;i++)if(!have.has(i))queue.push(i);
   showProg();
-  let qi=0;const workers=Array.from({length:Math.min(PAR,queue.length)},async()=>{
-   while(qi<queue.length){const i=queue[qi++];await sendChunk(i)}});
-  await Promise.all(workers);
+  let qi=0,gagal=null;
+  const workers=Array.from({length:Math.min(PAR,queue.length)},async()=>{
+   while(qi<queue.length&&!gagal){const i=queue[qi++];
+    try{await sendChunk(i)}catch(e){if(!gagal)gagal=e}}});
+  await Promise.all(workers); /* satu gagal fatal: yang lain berhenti, tidak kirim sia-sia */
+  if(gagal)throw gagal;
   if(poster){prog(99,'Mengunggah sampul…');
    await apiRetry('/api/upload/poster','POST',{video_id:videoId,data:poster},{timeout:30000,tries:3}).catch(()=>{})}
-  for(let round=0;round<3;round++){
+  for(let round=0;round<6;round++){
    try{prog(99,'Memastikan semua potongan lengkap…');
     await apiRetry('/api/upload/finish','POST',{video_id:videoId},
      {timeout:30000,tries:6,onRetry:(n,max,sec)=>prog(99,`Koneksi putus, memastikan lagi ${n}/${max} dalam ${sec} dtk…`)});
     break;
    }catch(e){
     const missing=e.data&&Array.isArray(e.data.missing)?e.data.missing:[];
-    if(e.status!==409||!missing.length||round>=2)throw e;
+    if(e.status!==409||!missing.length||round>=5)throw e;
     prog(98,`Ada ${missing.length} potongan belum sampai, mengirim ulang…`);
-    let mi=0;await Promise.all(Array.from({length:Math.min(PAR,missing.length)},async()=>{
-     while(mi<missing.length){const i=missing[mi++];doneBytes-=Math.min(CH,blob.size-i*CH);await sendChunk(i)}}));
+    let mi=0,gagal2=null;await Promise.all(Array.from({length:Math.min(PAR,missing.length)},async()=>{
+     while(mi<missing.length&&!gagal2){const i=missing[mi++];doneBytes-=Math.min(CH,blob.size-i*CH);
+      try{await sendChunk(i)}catch(e2){if(!gagal2)gagal2=e2}}}));
+    if(gagal2)throw gagal2;
    }}
-  lastUpload=null;
+  lastUpload=null;simpanResume();
   prog(100,'Unggahan selesai');
   return videoId;
  }catch(e){
@@ -1473,6 +1517,12 @@ async function salinVideo(f,onProgress){
   }catch(e){lastErr=e;
    /* izin galeri benar-benar mati di awal: cara lain pasti gagal juga, berhenti */
    if(pctTerakhir===0&&(e.name==='NotReadableError'||/could not be read/i.test(e.message||'')))break;
+   /* ruang disk aplikasi penuh: OPFS cara lain pasti gagal; salinan memori
+      untuk video besar bikin HP kehabisan RAM, jangan dicoba */
+   if(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')){
+    if(tujuan==='opfs'&&f.size>80*1024*1024)break;
+    if(tujuan==='opfs')continue;
+    break}
   }}
  if(lastErr&&lastErr.pct==null)lastErr.pct=pctTerakhir;
  throw lastErr||new Error('Video tidak bisa dibaca, pilih ulang videonya')}
@@ -1488,6 +1538,7 @@ async function pulihkanSalinan(){
 async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickSeq;pickedVideo=null;
  const setStat=t=>{const st=$('#upstat');if(st){st.style.display='block';st.textContent=t}};
  if(!f){pickedCopyPromise=null;return}
+ if(!f.size){toast('Video kosong, pilih video lain');inp.value='';pickedCopyPromise=null;return}
  if(f.size>300*1024*1024){toast('Maks 300MB, kompres dulu videonya');inp.value='';pickedCopyPromise=null;return}
  if(f.type&&!/^video\//.test(f.type)){toast('File itu bukan video, pilih video dari galeri');inp.value='';pickedCopyPromise=null;return}
  setStat('Menyalin video ke aplikasi 0%… tunggu tulisan Video siap diposting');
@@ -1498,14 +1549,16 @@ async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickS
    if(my!==pickSeq)return;/* pilihan sudah diganti/ditutup */
    pickedVideo={blob,name:f.name||'video.mp4',size:f.size,type:f.type||'video/mp4'};
    try{localStorage.cgife_picked_meta=JSON.stringify({name:pickedVideo.name,size:f.size,type:pickedVideo.type,at:Date.now()})}catch(e){}
-   setStat('Video siap diposting ('+(f.size/1048576).toFixed(1)+'MB). Ketuk Posting Video.');
+   const fmtAneh=/\.(mkv|avi|wmv|flv)$/i.test(f.name||'');
+   setStat('Video siap diposting ('+(f.size/1048576).toFixed(1)+'MB). Ketuk Posting Video.'+(fmtAneh?' Catatan: format ini mungkin tidak terputar di sebagian HP, MP4 paling aman.':''));
   }catch(e){if(my!==pickSeq)return;
    pickedVideo=null;inp.value='';/* kosongkan agar file sama bisa dipilih ulang */
    const msg=pesanError(e);setStat(msg);toast(msg)}
   finally{if(wake)try{await wake.release()}catch(e){}
    if(my===pickSeq)pickedCopyPromise=null}})();
  await pickedCopyPromise}
-async function openUpload(){if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;const my=++pickSeq;sheet(`<h3>🎬 Upload Video</h3>
+async function openUpload(){if(uploadingNow){toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');return}
+ if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;const my=++pickSeq;sheet(`<h3>🎬 Upload Video</h3>
  <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgife">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
  <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgife, aman dipakai semua kreator.</p>
@@ -1517,36 +1570,58 @@ async function openUpload(){if(needLogin())return;if(!await verifySession())retu
  /* salinan video sebelumnya masih di disk aplikasi: langsung siap, tanpa pilih ulang */
  const sisa=await pulihkanSalinan();
  if(sisa&&my===pickSeq&&!pickedVideo){pickedVideo=sisa;
+  const rsm=bacaResume();
+  if(rsm&&rsm.size===sisa.size){if(rsm.caption&&$('#upcap'))$('#upcap').value=rsm.caption;
+   if(rsm.music&&$('#upmus'))$('#upmus').value=rsm.music}
   const st=$('#upstat');if(st){st.style.display='block';
    st.textContent='Video siap diposting ('+(sisa.size/1048576).toFixed(1)+'MB). Ketuk Posting Video, atau pilih video lain untuk mengganti.'}}}
 async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
- if(!await verifySession())return;
- if(pickedCopyPromise){btn.disabled=true;btn.textContent='Menyalin video…';await pickedCopyPromise}
- if(!pickedVideo){const inp=$('#upfile');
-  if(!inp||!inp.files[0])return toast('Pilih video dulu');
-  btn.disabled=true;btn.textContent='Menyalin video…';await onPickVideo(inp);
-  if(!pickedVideo){btn.disabled=false;btn.textContent='Posting Video';return}}
- const f=pickedVideo.blob;/* posting dari salinan memori, bukan file galeri */
- btn.disabled=true;btn.textContent='Mengunggah 0%…';
- if(stat){stat.style.display='block';stat.textContent='Menyiapkan unggahan… jangan tutup aplikasi'}
- const sched=$('#upsched')&&$('#upsched').value?Math.floor(new Date($('#upsched').value).getTime()/1000):0;
- const caption=$('#upcap').value||'Video Cgife #fyp #cgife',music=$('#upmus').value;
+ if(uploadingNow)return toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');
+ uploadingNow=true; /* kunci sejak ketuk pertama: dobel ketuk tidak dobel upload */
  try{
+  if(btn){btn.disabled=true;btn.textContent='Menyiapkan…'}
+  if(!await verifySession())return;
+  if(pickedCopyPromise){if(btn)btn.textContent='Menyalin video…';await pickedCopyPromise}
+  if(!pickedVideo){const inp=$('#upfile');
+   if(!inp||!inp.files[0])return toast('Pilih video dulu');
+   if(btn)btn.textContent='Menyalin video…';await onPickVideo(inp);
+   if(!pickedVideo)return}
+  const f=pickedVideo.blob,namaFile=pickedVideo.name||'video.mp4';
+  if(btn)btn.textContent='Mengunggah 0%…';
+  if(stat){stat.style.display='block';stat.textContent='Menyiapkan unggahan…'}
+  const schedRaw=$('#upsched')&&$('#upsched').value?Math.floor(new Date($('#upsched').value).getTime()/1000):0;
+  const sched=isFinite(schedRaw)?schedRaw:0;
+  const caption=($('#upcap')&&$('#upcap').value)||'Video Cgife #fyp #cgife',music=$('#upmus')?$('#upmus').value:'Suara asli';
+  /* sampul+durasai sebentar saja: gagal sampul tidak boleh menahan upload */
   let poster='',upDur=0;
-  try{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=url;
-   await new Promise((res,rej)=>{v.onloadeddata=()=>{upDur=isFinite(v.duration)?v.duration:0;v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=res;v.onerror=rej;setTimeout(rej,8000)});
-   const c=document.createElement('canvas');c.width=540;c.height=Math.round(540*v.videoHeight/Math.max(1,v.videoWidth))||640;
-   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-   poster=c.toDataURL('image/jpeg',.85).split(',')[1];URL.revokeObjectURL(url)}catch(e){}
-  await uploadBlob(f,caption,music,poster,{duration:upDur,publish_at:sched>nowS()?sched:0,
-   onProgress:(pct,msg)=>{btn.textContent=pct>=100?'Selesai':'Mengunggah '+pct+'%…';if(stat)stat.textContent=msg}});
-  pickedVideo=null;hapusSalinanOPFS();closeSheet();
+  try{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url;
+   try{await new Promise((res,rej)=>{let beres=false;const ok=()=>{if(!beres){beres=true;res()}};
+     v.onloadeddata=()=>{upDur=isFinite(v.duration)?v.duration:0;
+      try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){ok()}};
+     v.onseeked=ok;v.onerror=()=>{if(!beres){beres=true;rej(new Error('sampul'))}};
+     setTimeout(()=>{if(!beres){beres=true;rej(new Error('sampul'))}},5000)});
+    const c=document.createElement('canvas');c.width=540;c.height=Math.min(960,Math.round(540*v.videoHeight/Math.max(1,v.videoWidth))||640);
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    poster=c.toDataURL('image/jpeg',.85).split(',')[1];
+    if(poster.length>350000){c.width=360;c.height=Math.round(c.height*2/3);
+     c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+     poster=c.toDataURL('image/jpeg',.7).split(',')[1]}
+   }finally{URL.revokeObjectURL(url);v.removeAttribute('src')}}catch(e){poster=''}
+  await uploadBlob(f,caption,music,poster,{duration:upDur,name:namaFile,publish_at:sched>nowS()?sched:0,
+   onProgress:(pct,msg)=>{if(btn&&btn.isConnected)btn.textContent=pct>=100?'Selesai':'Mengunggah '+pct+'%…';
+    if(stat&&stat.isConnected)stat.textContent=msg;
+    uploadPill(pct>=100?'':'⬆️ '+msg)}});
+  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();
   if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}
   else{toast('✅ Video tayang di Cgife');go('home',true)}
  }catch(e){
+  uploadPill('');
   const msg=pesanError(e);
-  if(stat){stat.style.display='block';stat.textContent='Belum berhasil: '+msg+'. Video belum tayang'+(/pilih ulang/i.test(msg)?'.':', ketuk Coba Posting Lagi.')}
-  toast(msg);btn.disabled=false;btn.textContent='Coba Posting Lagi'}}
+  if(stat&&stat.isConnected){stat.style.display='block';stat.textContent='Belum berhasil: '+msg+'. Video belum tayang'+(/pilih ulang|penuh/i.test(msg)?'.':', ketuk Coba Posting Lagi — lanjut dari potongan terakhir.')}
+  toast(msg);
+ }finally{uploadingNow=false;
+  if(btn&&btn.isConnected&&btn.textContent!=='Selesai'){btn.disabled=false;
+   if(btn.textContent!=='Posting Video')btn.textContent=pickedVideo?'Coba Posting Lagi':'Posting Video'}}}
 
 /* ===== Studio Creator ===== */
 let studioVideos=[];

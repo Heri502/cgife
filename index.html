@@ -317,12 +317,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-7</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-5';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-7';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -406,29 +406,29 @@ function nav(active,light){const bt=document.getElementById('boot');if(bt)bt.sty
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['friends',IC.users,'Teman'],['create','+',''],['live',IC.live,'Live'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
  k==='create'?`<div class="nv" onclick="openUpload()"><div class="create grad">${IC.plus}</div></div>`:
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
-function go(k){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
- if(k==='home'){$('#feed').style.display='block';nav('home');loadFeed()}
+function go(k,force){closeSheet();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
+ if(k==='home'){$('#feed').style.display='block';nav('home');if(force||shareId||!videos.length)loadFeed();else if(curSlide){const v=curSlide.querySelector('video');if(v)playVisible(v)}}
  else{$('#feed').style.display='none';pauseAllVideos();
   if(k==='wallet'){$('#scr-wallet').classList.add('on');nav('profile',1);loadWallet()}
   if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
   if(k==='friends'){$('#scr-friends').classList.add('on');nav('friends',1);loadFriends()}
   if(k==='studio'){$('#scr-studio').classList.add('on');nav('profile',1);loadStudio()}
   if(k==='live'){$('#liveview').classList.add('on');nav('live');loadLive()}}}
-async function loadFeed(){try{const _t0=performance.now();const d=await api('/api/feed?mode='+feedMode+'&limit=6'+(shareId?'&v='+shareId:''));videos=d.videos;nextCursor=d.next_cursor;
+async function loadFeed(){try{const _t0=performance.now();const _sv=shareId;shareId=0;const d=await api('/api/feed?mode='+feedMode+'&limit=6'+(_sv?'&v='+_sv:''));videos=d.videos;nextCursor=d.next_cursor;
  const liveSlides=d.lives.map(l=>`<div class="slide" style="background:linear-gradient(160deg,#3b0764,#831843)">
    ${topbar()}
    <div style="position:absolute;top:32%;left:0;right:0;text-align:center">
    <h2>@${esc(l.username)}<span class="livebadge">LIVE</span></h2><p style="margin:8px">${esc(l.title)}</p>
    <button class="bigbtn" style="width:auto;padding:14px 34px" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">Tonton Live</button></div>
    <div class="caption"><div class="un">@${esc(l.username)}</div><div class="cap">${esc(l.title)}</div></div></div>`).join('');
- $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><h2 style="color:#fff;margin:12px">Belum ada video</h2><p>Tekan + untuk upload video pertamamu</p></div></div>`);
+ $('#feed').innerHTML=liveSlides+(videos.length?videos.map(slide).join(''):`<div class="slide">${topbar()}<div class="empty" style="color:#ccc;padding-top:40dvh"><h2 style="color:#fff;margin:12px">${feedMode==='following'?'Belum ada video dari yang kamu ikuti':'Belum ada video'}</h2><p>${feedMode==='following'?'Ikuti creator dulu dari tab Untuk Kamu':'Tekan + untuk upload video pertamamu'}</p></div></div>`);
  observeVideos();const feedEl=$('#feed');feedEl.onscroll=async()=>{if(feedLoading||!nextCursor)return;
   if(feedEl.scrollTop+feedEl.clientHeight*2.2<feedEl.scrollHeight)return;feedLoading=true;
   try{const d=await api('/api/feed?mode='+feedMode+'&limit=6&cursor='+nextCursor);nextCursor=d.next_cursor;
    const start=videos.length;videos=videos.concat(d.videos);
    feedEl.insertAdjacentHTML('beforeend',d.videos.map((v,i)=>slide(v,start+i)).join(''));observeVideos()}catch(e){}feedLoading=false};
  }catch(e){toast(e.message)}}
-function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="feedMode='following';loadFeed()">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
+function topbar(){return `<div class="topbar"><span class="tab ${feedMode==='following'?'on':''}" onclick="if(!token){openAuth()}else{feedMode='following';loadFeed()}">Mengikuti</span><span class="tab ${feedMode==='fyp'?'on':''}" onclick="feedMode='fyp';loadFeed()">Untuk Kamu</span><span class="search" onclick="openSearch()">${IC.search}</span></div>`}
 function srcFor(v){const adaHemat=(v.low_size||0)>0;const panjang=(v.size||0)>25*1024*1024&&adaHemat;
  return API+'/api/video/'+v.id+'/file'+((panjang||(adaHemat&&jaringanLambat()))?'?q=hemat':'')}
 function jaringanLambat(){const c=navigator.connection;return !!(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<3.5)))}
@@ -569,7 +569,7 @@ async function verifySession(){if(!token)return false;
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;return true}
  catch(e){if(e.status===401){toast('Sesi masuk kedaluwarsa, masuk Google lagi dulu');openAuth()}else toast(pesanError(e));return false}}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
-async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
+async function followUser(id,el){if(needLogin())return;if(me&&id===me.id)return toast('Ini akunmu sendiri');try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');videos.forEach(v=>{if(v.user_id===id)v.following=d.following?1:0});document.querySelectorAll('.slide').forEach(sl=>{const vv=videos.find(x=>String(x.id)===sl.dataset.vid);if(vv&&vv.user_id===id){const pl=sl.querySelector('.rail .plus');if(pl)pl.style.display=d.following?'none':'flex'}});if(el&&el.tagName==='BUTTON')el.textContent=d.following?'Mengikuti':'Ikuti'}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
 function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="openPhotoMenu()"><span class="mic">◎</span><b style="flex:1">Ganti Foto Profil</b><span>›</span></div>
  <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Studio Creator</b><span>›</span></div><div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div>`)}
@@ -579,11 +579,11 @@ function sheet(html){const w=$('#sheetwrap');$('#sheet').innerHTML='<div class="
 function closeSheet(){const w=$('#sheetwrap');if(w.style.display==='none')return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.style.display='none'},280)}
 $('#sheetwrap').onclick=e=>{if(e.target.id==='sheetwrap')closeSheet()};
 async function openComments(id){sheet(`<h3 style="text-align:center">Komentar</h3><div id="cmts" style="margin:14px 0">Memuat…</div>
- <div style="display:flex;gap:9px"><input id="cmtin" placeholder="Tulis komentar…" style="margin:0"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="sendComment(${id})">Kirim</button></div>`);
+ <div style="display:flex;gap:9px"><input id="cmtin" placeholder="Tulis komentar…" style="margin:0" onkeydown="if(event.key==='Enter')sendComment(${id})"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="sendComment(${id})">Kirim</button></div>`);
  try{const d=await api(`/api/video/${id}/comments`);$('#cmts').innerHTML=d.comments.length?d.comments.map(c=>`<div class="cmt">${avatar(c.username,c.avatar_v)}<div><b>@${esc(c.username)}</b><div>${esc(c.text)}</div></div></div>`).join(''):'<p style="color:#888;text-align:center">Belum ada komentar</p>'}catch(e){toast(e.message)}}
 async function sendComment(id){if(needLogin())return;const t=$('#cmtin').value.trim();if(!t)return;try{await api(`/api/video/${id}/comments`,'POST',{text:t});openComments(id)}catch(e){toast(e.message)}}
 let giftSel='mawar',giftCtx=null,paySel='Bank';
-async function openGift(ctx){if(needLogin())return;giftCtx=ctx;giftSel='mawar';
+async function openGift(ctx){if(needLogin())return;if(me&&ctx.to&&ctx.to===me.username)return toast('Tidak bisa sawer video/live sendiri');giftCtx=ctx;giftSel='mawar';
  try{const d=await api('/api/me');myCoins=d.coins}catch(e){}
  renderGift()}
 function renderGift(){sheet(`<div style="display:flex;justify-content:space-between;align-items:center">
@@ -623,7 +623,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <div class="methods">${['DANA','GoPay','OVO','Bank'].map(m=>`<div class="method ${paySel===m?'on':''}" onclick="paySel='${m}';openWithdraw(${bal})">${m}</div>`).join('')}</div>
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
-async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
+async function doWithdraw(){if(!$('#wdacc').value.trim())return toast('Isi nomor tujuan dulu');if(!(+$('#wdamt').value>=10000))return toast('Minimal penarikan Rp10.000');try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
 async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife ${CGIFE_VER}</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
@@ -673,7 +673,7 @@ async function openAdmin(){try{const d=await api('/api/admin/pending');
  <h4 style="margin:14px 0 6px">Penarikan menunggu</h4>
  ${d.withdrawals.map(w=>`<div class="menurow"><b style="flex:1">@${esc(w.username)} • ${rp(w.rp)} ${w.method} ${esc(w.account)}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminAct('/api/admin/withdraw/paid',${w.id})">Sudah Dibayar</button></div>`).join('')||'<p style="color:#888">Tidak ada</p>'}`)}catch(e){toast(e.message)}}
 async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');openAdmin()}catch(e){toast(e.message)}}
-function logout(){token='';localStorage.removeItem('cgife_token');go('home');toast('Sudah keluar')}
+function logout(){token='';me=null;localStorage.removeItem('cgife_token');go('home',true);toast('Sudah keluar')}
 async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
  $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b><div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
 // Masuk dengan Google saja (perintah Heri 27 Des 2026).
@@ -772,38 +772,64 @@ async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
    x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.92).split(',')[1]}catch(e){}
   btn.textContent='Mengunggah hasil edit…';
   await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster,{onProgress:(pct,msg)=>{btn.textContent=msg}});
-  pickedVideo=null;closeSheet();toast('✅ Video hasil edit tayang');go('home');
+  pickedVideo=null;closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
  }catch(e){toast(pesanError(e));btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
+let lastUpload=null;/* untuk lanjut upload yang putus, bukan mulai dari 0 */
 async function uploadBlob(blob,caption,music,poster,opt={}){
  if(!blob||!blob.size)throw new Error('Video kosong, pilih video lain');
  if(blob.size>300*1024*1024)throw new Error('Maks 300MB, kompres dulu videonya');
  const conn=navigator.connection||{};
  const verySlow=conn.saveData||/2g/.test(conn.effectiveType||'');
  const slow=verySlow||/3g/.test(conn.effectiveType||'')||(conn.downlink&&conn.downlink<1.5);
- /* Video besar memakai potongan besar: 200MB pada 256KB = 800 kiriman dan
-    gampang putus di HP; 800KB = 256 kiriman. Kecil tetap 256KB agar retry ringan. */
- const CH=verySlow?128000:blob.size>80*1024*1024?(slow?512000:800000):blob.size>20*1024*1024?512000:256000;
- const chunkTimeout=CH>=800000?180000:CH>=512000?150000:90000;
+ /* 28 Des malam: upload besar macet karena potongan teks base64 (+33% berat)
+    dikirim satu-satu (200MB = 256 kiriman berurutan). Sekarang potongan BINER
+    1-2MB, 4 kiriman sekaligus, dan kalau putus lanjut dari potongan terakhir. */
+ const resume=(lastUpload&&lastUpload.size===blob.size)?lastUpload:null;
+ const CH=resume?resume.CH:(verySlow?256000:slow?512000:blob.size>80*1024*1024?2000000:blob.size>20*1024*1024?1000000:512000);
+ const PAR=verySlow?1:slow?2:4;
  const chunks=Math.ceil(blob.size/CH);
- const uploadKey=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);
+ const uploadKey=resume?resume.key:(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);
  const prog=(pct,msg)=>{if(opt.onProgress)opt.onProgress(pct,msg)};
  let wake=null;try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
- let videoId=0;
+ let videoId=0,doneBytes=0;const t0=Date.now();
+ const showProg=()=>{const pct=Math.min(99,Math.round(doneBytes/blob.size*100));
+  const el=(Date.now()-t0)/1000,sp=el>2?doneBytes/el:0;
+  const eta=sp>0?Math.round((blob.size-doneBytes)/sp):0;
+  prog(pct,`Mengunggah ${pct}% (${(doneBytes/1048576).toFixed(0)}/${(blob.size/1048576).toFixed(0)}MB)`+(sp?` • ${(sp/1048576).toFixed(1)}MB/dtk • sisa ±${eta>=60?Math.round(eta/60)+' mnt':eta+' dtk'}`:'')+' — jangan tutup aplikasi')};
  try{
-  prog(0,'Menyiapkan unggahan… jangan tutup aplikasi');
+  prog(0,resume?'Melanjutkan unggahan dari potongan terakhir…':'Menyiapkan unggahan… jangan tutup aplikasi');
   const s=await apiRetry('/api/upload/start','POST',{caption,music,mime:blob.type||'video/mp4',size:blob.size,chunks,chunk_size:CH,upload_key:uploadKey,require_finish:1,...(opt.publish_at?{publish_at:opt.publish_at}:{})},
    {timeout:30000,tries:6,onRetry:(n,max,sec)=>prog(0,`Koneksi putus, mencoba lagi ${n}/${max} dalam ${sec} dtk…`)});
   videoId=s.video_id;
+  if(s.state==='done'&&s.duplicate){lastUpload=null;prog(100,'Unggahan selesai');return videoId}
+  lastUpload={key:uploadKey,size:blob.size,CH,videoId};
+  const have=new Set(Array.isArray(s.received)?s.received:[]);
+  for(const i of have)doneBytes+=Math.min(CH,blob.size-i*CH);
   const sendChunk=async i=>{
-   const buf=await blob.slice(i*CH,Math.min(blob.size,(i+1)*CH)).arrayBuffer();
-   let bin='';const u=new Uint8Array(buf);
-   for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
-   const pct=Math.round(i/chunks*100);
-   await apiRetry('/api/upload/chunk','POST',{video_id:videoId,idx:i,data:btoa(bin)},
-    {timeout:chunkTimeout,tries:8,onRetry:(n,max,sec)=>prog(pct,`Koneksi putus di ${pct}%, mencoba lagi ${n}/${max} dalam ${sec} dtk… jangan tutup aplikasi`)});
-   prog(Math.round((i+1)/chunks*100),`Mengunggah ${Math.round((i+1)/chunks*100)}% (${(blob.size/1048576).toFixed(1)}MB) — jangan tutup aplikasi`);
-  };
-  for(let i=0;i<chunks;i++)await sendChunk(i);
+   const part=blob.slice(i*CH,Math.min(blob.size,(i+1)*CH));
+   let last;
+   for(let t=0;t<8;t++){
+    const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),240000):null;
+    try{const r=await fetch(`${API}/api/upload/chunkbin?video_id=${videoId}&idx=${i}`,
+      {method:'POST',headers:{'content-type':'application/octet-stream',...(token?{authorization:'Bearer '+token}:{})},body:part,...(ctl?{signal:ctl.signal}:{})});
+     const d=await r.json().catch(()=>({}));
+     if(!r.ok){const e=new Error(d.error||'Server Cgife sedang sibuk, coba lagi');e.status=r.status;e.data=d;
+      e.retryable=r.status===408||r.status===429||r.status>=500;throw e}
+     doneBytes+=part.size;showProg();return;
+    }catch(e){last=e;
+     const retryable=e.retryable||!e.status;
+     if(!retryable||t>=7)throw e;
+     const wait=Math.min(15000,1000*Math.pow(2,t))+Math.random()*700;
+     prog(Math.round(doneBytes/blob.size*100),`Koneksi putus di ${Math.round(doneBytes/blob.size*100)}%, mencoba lagi ${t+1}/8 dalam ${Math.round(wait/1000)} dtk… jangan tutup aplikasi`);
+     await sleepMs(wait);
+    }finally{if(timer)clearTimeout(timer)}}
+   throw last};
+  const queue=[];for(let i=0;i<chunks;i++)if(!have.has(i))queue.push(i);
+  showProg();
+  let qi=0;const workers=Array.from({length:Math.min(PAR,queue.length)},async()=>{
+   while(qi<queue.length){const i=queue[qi++];await sendChunk(i)}});
+  await Promise.all(workers);
   if(poster){prog(99,'Mengunggah sampul…');
    await apiRetry('/api/upload/poster','POST',{video_id:videoId,data:poster},{timeout:30000,tries:3}).catch(()=>{})}
   for(let round=0;round<3;round++){
@@ -815,13 +841,15 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
     const missing=e.data&&Array.isArray(e.data.missing)?e.data.missing:[];
     if(e.status!==409||!missing.length||round>=2)throw e;
     prog(98,`Ada ${missing.length} potongan belum sampai, mengirim ulang…`);
-    for(const i of missing)await sendChunk(i);
+    let mi=0;await Promise.all(Array.from({length:Math.min(PAR,missing.length)},async()=>{
+     while(mi<missing.length){const i=missing[mi++];doneBytes-=Math.min(CH,blob.size-i*CH);await sendChunk(i)}}));
    }}
+  lastUpload=null;
   prog(100,'Unggahan selesai');
   return videoId;
  }catch(e){
-  // Bersihkan video setengah jadi supaya tidak tampil rusak; abaikan bila jaringan mati.
-  if(videoId)await api('/api/creator/video/'+videoId,'DELETE',null,{timeout:10000}).catch(()=>{});
+  /* JANGAN hapus video setengah jadi: ketuk Coba Posting Lagi melanjutkan
+     dari potongan yang sudah sampai, bukan mengulang dari 0. */
   if(e)e.message=pesanError(e);
   throw e;
  }finally{if(wake)try{await wake.release()}catch(e){}}}
@@ -981,7 +1009,7 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
    onProgress:(pct,msg)=>{btn.textContent=pct>=100?'Selesai':'Mengunggah '+pct+'%…';if(stat)stat.textContent=msg}});
   pickedVideo=null;closeSheet();
   if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}
-  else{toast('✅ Video tayang di Cgife');go('home')}
+  else{toast('✅ Video tayang di Cgife');go('home',true)}
  }catch(e){
   const msg=pesanError(e);
   if(stat){stat.style.display='block';stat.textContent='Belum berhasil: '+msg+'. Video belum tayang'+(/pilih ulang/i.test(msg)?'.':', ketuk Coba Posting Lagi.')}
@@ -1059,7 +1087,7 @@ function deleteStudioVideo(id){confirmDeleteVideo(id)}
 /* LIVE */
 let pc=null,pcs={},localStream=null,sigAfter=0,liveListTimer=null,giftSeen={};
 const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
-async function loadLive(){try{const d=await api('/api/live');
+async function loadLive(){const _lt=document.getElementById('livetitle');const _lv=_lt?_lt.value:'';const _lf=_lt&&document.activeElement===_lt;try{const d=await api('/api/live');
  $('#liveview').innerHTML=`<div style="padding:52px 20px 90px;color:#fff;overflow-y:auto;height:100%;box-sizing:border-box">
  <div style="width:58px;height:58px;margin:0 auto;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-3v10l-7-3" fill="#111" stroke="none"/><circle cx="8.5" cy="12" r="2.2" fill="#ff2e55" stroke="none"/></svg></div>
  <h2 style="margin:12px 0 4px;font-size:22px;text-align:center">Live Cgife</h2>
@@ -1069,7 +1097,8 @@ async function loadLive(){try{const d=await api('/api/live');
  <h3 style="margin:0 0 10px;font-size:15px">Sedang Live ${d.lives.length?'('+d.lives.length+')':''}</h3>
  ${d.lives.length?d.lives.map(l=>`<div onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})" style="display:flex;gap:12px;align-items:center;background:#141419;border:1px solid #26262e;border-radius:16px;padding:13px 14px;margin-bottom:10px;cursor:pointer">${avatar(l.username,l.avatar_v)}<div style="flex:1;min-width:0;text-align:left"><b>@${esc(l.username)}</b><span class="livebadge">LIVE</span><div style="font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title||'Live Cgife')}</div><div style="font-size:12px;opacity:.6">${l.viewers||0} penonton</div></div><span style="background:#fff;color:#111;font-weight:700;font-size:13px;padding:8px 16px;border-radius:20px">Tonton</span></div>`).join(''):'<p style="opacity:.6;text-align:center;padding:18px 0">Belum ada yang live. Jadilah yang pertama.</p>'}
  </div>`;
- clearInterval(liveListTimer);liveListTimer=setInterval(()=>{if($('#liveview').classList.contains('on')&&!curLive&&document.getElementById('livetitle'))loadLive()},10000);
+ if(_lv){const _n=document.getElementById('livetitle');if(_n){_n.value=_lv;if(_lf)_n.focus()}}
+ clearInterval(liveListTimer);liveListTimer=setInterval(()=>{const _t=document.getElementById('livetitle');if($('#liveview').classList.contains('on')&&!curLive&&_t&&document.activeElement!==_t)loadLive()},10000);
 }catch(e){toast(e.message)}}
 async function startLive(){if(needLogin())return;const t=(document.getElementById('livetitle')||{}).value||'';
  try{const d=await api('/api/live/start','POST',{title:t.trim()||('Live @'+(me?me.username:'cgife'))});

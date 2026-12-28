@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cgife"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="preconnect" href="https://cgife.temandekat62.workers.dev" crossorigin><link rel="dns-prefetch" href="https://cgife.temandekat62.workers.dev"><title>Cgife — Hiburan • Live • Sawer Interaktif</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cgifev"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://cgife.temandekat62.workers.dev" crossorigin><link rel="dns-prefetch" href="https://cgife.temandekat62.workers.dev"><title>Cgifev — Hiburan • Live • Sawer Interaktif</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
@@ -312,7 +312,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .sawer-note{color:#8a8a93;font-size:12.5px;line-height:1.55;margin-top:14px;text-align:center}
 </style>
 <style id="yt">
-/* ===== Cgife ala YouTube (Heri 28 Des 2026): kreatif, smooth, ringan ===== */
+/* ===== Cgifev ala YouTube (Heri 28 Des 2026): kreatif, smooth, ringan ===== */
 #scr-home,#scr-subs,#scr-watch{background:#fff;color:#0f0f0f}
 .yt-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:14px;padding:12px 16px 8px}
 .yt-head .sp{flex:1}
@@ -397,7 +397,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .yt-next .ts{color:#606060;font-size:12.5px;margin-top:4px;line-height:1.45}
 /* Profil channel ala YouTube */
 .yt-banner{height:104px;background:linear-gradient(115deg,#0f0f0f 0%,#2b1245 45%,#ff2e88 82%,#06b6d4 115%);position:relative;overflow:hidden}
-.yt-banner::after{content:'Cgife';position:absolute;right:16px;bottom:10px;color:rgba(255,255,255,.85);font-weight:900;font-size:22px;letter-spacing:-.03em}
+.yt-banner::after{content:'Cgifev';position:absolute;right:16px;bottom:10px;color:rgba(255,255,255,.85);font-weight:900;font-size:22px;letter-spacing:-.03em}
 .yt-banner::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-130px;background:rgba(255,255,255,.14)}
 .yt-prof{padding:0 16px}
 .yt-prof .avatar{width:88px;height:88px;border:3px solid #fff;margin-top:-34px;position:relative;z-index:2;background:#eee}
@@ -461,12 +461,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-17</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-1</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-17';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-1';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -501,13 +501,13 @@ shorts:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><pat
 subs:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 3.5h10M5.5 5.8h13" stroke-linecap="round"/><path d="M10.5 10.8v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>`,
 download:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
-function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgife</span>`}
+function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgifev</span>`}
 let toastT=null;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 async function api(p,m='GET',b,opt={}){const ctl=typeof AbortController!=='undefined'?new AbortController():null;
  const timer=ctl?setTimeout(()=>ctl.abort(),opt.timeout||25000):null;
  try{const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined,...(ctl?{signal:ctl.signal}:{})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgife sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||(r.status>=500&&r.status!==507);
+  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgifev sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||(r.status>=500&&r.status!==507);
   if(r.status===401&&token&&!/^\/api\/(login|auth\/|register)/.test(p)){token='';me=null;try{localStorage.removeItem('cgife_token')}catch(_){}}
   throw e}
   return d;
@@ -534,7 +534,7 @@ function pesanError(e){const m=(e&&e.message)||'';
  if(/failed to fetch|networkerror|load failed/i.test(m))return 'Koneksi putus, periksa internet lalu coba lagi';
  if(e&&e.name==='AbortError')return 'Koneksi lambat, waktu kirim habis, coba lagi';
  return m||'Terjadi gangguan, coba lagi'}
-function vBadge(v,size){const s=size||16;return v?`<span title="Akun terverifikasi Cgife" aria-label="Terverifikasi" style="display:inline-flex;line-height:0;vertical-align:-0.16em;margin-left:4px;flex:none"><svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1ec8e6" d="M23.10 12.00C23.10 12.37 22.77 12.77 22.49 13.10C22.21 13.44 21.66 13.69 21.44 14.01C21.22 14.32 21.15 14.60 21.18 14.98C21.21 15.36 21.56 15.86 21.64 16.29C21.71 16.72 21.80 17.23 21.61 17.55C21.43 17.87 20.94 18.05 20.53 18.20C20.13 18.35 19.52 18.30 19.17 18.46C18.83 18.62 18.62 18.83 18.46 19.17C18.30 19.52 18.35 20.13 18.20 20.53C18.05 20.94 17.87 21.43 17.55 21.61C17.23 21.80 16.72 21.71 16.29 21.64C15.86 21.56 15.36 21.21 14.98 21.18C14.60 21.15 14.32 21.22 14.01 21.44C13.69 21.66 13.44 22.21 13.10 22.49C12.77 22.77 12.37 23.10 12.00 23.10C11.63 23.10 11.23 22.77 10.90 22.49C10.56 22.21 10.31 21.66 9.99 21.44C9.68 21.22 9.40 21.15 9.02 21.18C8.64 21.21 8.14 21.56 7.71 21.64C7.28 21.71 6.77 21.80 6.45 21.61C6.13 21.43 5.95 20.94 5.80 20.53C5.65 20.13 5.70 19.52 5.54 19.17C5.38 18.83 5.17 18.62 4.83 18.46C4.48 18.30 3.87 18.35 3.47 18.20C3.06 18.05 2.57 17.87 2.39 17.55C2.20 17.23 2.29 16.72 2.36 16.29C2.44 15.86 2.79 15.36 2.82 14.98C2.85 14.60 2.78 14.32 2.56 14.01C2.34 13.69 1.79 13.44 1.51 13.10C1.23 12.77 0.90 12.37 0.90 12.00C0.90 11.63 1.23 11.23 1.51 10.90C1.79 10.56 2.34 10.31 2.56 9.99C2.78 9.68 2.85 9.40 2.82 9.02C2.79 8.64 2.44 8.14 2.36 7.71C2.29 7.28 2.20 6.77 2.39 6.45C2.57 6.13 3.06 5.95 3.47 5.80C3.87 5.65 4.48 5.70 4.83 5.54C5.17 5.38 5.38 5.17 5.54 4.83C5.70 4.48 5.65 3.87 5.80 3.47C5.95 3.06 6.13 2.57 6.45 2.39C6.77 2.20 7.28 2.29 7.71 2.36C8.14 2.44 8.64 2.79 9.02 2.82C9.40 2.85 9.68 2.78 9.99 2.56C10.31 2.34 10.56 1.79 10.90 1.51C11.23 1.23 11.63 0.90 12.00 0.90C12.37 0.90 12.77 1.23 13.10 1.51C13.44 1.79 13.69 2.34 14.01 2.56C14.32 2.78 14.60 2.85 14.98 2.82C15.36 2.79 15.86 2.44 16.29 2.36C16.72 2.29 17.23 2.20 17.55 2.39C17.87 2.57 18.05 3.06 18.20 3.47C18.35 3.87 18.30 4.48 18.46 4.83C18.62 5.17 18.83 5.38 19.17 5.54C19.52 5.70 20.13 5.65 20.53 5.80C20.94 5.95 21.43 6.13 21.61 6.45C21.80 6.77 21.71 7.28 21.64 7.71C21.56 8.14 21.21 8.64 21.18 9.02C21.15 9.40 21.22 9.68 21.44 9.99C21.66 10.31 22.21 10.56 22.49 10.90C22.77 11.23 23.10 11.63 23.10 12.00Z"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7.7 12.5l3 2.8 5.8-6.5"/></svg></span>`:''}
+function vBadge(v,size){const s=size||16;return v?`<span title="Akun terverifikasi Cgifev" aria-label="Terverifikasi" style="display:inline-flex;line-height:0;vertical-align:-0.16em;margin-left:4px;flex:none"><svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1ec8e6" d="M23.10 12.00C23.10 12.37 22.77 12.77 22.49 13.10C22.21 13.44 21.66 13.69 21.44 14.01C21.22 14.32 21.15 14.60 21.18 14.98C21.21 15.36 21.56 15.86 21.64 16.29C21.71 16.72 21.80 17.23 21.61 17.55C21.43 17.87 20.94 18.05 20.53 18.20C20.13 18.35 19.52 18.30 19.17 18.46C18.83 18.62 18.62 18.83 18.46 19.17C18.30 19.52 18.35 20.13 18.20 20.53C18.05 20.94 17.87 21.43 17.55 21.61C17.23 21.80 16.72 21.71 16.29 21.64C15.86 21.56 15.36 21.21 14.98 21.18C14.60 21.15 14.32 21.22 14.01 21.44C13.69 21.66 13.44 22.21 13.10 22.49C12.77 22.77 12.37 23.10 12.00 23.10C11.63 23.10 11.23 22.77 10.90 22.49C10.56 22.21 10.31 21.66 9.99 21.44C9.68 21.22 9.40 21.15 9.02 21.18C8.64 21.21 8.14 21.56 7.71 21.64C7.28 21.71 6.77 21.80 6.45 21.61C6.13 21.43 5.95 20.94 5.80 20.53C5.65 20.13 5.70 19.52 5.54 19.17C5.38 18.83 5.17 18.62 4.83 18.46C4.48 18.30 3.87 18.35 3.47 18.20C3.06 18.05 2.57 17.87 2.39 17.55C2.20 17.23 2.29 16.72 2.36 16.29C2.44 15.86 2.79 15.36 2.82 14.98C2.85 14.60 2.78 14.32 2.56 14.01C2.34 13.69 1.79 13.44 1.51 13.10C1.23 12.77 0.90 12.37 0.90 12.00C0.90 11.63 1.23 11.23 1.51 10.90C1.79 10.56 2.34 10.31 2.56 9.99C2.78 9.68 2.85 9.40 2.82 9.02C2.79 8.64 2.44 8.14 2.36 7.71C2.29 7.28 2.20 6.77 2.39 6.45C2.57 6.13 3.06 5.95 3.47 5.80C3.87 5.65 4.48 5.70 4.83 5.54C5.17 5.38 5.38 5.17 5.54 4.83C5.70 4.48 5.65 3.87 5.80 3.47C5.95 3.06 6.13 2.57 6.45 2.39C6.77 2.20 7.28 2.29 7.71 2.36C8.14 2.44 8.64 2.79 9.02 2.82C9.40 2.85 9.68 2.78 9.99 2.56C10.31 2.34 10.56 1.79 10.90 1.51C11.23 1.23 11.63 0.90 12.00 0.90C12.37 0.90 12.77 1.23 13.10 1.51C13.44 1.79 13.69 2.34 14.01 2.56C14.32 2.78 14.60 2.85 14.98 2.82C15.36 2.79 15.86 2.44 16.29 2.36C16.72 2.29 17.23 2.20 17.55 2.39C17.87 2.57 18.05 3.06 18.20 3.47C18.35 3.87 18.30 4.48 18.46 4.83C18.62 5.17 18.83 5.38 19.17 5.54C19.52 5.70 20.13 5.65 20.53 5.80C20.94 5.95 21.43 6.13 21.61 6.45C21.80 6.77 21.71 7.28 21.64 7.71C21.56 8.14 21.21 8.64 21.18 9.02C21.15 9.40 21.22 9.68 21.44 9.99C21.66 10.31 22.21 10.56 22.49 10.90C22.77 11.23 23.10 11.63 23.10 12.00Z"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7.7 12.5l3 2.8 5.8-6.5"/></svg></span>`:''}
 function avatar(name,v){return `<img class="avatar" src="${API}/api/avatar/${encodeURIComponent((name||'cgife').toLowerCase())}${v?'?v='+v:''}" alt="" loading="lazy">`}
 // Foto profil: pilih dari galeri/kamera HP, potong tengah persegi + kompres 512px JPEG di HP, baru upload.
 function openPhotoMenu(){sheet(`<h3>Foto Profil</h3>
@@ -558,7 +558,7 @@ function nav(active,light){const bt=document.getElementById('boot');if(bt)bt.sty
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
 let ytChip='beranda',homeVideos=[],homeLives=[],subsVideos=[],watchVideo=null,homeAds=null,adHidden=false;const adSeen=new Set();
 /* Tombol kembali HP (Heri 28 Des): setiap layar masuk history browser,
-   back kembali ke halaman sebelumnya di dalam Cgife, bukan keluar.
+   back kembali ke halaman sebelumnya di dalam Cgifev, bukan keluar.
    Sheet terbuka: back menutup sheet dulu. Live jalan: back keluar live. */
 let curScreen='home',curArg=null,sheetOpen=false;
 const hashFor=(k,arg)=>'#/'+k+(arg!=null&&arg!==''?'/'+encodeURIComponent(arg):'');
@@ -594,7 +594,7 @@ function go(k,force,opts){opts=opts||{};closeSheet();
 
 /* ===== Beranda + tonton ala YouTube ===== */
 const ytDur=v=>{const d=+v.duration||0;if(!d)return'';const h=d/3600|0,m=d%3600/60|0,x=d%60|0;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
-const ytTitle=v=>esc(String(v.caption||'Video Cgife').replace(/#\w+/g,'').trim()||'Video Cgife');
+const ytTitle=v=>esc(String(v.caption||'Video Cgifev').replace(/#\w+/g,'').trim()||'Video Cgifev');
 const ytAgo=t=>{const x=Math.max(0,Math.floor(Date.now()/1000)-(+t||0));return x<3600?Math.max(1,x/60|0)+' menit lalu':x<86400?(x/3600|0)+' jam lalu':x<2592000?(x/86400|0)+' hari lalu':x<31536000?(x/2592000|0)+' bulan lalu':(x/31536000|0)+' tahun lalu'};
 function ytHead(){return `<div class="yt-head">${logoHTML(25)}<span style="color:#bbb;font-size:10px;font-weight:700">${CGIFE_VER}</span><span class="sp"></span>
  <button class="yt-icbtn" aria-label="Live" onclick="go('live')">${IC.live}</button>
@@ -707,14 +707,14 @@ function renderHome(){const el=$('#scr-home');if(!el)return;
  if(ytChip==='populer')list.sort((a,b)=>b.views-a.views);
  const liveCards=homeLives.map((l,i)=>`<article class="yt-card" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">
   <div class="yt-thumb" style="background:linear-gradient(140deg,#1a0533,#831843)"><img src="${API}/api/avatar/${encodeURIComponent(l.username)}${l.avatar_v?'?v='+l.avatar_v:''}" alt="" style="object-fit:contain;padding:26px" onerror="this.style.visibility='hidden'"><span class="yt-livebadge">LIVE</span></div>
-  <div class="yt-meta"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${avatar(l.username,l.avatar_v)}</span><div style="flex:1;min-width:0"><div class="yt-title">${esc(l.title||'Live Cgife')}</div><div class="yt-sub"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${esc(l.name||l.username)}</span>${vBadge(l.verified,14)}<br>Sedang live sekarang</div></div><div class="yt-cardacts">${subBtnHTML(l,1)}</div></div></article>`).join('');
+  <div class="yt-meta"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${avatar(l.username,l.avatar_v)}</span><div style="flex:1;min-width:0"><div class="yt-title">${esc(l.title||'Live Cgifev')}</div><div class="yt-sub"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${esc(l.name||l.username)}</span>${vBadge(l.verified,14)}<br>Sedang live sekarang</div></div><div class="yt-cardacts">${subBtnHTML(l,1)}</div></div></article>`).join('');
  if(!list.length&&!liveCards){el.innerHTML=ytHead()+adCardHTML()+'<div class="empty">Belum ada video.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="openUpload()">+ Upload Video</button></div>';return}
  const shorts=list.filter(v=>(+v.duration||0)>0&&+v.duration<=60);
  const shelf=ytShelf(shorts.length?shorts:list.slice(2,8));
  el.innerHTML=ytHead()+adCardHTML()+liveCards+list.slice(0,2).map(ytCard).join('')+shelf+list.slice(2).map((v,i)=>ytCard(v,i+2)).join('')+
- `<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgife ${CGIFE_VER}</p>`;observePreviews(el)}
+ `<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgifev ${CGIFE_VER}</p>`;observePreviews(el)}
 
-/* ===== Iklan Cgife: slot atas beranda + dalam video populer =====
+/* ===== Iklan Cgifev: slot atas beranda + dalam video populer =====
    Kartu iklan di dalam aliran scroll (tidak menutup aplikasi/video),
    label Bersponsor, bisa ditutup. Iklan dalam video hanya untuk video
    banyak ditonton (views >= min_views) dan bukan video sendiri. */
@@ -724,16 +724,16 @@ function adEvent(ad,kind){if(!ad||!ad.id)return;const k=ad.id+':'+kind;
 function adClick(placement){const ad=homeAds&&homeAds[placement];if(!ad)return;
  adEvent(ad,'click');
  if(ad.link_url){window.open(ad.link_url,'_blank','noopener');return}
- sheet(`<h3>Pasang Iklan di Cgife</h3>
+ sheet(`<h3>Pasang Iklan di Cgifev</h3>
  <p style="color:#444;line-height:1.6;margin:10px 0">Iklanmu bisa tampil di <b>slot paling atas beranda</b> dan di dalam <b>video yang banyak ditonton</b>, dengan label <b>Bersponsor</b> — rapi, tidak menutup aplikasi.</p>
  <div class="menurow"><span class="mic">▦</span><b style="flex:1">Slot atas beranda</b><span>feed iklan</span></div>
  <div class="menurow"><span class="mic">▶</span><b style="flex:1">Iklan dalam video populer</b><span>banner kecil</span></div>
- <p style="color:#666;line-height:1.6;margin:12px 0">Untuk pasang iklan, hubungi admin Cgife. Pemilik aplikasi memasangnya dari menu Admin — tayang dan klik tercatat.</p>
+ <p style="color:#666;line-height:1.6;margin:12px 0">Untuk pasang iklan, hubungi admin Cgifev. Pemilik aplikasi memasangnya dari menu Admin — tayang dan klik tercatat.</p>
  <button class="bigbtn" onclick="closeSheet()">Mengerti</button>`)}
 function adCardHTML(){const ad=homeAds&&homeAds.home_top;if(!ad||adHidden)return'';
  setTimeout(()=>adEvent(ad,'impression'),60);
  const media=ad.image_url?`<img src="${esc(ad.image_url)}" alt="" loading="lazy" onerror="this.remove()">`
-  :`<div class="ad-art"><span class="ad-play">▶</span><span><b>${esc(ad.title)}</b><small>${esc(ad.sponsor)} • Cgife</small></span></div>`;
+  :`<div class="ad-art"><span class="ad-play">▶</span><span><b>${esc(ad.title)}</b><small>${esc(ad.sponsor)} • Cgifev</small></span></div>`;
  return `<article class="ad-card" aria-label="Iklan bersponsor" onclick="adClick('home_top')">
   <div class="ad-media"><span class="ad-chip">Bersponsor</span>
   <button class="ad-x" aria-label="Tutup iklan" onclick="event.stopPropagation();adHidden=true;renderHome()">✕</button>${media}</div>
@@ -1003,11 +1003,11 @@ async function verifySession(){if(!token)return false;
   return true}}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;if(me&&id===me.id)return toast('Ini akunmu sendiri');try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');videos.forEach(v=>{if(v.user_id===id)v.following=d.following?1:0});document.querySelectorAll('.slide').forEach(sl=>{const vv=videos.find(x=>String(x.id)===sl.dataset.vid);if(vv&&vv.user_id===id){const pl=sl.querySelector('.rail .plus');if(pl)pl.style.display=d.following?'none':'flex'}});if(el&&el.tagName==='BUTTON')el.textContent=d.following?'Mengikuti':'Ikuti'}catch(e){toast(e.message)}}
-async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
+async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgifev',text:'Tonton di Cgifev',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
 function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="openPhotoMenu()"><span class="mic">◎</span><b style="flex:1">Ganti Foto Profil</b><span>›</span></div>
  <div class="menurow" onclick="openEditProfile()"><span class="mic">✎</span><b style="flex:1">Edit Nama Profil</b><span style="color:#888;font-size:13px">${esc(me?me.name:'')}</span><span>›</span></div>
  <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Studio Creator</b><span>›</span></div><div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div>`)}
-function openSearch(){sheet(`<h3>Cari di Cgife</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
+function openSearch(){sheet(`<h3>Cari di Cgifev</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
 async function doSearch(){const q=$('#qin').value.trim();if(!q)return;$('#qres').innerHTML='Mencari…';try{const d=await api('/api/feed?limit=20&q='+encodeURIComponent(q));homeVideos=[...d.videos,...homeVideos.filter(x=>!d.videos.some(y=>y.id===x.id))];$('#qres').innerHTML=d.videos.length?d.videos.map(v=>`<div class="menurow" onclick="closeSheet();openWatch(${v.id})">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b>${vBadge(v.verified,15)}<div style="color:#888;font-size:13px">${esc(v.caption).slice(0,60)}</div></div><span>▶</span></div>`).join(''):'<p style="color:#888;text-align:center">Tidak ketemu</p>'}catch(e){toast(e.message)}}
 function sheet(html){const w=$('#sheetwrap');
  if(!sheetOpen){sheetOpen=true;try{history.pushState({cg:1,sheet:1,k:curScreen,arg:curArg},'',location.pathname+hashFor(curScreen,curArg))}catch(e){}}
@@ -1033,20 +1033,20 @@ function renderGift(){sheet(`<div style="display:flex;justify-content:space-betw
  <button onclick="openTopup()" style="border:0;background:#111;color:#fff;font-weight:700;font-size:13.5px;border-radius:999px;padding:10px 16px;cursor:pointer">Isi Saldo Koin</button></div>
  <div class="gifts">${Object.entries(GIFTUI).map(([k,[e,n,p,bg,c]])=>`<div class="gift ${giftSel===k?'on':''}" onclick="giftSel='${k}';renderGift()"><div class="e">${e}</div><b>${n}</b><span>${p}</span><br><span class="coin"><i>C</i>${c}</span></div>`).join('')}</div>
  <button class="bigbtn" onclick="sendGift()">Kirim Sawer</button>
- <p class="sawer-note">Sawer memakai koin Cgife.<br>Pembelian koin nanti lewat Google Play.</p>`)}
+ <p class="sawer-note">Sawer memakai koin Cgifev.<br>Pembelian koin nanti lewat Google Play.</p>`)}
 async function sendGift(){try{const d=await api('/api/sawer','POST',{gift:giftSel,...giftCtx});myCoins=d.coins_left;closeSheet();toast(`${d.gift} terkirim! Creator menerima ${rp(d.creator_rp)}`);flyGift(GIFTUI[giftSel][0])}catch(e){toast(e.message);if(/Koin kurang/.test(e.message))openTopup()}}
 function flyGift(e){const d=document.createElement('div');d.className='flygift';d.innerHTML=e;$('#app').appendChild(d);setTimeout(()=>d.remove(),2500)}
 function openTopup(){sheet(`<h3>Isi Saldo Koin</h3><p style="color:#8a8a93;margin:8px 0 4px;font-size:14px;line-height:1.55">Pilih paket koin untuk sawer dan Boost.</p>
  ${[[100,10000],[300,30000],[1000,100000],[2500,250000],[5000,500000],[10000,1000000]].map(([c,p])=>`<div class="menurow" onclick="doTopup(${c})"><span class="mic">●</span><b style="flex:1">${c.toLocaleString('id-ID')} Koin</b><span style="font-weight:700">${rp(p)}</span></div>`).join('')}
- <p class="sawer-note">Pembelian koin nanti lewat Google Play<br>saat Cgife rilis di Play Store.</p>`)}
+ <p class="sawer-note">Pembelian koin nanti lewat Google Play<br>saat Cgifev rilis di Play Store.</p>`)}
 async function doTopup(coins){sheet(`<div style="text-align:center;padding:10px 6px 4px"><h3>${coins.toLocaleString('id-ID')} Koin</h3>
- <p style="color:#8a8a93;margin:12px 0;line-height:1.6;font-size:14px">Pembelian koin nanti lewat Google Play<br>saat Cgife rilis di Play Store.</p>
+ <p style="color:#8a8a93;margin:12px 0;line-height:1.6;font-size:14px">Pembelian koin nanti lewat Google Play<br>saat Cgifev rilis di Play Store.</p>
  <button class="bigbtn" onclick="closeSheet()">Siap</button></div>`)}
 async function loadWallet(){if(needLogin()){go('home');return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-wallet').innerHTML=`<div class="shead"><span class="back" onclick="go('profile')">‹</span>Dompet Creator<span style="cursor:pointer" onclick="openHistory()">•••</span></div>
  <div class="wallet-card"><div class="lbl">👁 Saldo Saat Ini</div><div class="bal">${rp(d.creator_rp)}</div>
- <div class="coin">≈ ${Math.floor(d.creator_rp/100).toLocaleString('id-ID')} Koin Cgife</div><div class="wic">${IC.wallet}</div><div class="coinbadge">C</div><div class="brand">Cgife</div></div>
+ <div class="coin">≈ ${Math.floor(d.creator_rp/100).toLocaleString('id-ID')} Koin Cgifev</div><div class="wic">${IC.wallet}</div><div class="coinbadge">C</div><div class="brand">Cgifev</div></div>
  <div class="wbtns"><button class="btn-grad" onclick="openWithdraw(${d.creator_rp})">▣ Tarik Dana</button><button class="btn-soft" onclick="openHistory()">↺ Riwayat</button></div>
  <div class="stats">
   <div class="stat"><div class="ic">${IC.chart}</div><div class="t">Pendapatan Hari Ini</div><div class="v">${rp(d.stats.today)}</div></div>
@@ -1077,7 +1077,7 @@ function openEditProfile(){if(!me)return toast('Masuk dulu');
  <label style="font-size:13px;color:#888">Bio (maks 80 karakter)</label>
  <input id="pfbio" maxlength="80" value="${esc(me.bio||'')}" placeholder="Bio singkat">
  <button class="bigbtn" id="pfsave" onclick="saveProfile()">Simpan Profil</button>
- ${me.verified?'<p style="text-align:center;color:#0ea5c6;font-weight:700;margin-top:14px">Akun terverifikasi Cgife '+vBadge(1,18)+'</p>':'<button class="bigbtn btn-soft" style="margin-top:10px" onclick="requestVerify()">Minta Centang Biru</button><p style="color:#888;font-size:12px;text-align:center;margin-top:8px">Centang biru diberikan admin Cgife untuk akun resmi/creator terpercaya.</p>'}`)}
+ ${me.verified?'<p style="text-align:center;color:#0ea5c6;font-weight:700;margin-top:14px">Akun terverifikasi Cgifev '+vBadge(1,18)+'</p>':'<button class="bigbtn btn-soft" style="margin-top:10px" onclick="requestVerify()">Minta Centang Biru</button><p style="color:#888;font-size:12px;text-align:center;margin-top:8px">Centang biru diberikan admin Cgifev untuk akun resmi/creator terpercaya.</p>'}`)}
 let _unTimer=null;
 function checkUsername(){const el=$('#pfuser'),note=$('#pfusernote');if(!el||!note)return;
  const un=el.value.trim().toLowerCase().replace(/^@/,'');el.value=un;
@@ -1098,7 +1098,7 @@ async function saveProfile(){const name=$('#pfname').value.trim(),bio=$('#pfbio'
  try{const d=await api('/api/profile','POST',{name,bio,username});const changed=d.user.username!==me.username;me=d.user;closeSheet();toast(changed?'Username sekarang @'+me.username:'Profil tersimpan');loadProfile();loadFeed()}
  catch(e){if(b){b.disabled=false;b.textContent='Simpan Profil'}toast(e.message);const note=$('#pfusernote');if(note){note.textContent='✕ '+e.message;note.style.color='#dc2626'}}}
 async function requestVerify(){try{const d=await api('/api/profile/verify-request','POST',{});toast(d.note||'Permintaan terkirim');if(d.verified){me.verified=1;loadProfile()}}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="yt-banner"></div><div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife ${CGIFE_VER}</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="yt-banner"></div><div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgifev ${CGIFE_VER}</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`
  <div class="yt-head" style="padding-bottom:4px"><span style="font-weight:900;font-size:19px;letter-spacing:-.02em">@${esc(me.username)}</span><span class="sp"></span>
@@ -1180,8 +1180,8 @@ async function openAdmin(){try{const d=await api('/api/admin/pending');
  ${d.withdrawals.map(w=>`<div class="menurow"><b style="flex:1">@${esc(w.username)} • ${rp(w.rp)} ${w.method} ${esc(w.account)}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminAct('/api/admin/withdraw/paid',${w.id})">Sudah Dibayar</button></div>`).join('')||'<p style="color:#888">Tidak ada</p>'} ${(d.verify_requests||[]).length?`<h4 style="margin:14px 0 6px">Permintaan centang biru</h4>${d.verify_requests.map(u=>`<div class="menurow"><b style="flex:1">${esc(u.name)} @${esc(u.username)}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminVerify('${esc(u.username)}')">Beri Centang Biru</button></div>`).join('')}`:''}`)}catch(e){toast(e.message)}}
 
 async function openAdminAds(){try{const d=await api('/api/admin/ads');
- sheet(`<h3>Iklan Cgife</h3>
- <p style="color:#666;font-size:13px;line-height:1.55;margin:8px 0">Slot <b>atas beranda</b> tampil paling atas feed. <b>Dalam video</b> tampil sebagai banner kecil hanya di video dengan tontonan mencapai batas. Tanpa iklan aktif, slot diisi promosi Cgife sendiri.</p>
+ sheet(`<h3>Iklan Cgifev</h3>
+ <p style="color:#666;font-size:13px;line-height:1.55;margin:8px 0">Slot <b>atas beranda</b> tampil paling atas feed. <b>Dalam video</b> tampil sebagai banner kecil hanya di video dengan tontonan mencapai batas. Tanpa iklan aktif, slot diisi promosi Cgifev sendiri.</p>
  <h4 style="margin:14px 0 6px">Pasang iklan baru</h4>
  <select id="adplace" style="width:100%;padding:13px;border:1.5px solid #e5e5ea;border-radius:13px;font-size:15px;background:#fff"><option value="home_top">Slot atas beranda</option><option value="in_video">Dalam video populer</option></select>
  <input id="adtitle" maxlength="90" placeholder="Judul iklan">
@@ -1194,7 +1194,7 @@ async function openAdminAds(){try{const d=await api('/api/admin/ads');
  <h4 style="margin:18px 0 6px">Iklan terpasang</h4>
  ${d.ads.map(a=>`<div class="menurow"><b style="flex:1;min-width:0">${esc(a.title)}<div style="color:#888;font-size:12.5px;font-weight:500">${a.placement==='in_video'?'Dalam video (≥'+fmtFull(a.min_views)+' tontonan)':'Atas beranda'} • ${esc(a.sponsor)} • ${a.active&&a.ends>d.now?'tayang s.d. '+fmtDate(a.ends):'tidak tayang'} • ${fmtFull(a.impressions)} tayang, ${fmtFull(a.clicks)} klik</div></b>
  <button class="bigbtn btn-soft" style="width:auto;padding:9px 13px" onclick="adminToggleAd(${a.id},${a.active?0:1})">${a.active?'Matikan':'Hidupkan'}</button>
- <button class="bigbtn" style="width:auto;padding:9px 13px;background:#dc2626;color:#fff" onclick="adminDeleteAd(${a.id})">Hapus</button></div>`).join('')||'<p style="color:#888">Belum ada iklan luar — slot diisi promosi Cgife.</p>'}`)}catch(e){toast(e.message)}}
+ <button class="bigbtn" style="width:auto;padding:9px 13px;background:#dc2626;color:#fff" onclick="adminDeleteAd(${a.id})">Hapus</button></div>`).join('')||'<p style="color:#888">Belum ada iklan luar — slot diisi promosi Cgifev.</p>'}`)}catch(e){toast(e.message)}}
 async function adminAddAd(){try{await api('/api/admin/ad','POST',{placement:$('#adplace').value,title:$('#adtitle').value,sponsor:$('#adsponsor').value,body:$('#adbody').value,link_url:$('#adlink').value,image_url:$('#adimg').value,days:+$('#addays').value||30,min_views:+$('#adminviews').value||1000});
  toast('Iklan terpasang ✔');homeAds=null;openAdminAds()}catch(e){toast(e.message)}}
 async function adminToggleAd(id,on){try{await api('/api/admin/ad/toggle','POST',{id,active:on});toast(on?'Iklan dihidupkan':'Iklan dimatikan');openAdminAds()}catch(e){toast(e.message)}}
@@ -1211,12 +1211,12 @@ async function getAuthCfg(){if(authCfg)return authCfg;try{authCfg=await api('/ap
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
  const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();chipStart();
- toast((d.baru?'Selamat datang di Cgife, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('profile')}
+ toast((d.baru?'Selamat datang di Cgifev, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('profile')}
 async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife ${CGIFE_VER} • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgifev ${CGIFE_VER} • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -1264,7 +1264,7 @@ async function openEditor(){window._edSticker='';
  <select id="edmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="playMusic(document.querySelector('#edmus').value)">▶ Dengar Musik</button>
  <label style="font-weight:700">Sampul dari detik ke</label><input id="edcover" type="number" min="0" value="1">
- <input id="edcap" placeholder="Caption #fyp #cgife">
+ <input id="edcap" placeholder="Caption #fyp #cgifev">
  <button class="bigbtn" id="edbtn" onclick="renderEdit()">Render & Posting Hasil Edit</button>
  <p style="color:#888;font-size:13px;margin-top:9px">Render berjalan selama durasi potongan video.</p>`)}
 async function renderEdit(){const btn=$('#edbtn');
@@ -1301,7 +1301,7 @@ async function renderEdit(){const btn=$('#edbtn');
   let poster='';try{v.currentTime=Math.min(+$('#edcover').value||1,v.duration);await new Promise(r=>v.onseeked=r);
    x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.92).split(',')[1]}catch(e){}
   btn.textContent='Mengunggah hasil edit…';
-  await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster,{name:'video-edit-cgife.mp4',onProgress:(pct,msg)=>{if(btn.isConnected)btn.textContent=msg;uploadPill(pct>=100?'':'⬆️ '+msg)}});
+  await uploadBlob(blob,$('#edcap').value||'Video edit Cgifev #fyp #cgifev',$('#edmus').value,poster,{name:'video-edit-cgifev.mp4',onProgress:(pct,msg)=>{if(btn.isConnected)btn.textContent=msg;uploadPill(pct>=100?'':'⬆️ '+msg)}});
   pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
  }catch(e){uploadPill('');toast(pesanError(e));if(btn.isConnected){btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
  finally{uploadingNow=false}}
@@ -1376,7 +1376,7 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
      const r=await fetch(`${API}/api/upload/chunkbin?video_id=${videoId}&idx=${i}`,
       {method:'POST',headers:{'content-type':'application/octet-stream',...(token?{authorization:'Bearer '+token}:{})},body:buf,...(ctl?{signal:ctl.signal}:{})});
      const d=await r.json().catch(()=>({}));
-     if(!r.ok){const e=new Error(d.error||'Server Cgife sedang sibuk, coba lagi');e.status=r.status;e.data=d;
+     if(!r.ok){const e=new Error(d.error||'Server Cgifev sedang sibuk, coba lagi');e.status=r.status;e.data=d;
       e.retryable=r.status===408||r.status===429||(r.status>=500&&r.status!==507);throw e}
      doneBytes+=part.size;showProg();return;
     }catch(e){last=e;
@@ -1509,8 +1509,8 @@ function chipFetchP2P(v,timeoutMs){return new Promise(async resolve=>{
  chipSignal(to,'want',{sess,video_id:v.id});
  setTimeout(()=>finish(null),timeoutMs||30000)})}
 function openChip(){if(!document.querySelector('#scr-profile').classList.contains('on'))return;sheet(`<div style="text-align:center"><div style="font-size:34px">🧩</div>
- <h3 style="font-size:22px">Chip Cache Cgife</h3>
- <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgife: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Potongan itu juga dikirim langsung ke penonton lain yang menonton video sama, jadi server tidak perlu mengirim ulang. Kalau chip tidak ada, otomatis ambil dari server.</p>
+ <h3 style="font-size:22px">Chip Cache Cgifev</h3>
+ <p style="color:#555;margin:10px 0;line-height:1.5">Nilai plus Cgifev: potongan video tersimpan aman di HP penonton yang setuju, jadi server utama tetap ringan dan gratis. Video tetap publik untuk semua orang. Potongan itu juga dikirim langsung ke penonton lain yang menonton video sama, jadi server tidak perlu mengirim ulang. Kalau chip tidak ada, otomatis ambil dari server.</p>
  <div id="chipstat" style="background:#f5f3ff;border-radius:16px;padding:14px;margin:12px 0">Memuat…</div>
  <button class="bigbtn" onclick="toggleChip()">${chipOn()?'Matikan Chip Cache':'Aktifkan Chip Cache'}</button>
  <p style="color:#888;font-size:13px;margin-top:11px">Aktif otomatis tanpa popup. Hanya video yang kamu tonton, maks 30MB per video dan total 200MB di HP ini. Bisa dimatikan kapan saja di sini, tidak menghapus video siapa pun.</p><button class="bigbtn btn-soft" style="margin-top:12px;color:#7c3aed" onclick="closeSheet()">Tutup</button></div>`);
@@ -1626,14 +1626,14 @@ async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickS
  await pickedCopyPromise}
 async function openUpload(){if(uploadingNow){toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');return}
  if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;const my=++pickSeq;sheet(`<h3>🎬 Upload Video</h3>
- <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgife">
+ <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgifev">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
- <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgife, aman dipakai semua kreator.</p>
+ <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgifev, aman dipakai semua kreator.</p>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
  <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video Pro (potong, teks, stiker, filter, kecepatan, musik DJ)</button>
  <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang (kosongkan = tayang sekarang)</label>
  <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
- <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan. <span style="color:#bbb">Cgife ${CGIFE_VER}</span></p>`);
+ <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan. <span style="color:#bbb">Cgifev ${CGIFE_VER}</span></p>`);
  /* salinan video sebelumnya masih di disk aplikasi: langsung siap, tanpa pilih ulang */
  const sisa=await pulihkanSalinan();
  if(sisa&&my===pickSeq&&!pickedVideo){pickedVideo=sisa;
@@ -1658,7 +1658,7 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
   if(stat){stat.style.display='block';stat.textContent='Menyiapkan unggahan…'}
   const schedRaw=$('#upsched')&&$('#upsched').value?Math.floor(new Date($('#upsched').value).getTime()/1000):0;
   const sched=isFinite(schedRaw)?schedRaw:0;
-  const caption=($('#upcap')&&$('#upcap').value)||'Video Cgife #fyp #cgife',music=$('#upmus')?$('#upmus').value:'Suara asli';
+  const caption=($('#upcap')&&$('#upcap').value)||'Video Cgifev #fyp #cgifev',music=$('#upmus')?$('#upmus').value:'Suara asli';
   /* sampul+durasai sebentar saja: gagal sampul tidak boleh menahan upload */
   let poster='',upDur=0;
   try{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url;
@@ -1680,7 +1680,7 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
     uploadPill(pct>=100?'':'⬆️ '+msg)}});
   pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();
   if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}
-  else{toast('✅ Video tayang di Cgife');go('home',true)}
+  else{toast('✅ Video tayang di Cgifev');go('home',true)}
  }catch(e){
   uploadPill('');
   const msg=pesanError(e);
@@ -1765,12 +1765,12 @@ const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 async function loadLive(){const _lt=document.getElementById('livetitle');const _lv=_lt?_lt.value:'';const _lf=_lt&&document.activeElement===_lt;try{const d=await api('/api/live');
  $('#liveview').innerHTML=`<div style="padding:52px 20px 90px;color:#fff;overflow-y:auto;height:100%;box-sizing:border-box">
  <div style="width:58px;height:58px;margin:0 auto;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-3v10l-7-3" fill="#111" stroke="none"/><circle cx="8.5" cy="12" r="2.2" fill="#ff2e55" stroke="none"/></svg></div>
- <h2 style="margin:12px 0 4px;font-size:22px;text-align:center">Live Cgife</h2>
+ <h2 style="margin:12px 0 4px;font-size:22px;text-align:center">Live Cgifev</h2>
  <p style="opacity:.75;font-size:13.5px;text-align:center;margin:0">Semua akun bisa live dan terima sawer.</p>
  <input id="livetitle" placeholder="Judul live kamu…" maxlength="80" style="width:100%;box-sizing:border-box;margin:18px 0 10px;background:#17171c;border:1px solid #2c2c33;color:#fff;border-radius:14px;padding:13px 15px;font-size:14px;outline:none">
  <button class="bigbtn" style="margin:0 0 22px;background:#fff;color:#111" onclick="startLive()">Mulai Live</button>
  <h3 style="margin:0 0 10px;font-size:15px">Sedang Live ${d.lives.length?'('+d.lives.length+')':''}</h3>
- ${d.lives.length?d.lives.map(l=>`<div onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})" style="display:flex;gap:12px;align-items:center;background:#141419;border:1px solid #26262e;border-radius:16px;padding:13px 14px;margin-bottom:10px;cursor:pointer">${avatar(l.username,l.avatar_v)}<div style="flex:1;min-width:0;text-align:left"><b>@${esc(l.username)}</b>${vBadge(l.verified,15)}<span class="livebadge">LIVE</span><div style="font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title||'Live Cgife')}</div><div style="font-size:12px;opacity:.6">${l.viewers||0} penonton</div></div><span style="background:#fff;color:#111;font-weight:700;font-size:13px;padding:8px 16px;border-radius:20px">Tonton</span></div>`).join(''):'<p style="opacity:.6;text-align:center;padding:18px 0">Belum ada yang live. Jadilah yang pertama.</p>'}
+ ${d.lives.length?d.lives.map(l=>`<div onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})" style="display:flex;gap:12px;align-items:center;background:#141419;border:1px solid #26262e;border-radius:16px;padding:13px 14px;margin-bottom:10px;cursor:pointer">${avatar(l.username,l.avatar_v)}<div style="flex:1;min-width:0;text-align:left"><b>@${esc(l.username)}</b>${vBadge(l.verified,15)}<span class="livebadge">LIVE</span><div style="font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title||'Live Cgifev')}</div><div style="font-size:12px;opacity:.6">${l.viewers||0} penonton</div></div><span style="background:#fff;color:#111;font-weight:700;font-size:13px;padding:8px 16px;border-radius:20px">Tonton</span></div>`).join(''):'<p style="opacity:.6;text-align:center;padding:18px 0">Belum ada yang live. Jadilah yang pertama.</p>'}
  </div>`;
  if(_lv){const _n=document.getElementById('livetitle');if(_n){_n.value=_lv;if(_lf)_n.focus()}}
  clearInterval(liveListTimer);liveListTimer=setInterval(()=>{const _t=document.getElementById('livetitle');if($('#liveview').classList.contains('on')&&!curLive&&_t&&document.activeElement!==_t)loadLive()},10000);
@@ -1789,7 +1789,7 @@ function showLive(username,isHost,av){chatAfter=0;sigAfter=0;giftSeen={};clearIn
  $('#liveview').innerHTML=`<video id="livevid" autoplay playsinline ${isHost?'muted':''}></video>
  <div style="position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:9px;align-items:center;color:#fff">${avatar(username,av)}
  <div><b>@${esc(username)}</b><span class="livebadge">LIVE</span><div style="font-size:12px;opacity:.9"><span id="viewers">1</span> penonton</div></div></div>
- <div style="position:absolute;top:14px;right:54px;z-index:6;font-size:19px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)">Cgife</div>
+ <div style="position:absolute;top:14px;right:54px;z-index:6;font-size:19px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)">Cgifev</div>
  <button aria-label="Tutup live" style="position:absolute;top:10px;right:12px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer" onclick="endLive()">✕</button>
  <div class="livechat" id="livechat"></div>
  <div class="liveinput"><input id="livein" placeholder="Tulis komentar…" onkeydown="if(event.key==='Enter')sendLiveChat()">
@@ -1827,17 +1827,17 @@ async function endLive(){if(curScreen==='livejoin'){history.back();return} /* po
 /* ===== Download / Pasang Aplikasi (PWA + APK) ===== */
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Cgife terpasang di HP')});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Cgifev terpasang di HP')});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function openDownload(){
- if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgife Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgife dari layar utama HP.</p></div>`);return}
- sheet(`<div style="text-align:center;padding:4px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px;box-shadow:0 8px 24px rgba(124,58,237,.35)"><h3 style="margin:12px 0 4px;font-size:21px">Download Aplikasi Cgife</h3><p style="color:#666;margin-bottom:16px">Pasang Cgife di layar utama HP, buka sekali ketuk seperti aplikasi biasa.</p>
+ if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgifev Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgifev dari layar utama HP.</p></div>`);return}
+ sheet(`<div style="text-align:center;padding:4px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px;box-shadow:0 8px 24px rgba(124,58,237,.35)"><h3 style="margin:12px 0 4px;font-size:21px">Download Aplikasi Cgifev</h3><p style="color:#666;margin-bottom:16px">Pasang Cgifev di layar utama HP, buka sekali ketuk seperti aplikasi biasa.</p>
  <button class="bigbtn" onclick="installApp()">⬇ Pasang Aplikasi</button>
- <a href="cgife.apk" download="Cgife.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Android</button></a>
- <p style="color:#999;font-size:13px;margin-top:14px;line-height:1.55">APK: sesudah terunduh, ketuk file <b>Cgife.apk</b> lalu Izinkan / Pasang.<br>Kalau tombol Pasang tidak muncul: ketuk menu <b>⋮</b> di Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</p></div>`)}
+ <a href="cgife.apk" download="Cgifev.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Android</button></a>
+ <p style="color:#999;font-size:13px;margin-top:14px;line-height:1.55">APK: sesudah terunduh, ketuk file <b>Cgifev.apk</b> lalu Izinkan / Pasang.<br>Kalau tombol Pasang tidak muncul: ketuk menu <b>⋮</b> di Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</p></div>`)}
 async function installApp(){
  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);deferredInstall=null;
-  if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgife sedang dipasang')}return}
+  if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgifev sedang dipasang')}return}
  toast('Ketuk ⋮ di Chrome → Tambahkan ke layar utama')}
 if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{let refreshing=false;const hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;

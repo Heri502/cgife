@@ -461,12 +461,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-1</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-2</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-1';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-2';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -1125,6 +1125,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="go('live')"><span class="mic">●</span><b style="flex:1">Live &amp; Sawer</b><span>›</span></div>
  <div class="menurow" onclick="go('friends')"><span class="mic">◎</span><b style="flex:1">Teman / Creator</b><span>›</span></div>
  <div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span>›</span></div>
+ <div class="menurow" onclick="manualUpdate()"><span class="mic">↻</span><b style="flex:1">Perbarui Aplikasi</b><span style="color:#888;font-size:13px">${CGIFE_VER}</span><span>›</span></div>
  <div class="menurow" onclick="openChip()"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span style="font-weight:800">${chipOn()?'Aktif':'Mati'}</span><span>›</span></div>
  ${d.owner?`<div class="menurow" onclick="openAdmin()"><span class="mic">★</span><b style="flex:1">Admin Heri62</b><span>›</span></div>`:''}
  <div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div></div>`;
@@ -1830,23 +1831,60 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Cgifev terpasang di HP')});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function openDownload(){
- if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgifev Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgifev dari layar utama HP.</p></div>`);return}
+ if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgifev Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgifev dari layar utama HP.</p><p style="color:#999;font-size:13px">Versi terpasang: <b>${CGIFE_VER}</b></p><button class="bigbtn" onclick="manualUpdate()">↻ Perbarui Aplikasi</button><p style="color:#999;font-size:13px;margin-top:10px;line-height:1.55">Update juga berjalan otomatis saat aplikasi dibuka. Tombol ini untuk cek &amp; pakai versi terbaru sekarang.</p></div>`);return}
  sheet(`<div style="text-align:center;padding:4px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px;box-shadow:0 8px 24px rgba(124,58,237,.35)"><h3 style="margin:12px 0 4px;font-size:21px">Download Aplikasi Cgifev</h3><p style="color:#666;margin-bottom:16px">Pasang Cgifev di layar utama HP, buka sekali ketuk seperti aplikasi biasa.</p>
  <button class="bigbtn" onclick="installApp()">⬇ Pasang Aplikasi</button>
  <a href="cgife.apk" download="Cgifev.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Android</button></a>
- <p style="color:#999;font-size:13px;margin-top:14px;line-height:1.55">APK: sesudah terunduh, ketuk file <b>Cgifev.apk</b> lalu Izinkan / Pasang.<br>Kalau tombol Pasang tidak muncul: ketuk menu <b>⋮</b> di Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</p></div>`)}
+ <button class="bigbtn" style="background:#fff;color:#111;border:2px solid #111;margin-top:12px" onclick="manualUpdate()">↻ Perbarui Aplikasi (${CGIFE_VER})</button><p style="color:#999;font-size:13px;margin-top:14px;line-height:1.55">APK: sesudah terunduh, ketuk file <b>Cgifev.apk</b> lalu Izinkan / Pasang.<br>Kalau tombol Pasang tidak muncul: ketuk menu <b>⋮</b> di Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.</p></div>`)}
 async function installApp(){
  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);deferredInstall=null;
   if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgifev sedang dipasang')}return}
  toast('Ketuk ⋮ di Chrome → Tambahkan ke layar utama')}
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{let refreshing=false;const hadController=!!navigator.serviceWorker.controller;
+/* ===== Update otomatis (29 Des 2026, Heri kesulitan update sesudah install) =====
+   Aplikasi terpasang (PWA/APK) mengecek versi terbaru ke server: saat dibuka,
+   saat kembali ke depan, dan tiap 5 menit. Versi baru langsung dipakai otomatis
+   saat aplikasi baru dibuka; di tengah pemakaian muncul banner jelas + tombol
+   Perbarui (tidak memotong upload/live). Tombol manual juga ada di menu
+   Download Aplikasi / Profil. */
+const appStartAt=Date.now();let swReg=null,updateVer='';
+try{const q=new URLSearchParams(location.search);if(q.has('upd')){q.delete('upd');q.delete('t');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+const updateBusy=()=>{try{return !!(typeof uploadingNow!=='undefined'&&uploadingNow)||!!curLive||sheetOpen}catch(e){return false}};
+function showUpdateBar(ver){updateVer=ver||updateVer;let b=document.getElementById('updatebar');
+ if(!b){b=document.createElement('div');b.id='updatebar';
+  b.style.cssText='position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px';
+  b.innerHTML='<span style="flex:1;line-height:1.35"><b>Versi baru Cgifev tersedia</b><br><span id="updatever" style="color:#bbb;font-size:12px"></span></span><button id="updatebtn" style="border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Perbarui</button>';
+  document.body.appendChild(b);b.querySelector('#updatebtn').onclick=()=>applyUpdate()}
+ b.querySelector('#updatever').textContent=(updateVer?updateVer+' • ':'')+'ketuk Perbarui, langsung dipakai';b.style.display='flex'}
+async function applyUpdate(){const btn=document.getElementById('updatebtn');if(btn){btn.disabled=true;btn.textContent='Memperbarui…'}
+ toast('Memperbarui Cgifev…');
+ try{if(swReg){await swReg.update().catch(()=>{});if(swReg.waiting)swReg.waiting.postMessage('SKIP_WAITING')}}catch(e){}
+ try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ try{sessionStorage.cgife_upd_tried=updateVer||'1'}catch(e){}
+ setTimeout(()=>{location.replace(location.pathname+'?upd='+(updateVer||'baru')+'&t='+Date.now()+location.hash)},350)}
+async function cekVersiBaru(manual){try{
+  const r=await fetch(API+'/api/version',{cache:'no-store'});if(!r.ok)throw 0;
+  const d=await r.json();const ver=d&&d.version;
+  if(!ver||ver===CGIFE_VER){if(manual)toast('✅ Sudah versi terbaru '+CGIFE_VER);return false}
+  updateVer=ver;
+  const baruDibuka=Date.now()-appStartAt<25000;
+  let sudahCoba='';try{sudahCoba=sessionStorage.cgife_upd_tried||''}catch(e){}
+  if(!manual&&baruDibuka&&!updateBusy()&&sudahCoba!==ver){toast('Versi baru '+ver+', memperbarui otomatis…');applyUpdate();return true}
+  showUpdateBar(ver);if(manual)applyUpdate();return true;
+ }catch(e){if(manual)toast('Gagal cek update, periksa internet lalu coba lagi');return false}}
+function manualUpdate(){cekVersiBaru(true)}
+if('serviceWorker' in navigator){(async()=>{try{let refreshing=false;const hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;
-  const last=+sessionStorage.cgife_sw_reloaded||0;if(Date.now()-last<60000)return;
+  const last=+sessionStorage.cgife_sw_reloaded||0;if(Date.now()-last<15000)return;
   refreshing=true;sessionStorage.cgife_sw_reloaded=String(Date.now());location.reload()});
- const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
- const cekUpdate=async()=>{try{await reg.update();if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){}};
- await cekUpdate();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekUpdate()});
- setInterval(cekUpdate,30*60*1000)}catch(e){}})}
+ swReg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+ swReg.addEventListener('updatefound',()=>{const w=swReg.installing;if(!w)return;
+  w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage('SKIP_WAITING')})});
+ const cekSW=async()=>{try{await swReg.update();if(swReg.waiting)swReg.waiting.postMessage('SKIP_WAITING')}catch(e){}};
+ await cekSW();
+ const cekSemua=()=>{cekSW();cekVersiBaru(false)};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekSemua()});
+ window.addEventListener('focus',cekSemua);window.addEventListener('pageshow',cekSemua);window.addEventListener('online',cekSemua);
+ setInterval(cekSemua,5*60*1000)}catch(e){}})()}
+cekVersiBaru(false);
 (async()=>{nav('home');if(authReturn==='ok'){toast('✅ Berhasil masuk Google');go('profile')}else if(authReturn){toast('Gagal masuk Google: '+authReturn);openAuth()}if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins;chipStart()}catch(e){token=''}}if(authReturn!=='ok')go('home')})();
 </script></body></html>

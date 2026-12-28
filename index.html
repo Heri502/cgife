@@ -172,8 +172,8 @@ button:active,.bigbtn:active{transform:scale(.98)}
 .caption .mus{font-size:13px;color:rgba(255,255,255,.85);margin-top:6px}
 .disc{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle,#2a2a30 0 28%,#111 29% 100%);font-size:11px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .slide .sndbtn{top:58px;right:14px;background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);padding:8px 13px 8px 10px;font-size:12.5px;font-weight:600;box-shadow:none;transition:transform .15s var(--ease)}
-.slide .sndbtn.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent}
-.slide .sndbtn.on svg{filter:invert(1)}
+.slide .sndbtn.on{background:rgba(20,20,24,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;border-color:rgba(255,255,255,.22);opacity:.65}
+.slide .sndbtn.on svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .slide .vpill{background:rgba(20,20,24,.42);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:600;padding:7px 12px}
 .slide .vpill.on{background:rgba(255,255,255,.92);color:#111}
 .slide .vpill.on svg{stroke:#111}
@@ -371,9 +371,10 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .chanlink{cursor:pointer}
 .yt-thumb video.yt-prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--ease);pointer-events:none;background:#111}
 .yt-thumb video.yt-prev.on{opacity:1}
-.yt-mute{position:absolute;left:8px;top:8px;z-index:3;border:0;cursor:pointer;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.72);color:#fff;font:800 12.5px inherit;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.yt-mute svg{width:17px;height:17px;flex:none}
-.yt-mute.on{background:#ff0033}
+.yt-mute{position:absolute;left:8px;top:8px;z-index:3;border:1px solid rgba(255,255,255,.35);cursor:pointer;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:700 11.5px inherit;padding:6px 10px;border-radius:999px;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.6);opacity:.9;transition:opacity .3s var(--ease),background .3s var(--ease)}
+.yt-mute svg{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.yt-mute.on{background:rgba(0,0,0,.14);border-color:rgba(255,255,255,.22);opacity:.55}
+.yt-mute:active{opacity:1;background:rgba(0,0,0,.35)}
 .yt-pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28);opacity:0;transition:opacity .3s;z-index:2}
 .yt-thumb.playing .yt-pbar{opacity:1}
 .yt-pbar i{display:block;height:100%;width:0;background:#ff0033}
@@ -460,12 +461,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-16</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-17</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-16';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-17';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});

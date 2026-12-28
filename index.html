@@ -322,7 +322,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-7';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-8';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -381,7 +381,7 @@ async function apiRetry(p,m,b,opt={}){const tries=opt.tries||6;let last;
 /* Pesan error selalu bahasa Indonesia jelas — error mentah browser tidak boleh tampil ke pengguna. */
 function pesanError(e){const m=(e&&e.message)||'';
  if(e&&(e.name==='NotReadableError'||/could not be read|permission problems|reference to a file/i.test(m)))
-  return 'Video tidak bisa dibaca lagi dari galeri HP. Pilih ulang videonya, lalu langsung ketuk Posting Video';
+  return 'Video tidak bisa dibaca dari galeri HP'+(e.pct!=null&&e.pct>0?' (putus di '+e.pct+'%)':'')+'. Pilih ulang videonya, tunggu tulisan Video siap diposting, lalu ketuk Posting Video';
  if(/failed to fetch|networkerror|load failed/i.test(m))return 'Koneksi putus, periksa internet lalu coba lagi';
  if(e&&e.name==='AbortError')return 'Koneksi lambat, waktu kirim habis, coba lagi';
  return m||'Terjadi gangguan, coba lagi'}
@@ -772,7 +772,7 @@ async function renderEdit(){const btn=$('#edbtn');btn.disabled=true;
    x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.92).split(',')[1]}catch(e){}
   btn.textContent='Mengunggah hasil edit…';
   await uploadBlob(blob,$('#edcap').value||'Video edit Cgife #fyp #cgife',$('#edmus').value,poster,{onProgress:(pct,msg)=>{btn.textContent=msg}});
-  pickedVideo=null;closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
+  pickedVideo=null;hapusSalinanOPFS();closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
  }catch(e){toast(pesanError(e));btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
 let lastUpload=null;/* untuk lanjut upload yang putus, bukan mulai dari 0 */
 async function uploadBlob(blob,caption,music,poster,opt={}){
@@ -811,8 +811,9 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
    for(let t=0;t<8;t++){
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;
     const timer=ctl?setTimeout(()=>ctl.abort(),240000):null;
-    try{const r=await fetch(`${API}/api/upload/chunkbin?video_id=${videoId}&idx=${i}`,
-      {method:'POST',headers:{'content-type':'application/octet-stream',...(token?{authorization:'Bearer '+token}:{})},body:part,...(ctl?{signal:ctl.signal}:{})});
+    try{const buf=await part.arrayBuffer();/* baca dulu: gagal baca != gagal jaringan */
+     const r=await fetch(`${API}/api/upload/chunkbin?video_id=${videoId}&idx=${i}`,
+      {method:'POST',headers:{'content-type':'application/octet-stream',...(token?{authorization:'Bearer '+token}:{})},body:buf,...(ctl?{signal:ctl.signal}:{})});
      const d=await r.json().catch(()=>({}));
      if(!r.ok){const e=new Error(d.error||'Server Cgife sedang sibuk, coba lagi');e.status=r.status;e.data=d;
       e.retryable=r.status===408||r.status===429||r.status>=500;throw e}
@@ -950,34 +951,106 @@ function openChip(){if(!document.querySelector('#scr-profile').classList.contain
  chipKeys().then(async keys=>{let total=0;for(const k of keys){const b=await chipGet(k);total+=b?b.size:0}
   const el=document.querySelector('#chipstat');if(el)el.innerHTML=`<b>${keys.length} video</b> tersimpan di chip HP ini • <b>${(total/1048576).toFixed(1)} MB</b><br><span style="color:#666">Status: ${chipOn()?'Aktif ✔':'Nonaktif'}<br>Terkirim ke penonton lain: <b>${((+localStorage.cgife_chip_served||0)/1048576).toFixed(1)} MB</b> • Diterima dari penonton: <b>${((+localStorage.cgife_chip_received||0)/1048576).toFixed(1)} MB</b></span>`}).catch(()=>{})}
 function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'🧩 Chip Cache aktif':'Chip Cache mati');if(chipOn())chipStart();else{clearInterval(chipSigTimer);clearInterval(chipHbTimer);chipSigTimer=chipHbTimer=null}openChip()}
-/* Salin video ke memori aplikasi SAAT DIPILIH, per potongan 4MB. Di Android izin
-   baca file galeri bisa kedaluwarsa sesudah file dipilih (error "file could not be
-   read... permission problems"), jadi file asli tidak boleh dibaca belakangan saat
-   posting/edit. Salinan Blob ini lepas dari izin galeri; posting ulang juga aman. */
-async function salinVideo(f,onProgress){const CH=8*1024*1024,parts=[];
- for(let a=0;a<f.size;a+=CH){const buf=await f.slice(a,Math.min(f.size,a+CH)).arrayBuffer();
-  parts.push(new Blob([buf]));
-  if(onProgress)onProgress(Math.min(100,Math.round((a+buf.byteLength)/f.size*100)))}
- const blob=new Blob(parts,{type:f.type||'video/mp4'});
- if(blob.size!==f.size)throw new Error('The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.');
- return blob}
+/* ===== Pilih video Android/WebView — jalur total anti "tidak bisa dibaca" =====
+   Masalah lama: file galeri dibaca per potongan acak 8MB ke memori saat dipilih.
+   Di Android file picker memberi content:// URI; baca acak berulang + salinan
+   memori ratusan MB gampang putus (NotReadableError) di tengah.
+   Jalur baru: begitu dipilih, video dibaca BERURUTAN SEKALI JALAN (stream)
+   langsung ke penyimpanan DISK aplikasi (OPFS), lepas dari izin galeri dan
+   tidak membebani memori. Cadangan berlapis bila satu cara gagal:
+   OPFS+stream -> OPFS+potongan kecil -> memori+stream -> memori+FileReader.
+   Salinan di OPFS tetap ada walau aplikasi termuat ulang (WebView sering
+   reload sesudah picker), jadi video siap tidak perlu dipilih ulang. */
+const OPFS_NAME='cgife-upload-video.bin';
+async function opfsDir(){if(!(navigator.storage&&navigator.storage.getDirectory))return null;
+ try{return await navigator.storage.getDirectory()}catch(e){return null}}
+async function hapusSalinanOPFS(){try{const d=await opfsDir();if(d)await d.removeEntry(OPFS_NAME)}catch(e){}
+ try{localStorage.removeItem('cgife_picked_meta')}catch(e){}}
+async function bacaBerurutan(f,metode,tulis,onProgress){
+ let done=0;const lapor=n=>{done+=n;if(onProgress)onProgress(Math.min(100,Math.round(done/f.size*100)))};
+ if(metode==='stream'&&f.stream){
+  const reader=f.stream().getReader();let buf=[],bufLen=0;
+  for(;;){const{done:habis,value}=await reader.read();
+   if(habis)break;
+   buf.push(value);bufLen+=value.byteLength;
+   if(bufLen>=1048576){const gabung=new Uint8Array(bufLen);let o=0;
+    for(const b of buf){gabung.set(b,o);o+=b.byteLength}
+    buf=[];const n=bufLen;bufLen=0;await tulis(gabung);lapor(n)}}
+  if(bufLen){const gabung=new Uint8Array(bufLen);let o=0;
+   for(const b of buf){gabung.set(b,o);o+=b.byteLength}
+   await tulis(gabung);lapor(bufLen)}
+ }else{
+  const CH=2*1024*1024;
+  for(let a=0;a<f.size;a+=CH){const potong=f.slice(a,Math.min(f.size,a+CH));
+   let buf;
+   if(metode==='filereader')buf=await new Promise((res,rej)=>{const r=new FileReader();
+    r.onload=()=>res(new Uint8Array(r.result));r.onerror=()=>rej(r.error||new Error('The requested file could not be read'));r.readAsArrayBuffer(potong)});
+   else buf=new Uint8Array(await potong.arrayBuffer());
+   await tulis(buf);lapor(buf.byteLength)}}
+ if(done!==f.size){const e=new Error('The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.');
+  e.name='NotReadableError';throw e}}
+async function salinVideo(f,onProgress){
+ let pctTerakhir=0;const lapor=p=>{pctTerakhir=Math.max(pctTerakhir,p);if(onProgress)onProgress(pctTerakhir)};
+ const percobaan=[];
+ const dir=await opfsDir();
+ if(dir){percobaan.push(['opfs','stream'],['opfs','slice'])}
+ percobaan.push(['memori','stream'],['memori','filereader']);
+ let lastErr=null;
+ for(const [tujuan,metode] of percobaan){
+  if(metode==='stream'&&!f.stream)continue;
+  try{
+   let blob;
+   if(tujuan==='opfs'){
+    const fh=await dir.getFileHandle(OPFS_NAME,{create:true});
+    const w=await fh.createWritable();
+    try{await bacaBerurutan(f,metode,async b=>{await w.write(b)},lapor);await w.close()}
+    catch(e){try{await w.abort()}catch(_){}throw e}
+    const fileOPFS=await fh.getFile();
+    if(fileOPFS.size!==f.size)throw new Error('Salinan video tidak utuh, coba pilih ulang');
+    blob=new File([fileOPFS],f.name||'video.mp4',{type:f.type||'video/mp4'});
+   }else{
+    const parts=[];
+    await bacaBerurutan(f,metode,async b=>{parts.push(new Blob([b]))},lapor);
+    blob=new Blob(parts,{type:f.type||'video/mp4'});
+    if(blob.size!==f.size)throw new Error('Salinan video tidak utuh, coba pilih ulang');
+   }
+   lapor(100);return blob;
+  }catch(e){lastErr=e;
+   /* izin galeri benar-benar mati di awal: cara lain pasti gagal juga, berhenti */
+   if(pctTerakhir===0&&(e.name==='NotReadableError'||/could not be read/i.test(e.message||'')))break;
+  }}
+ if(lastErr&&lastErr.pct==null)lastErr.pct=pctTerakhir;
+ throw lastErr||new Error('Video tidak bisa dibaca, pilih ulang videonya')}
+async function pulihkanSalinan(){
+ try{const meta=JSON.parse(localStorage.cgife_picked_meta||'null');
+  if(!meta||Date.now()-meta.at>86400000)return null;
+  const dir=await opfsDir();if(!dir)return null;
+  const fh=await dir.getFileHandle(OPFS_NAME);const fileOPFS=await fh.getFile();
+  if(fileOPFS.size!==meta.size||!fileOPFS.size)return null;
+  return{blob:new File([fileOPFS],meta.name||'video.mp4',{type:meta.type||'video/mp4'}),
+   name:meta.name,size:meta.size,type:meta.type};
+ }catch(e){return null}}
 async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickSeq;pickedVideo=null;
  const setStat=t=>{const st=$('#upstat');if(st){st.style.display='block';st.textContent=t}};
  if(!f){pickedCopyPromise=null;return}
  if(f.size>300*1024*1024){toast('Maks 300MB, kompres dulu videonya');inp.value='';pickedCopyPromise=null;return}
  if(f.type&&!/^video\//.test(f.type)){toast('File itu bukan video, pilih video dari galeri');inp.value='';pickedCopyPromise=null;return}
- setStat('Menyalin video ke aplikasi 0%… tunggu sebentar');
+ setStat('Menyalin video ke aplikasi 0%… tunggu tulisan Video siap diposting');
  pickedCopyPromise=(async()=>{
-  try{const blob=await salinVideo(f,pct=>{if(my===pickSeq)setStat('Menyalin video ke aplikasi '+pct+'%… tunggu sebentar')});
+  let wake=null;try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+   const blob=await salinVideo(f,pct=>{if(my===pickSeq)setStat('Menyalin video ke aplikasi '+pct+'%… tunggu tulisan Video siap diposting')});
    if(my!==pickSeq)return;/* pilihan sudah diganti/ditutup */
    pickedVideo={blob,name:f.name||'video.mp4',size:f.size,type:f.type||'video/mp4'};
+   try{localStorage.cgife_picked_meta=JSON.stringify({name:pickedVideo.name,size:f.size,type:pickedVideo.type,at:Date.now()})}catch(e){}
    setStat('Video siap diposting ('+(f.size/1048576).toFixed(1)+'MB). Ketuk Posting Video.');
   }catch(e){if(my!==pickSeq)return;
    pickedVideo=null;inp.value='';/* kosongkan agar file sama bisa dipilih ulang */
    const msg=pesanError(e);setStat(msg);toast(msg)}
-  finally{if(my===pickSeq)pickedCopyPromise=null}})();
+  finally{if(wake)try{await wake.release()}catch(e){}
+   if(my===pickSeq)pickedCopyPromise=null}})();
  await pickedCopyPromise}
-async function openUpload(){if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;pickSeq++;sheet(`<h3>🎬 Upload Video</h3>
+async function openUpload(){if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;const my=++pickSeq;sheet(`<h3>🎬 Upload Video</h3>
  <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgife">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
  <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgife, aman dipakai semua kreator.</p>
@@ -985,7 +1058,12 @@ async function openUpload(){if(needLogin())return;if(!await verifySession())retu
  <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video Pro (potong, teks, stiker, filter, kecepatan, musik DJ)</button>
  <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang (kosongkan = tayang sekarang)</label>
  <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
- <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.</p>`)}
+ <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan. <span style="color:#bbb">Cgife ${CGIFE_VER}</span></p>`);
+ /* salinan video sebelumnya masih di disk aplikasi: langsung siap, tanpa pilih ulang */
+ const sisa=await pulihkanSalinan();
+ if(sisa&&my===pickSeq&&!pickedVideo){pickedVideo=sisa;
+  const st=$('#upstat');if(st){st.style.display='block';
+   st.textContent='Video siap diposting ('+(sisa.size/1048576).toFixed(1)+'MB). Ketuk Posting Video, atau pilih video lain untuk mengganti.'}}}
 async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
  if(!await verifySession())return;
  if(pickedCopyPromise){btn.disabled=true;btn.textContent='Menyalin video…';await pickedCopyPromise}
@@ -1007,7 +1085,7 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
    poster=c.toDataURL('image/jpeg',.85).split(',')[1];URL.revokeObjectURL(url)}catch(e){}
   await uploadBlob(f,caption,music,poster,{publish_at:sched>nowS()?sched:0,
    onProgress:(pct,msg)=>{btn.textContent=pct>=100?'Selesai':'Mengunggah '+pct+'%…';if(stat)stat.textContent=msg}});
-  pickedVideo=null;closeSheet();
+  pickedVideo=null;hapusSalinanOPFS();closeSheet();
   if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}
   else{toast('✅ Video tayang di Cgife');go('home',true)}
  }catch(e){

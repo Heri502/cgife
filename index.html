@@ -364,6 +364,22 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .yt-subbtn{margin-left:auto;border:0;border-radius:999px;padding:10px 18px;background:#0f0f0f;color:#fff;font-weight:700;font-size:14px;cursor:pointer;transition:transform .18s var(--ease),background .2s,color .2s}
 .yt-subbtn:active{transform:scale(.93)}
 .yt-subbtn.on{background:#f2f2f2;color:#0f0f0f}
+.yt-subbtn.sm{margin:2px 0 0;padding:7px 13px;font-size:12.5px;flex:none}
+.yt-subbtn:disabled{opacity:.55}
+.yt-cardacts{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;margin-left:auto}
+.yt-cardacts .yt-dots{margin-left:0}
+.chanlink{cursor:pointer}
+.yt-thumb video.yt-prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--ease);pointer-events:none;background:#111}
+.yt-thumb video.yt-prev.on{opacity:1}
+.yt-mute{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;z-index:2}
+.yt-thumb.playing .yt-mute{opacity:1}
+.yt-mute svg{width:15px;height:15px}
+.yt-pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28);opacity:0;transition:opacity .3s;z-index:2}
+.yt-thumb.playing .yt-pbar{opacity:1}
+.yt-pbar i{display:block;height:100%;width:0;background:#ff0033}
+#scr-channel{background:#fff;color:#0f0f0f}
+.yt-chanbtns{display:flex;gap:9px;margin-top:15px}
+.yt-chanbtns .yt-subbtn{margin:0;flex:1;padding:12px;font-size:15px}
 .yt-actions{display:flex;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .yt-actions::-webkit-scrollbar{display:none}
 .yt-act{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;background:#f2f2f2;border-radius:999px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .18s var(--ease),background .2s}
@@ -438,18 +454,18 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 @media (prefers-reduced-motion:reduce){.ad-card,.ad-invideo{animation:none}}
 
 </style></head><body><div id="app">
-<div class="screen" id="scr-home"></div><div class="screen" id="scr-subs"></div><div class="screen" id="scr-watch"></div><div id="feed" style="display:none"></div>
+<div class="screen" id="scr-home"></div><div class="screen" id="scr-subs"></div><div class="screen" id="scr-watch"></div><div class="screen" id="scr-channel"></div><div id="feed" style="display:none"></div>
 <div class="screen" id="scr-wallet"></div>
 <div class="screen" id="scr-profile"></div>
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-13</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-14</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-13';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-14';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -540,10 +556,11 @@ let ytChip='beranda',homeVideos=[],homeLives=[],subsVideos=[],watchVideo=null,ho
 function go(k,force){closeSheet();document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
  if(k!=='watch')stopWatch();
  if(k==='shorts'){$('#feed').style.display='block';nav('shorts');if(force||shareId||!videos.length)loadFeed();else if(curSlide){const v=curSlide.querySelector('video');if(v)playVisible(v)}return}
- $('#feed').style.display='none';pauseAllVideos();
+ $('#feed').style.display='none';pauseAllVideos();pausePreviews();
  if(k==='home'){$('#scr-home').classList.add('on');nav('home');if(force||!homeVideos.length)loadHome();else renderHome()}
  else if(k==='subs'){$('#scr-subs').classList.add('on');nav('subs');loadSubs()}
  else if(k==='watch'){$('#scr-watch').classList.add('on');nav('home')}
+ else if(k==='channel'){$('#scr-channel').classList.add('on');nav('home')}
  else if(k==='wallet'){$('#scr-wallet').classList.add('on');nav('profile',1);loadWallet()}
  else if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
  else if(k==='friends'){$('#scr-friends').classList.add('on');nav('subs',1);loadFriends()}
@@ -566,11 +583,60 @@ async function loadHome(){const el=$('#scr-home');el.innerHTML=ytHead()+'<div cl
   if(!homeAds)api('/api/ads').then(d=>{homeAds=d.ads;if($('#scr-home').classList.contains('on'))renderHome()}).catch(()=>{});
   if(shareId){const v=homeVideos.find(x=>x.id===shareId);shareId=0;if(v)openWatch(v.id)}
  }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="loadHome()">Coba Lagi</button></div>`}}
+function subBtnHTML(v,sm){if(me&&v.user_id===me.id)return'';
+ return `<button class="yt-subbtn ${sm?'sm':''} ${v.following?'on':''}" data-sub-uid="${v.user_id}" onclick="event.stopPropagation();ytSubscribe(${v.user_id},this)">${v.following?'Disubscribe':'Subscribe'}</button>`}
+function prevSrc(v){if((v.low_size||0)>0)return API+'/api/video/'+v.id+'/file?q=hemat';
+ if((v.size||0)>60*1024*1024)return'';return API+'/api/video/'+v.id+'/file'}
+const MUTE_SVG='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* Autoplay preview beranda (Heri 28 Des): video paling terlihat berputar
+   sendiri tanpa klik, bisu, versi hemat supaya lancar; hanya SATU yang
+   berputar, yang keluar layar dijeda + dilepas supaya tidak berebut
+   bandwidth. Hemat data/2G: poster saja. */
+let prevObs=null,prevActive=null,prevTimer=0;
+function pausePreviews(){prevActive=null;document.querySelectorAll('video.yt-prev').forEach(v=>{try{v.pause()}catch(e){}
+ v.classList.remove('on');const t=v.closest('.yt-thumb');if(t)t.classList.remove('playing')})}
+function schedulePrev(){clearTimeout(prevTimer);prevTimer=setTimeout(()=>{
+ let best=null,bestR=.55;
+ document.querySelectorAll('video.yt-prev[data-src]').forEach(v=>{
+  const r=parseFloat(v.dataset.ratio||0);
+  if(r>=bestR&&v.closest('.screen.on')){best=v;bestR=r}});
+ if(best===prevActive&&best&&!best.paused)return;
+ document.querySelectorAll('video.yt-prev').forEach(v=>{if(v!==best&&!v.paused){v.pause();
+  v.classList.remove('on');const t=v.closest('.yt-thumb');if(t)t.classList.remove('playing')}});
+ prevActive=best;if(!best)return;
+ if(!best.getAttribute('src'))best.src=best.dataset.src;
+ best.muted=true;best.playsInline=true;
+ const pr=best.play();
+ if(pr)pr.then(()=>{if(prevActive!==best)return;best.classList.add('on');
+   const t=best.closest('.yt-thumb');if(t)t.classList.add('playing')}).catch(()=>{});
+},140)}
+function observePreviews(root){if(prevObs)prevObs.disconnect();prevActive=null;
+ const c=navigator.connection;
+ if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+ prevObs=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
+   v.dataset.ratio=e.intersectionRatio;
+   if(e.intersectionRatio===0){if(!v.paused)v.pause();
+    v.classList.remove('on');const t=v.closest('.yt-thumb');if(t)t.classList.remove('playing');
+    clearTimeout(v._unload);v._unload=setTimeout(()=>{if(parseFloat(v.dataset.ratio||0)===0&&v!==prevActive){
+     v.removeAttribute('src');try{v.load()}catch(_){}}},5000)}
+   else clearTimeout(v._unload)});
+  schedulePrev()},{root:null,threshold:[0,.35,.55,.75,1]});
+ root.querySelectorAll('video.yt-prev[data-src]').forEach(v=>{if(!v.dataset.src)return;
+  if(!v._wired){v._wired=1;
+   v.addEventListener('timeupdate',()=>{const bar=v.closest('.yt-thumb')?.querySelector('.yt-pbar i');
+    if(bar&&isFinite(v.duration)&&v.duration>0)bar.style.width=(v.currentTime/v.duration*100)+'%'});
+   v.addEventListener('waiting',()=>{v.classList.remove('on');
+    const t=v.closest('.yt-thumb');if(t)t.classList.remove('playing')});
+   v.addEventListener('playing',()=>{if(prevActive!==v)return;v.classList.add('on');
+    const t=v.closest('.yt-thumb');if(t)t.classList.add('playing')});
+   v.addEventListener('error',()=>{v.dataset.src='';v.classList.remove('on');
+    const t=v.closest('.yt-thumb');if(t)t.classList.remove('playing');if(prevActive===v)prevActive=null})}
+  prevObs.observe(v)})}
 function ytCard(v,i){const dur=ytDur(v);return `<article class="yt-card" style="animation-delay:${Math.min(i,8)*45}ms" onclick="openWatch(${v.id})">
- <div class="yt-thumb"><img src="${API}/api/video/${v.id}/poster" alt="" loading="${i<2?'eager':'lazy'}" decoding="async" onerror="this.style.visibility='hidden'">${dur?`<span class="yt-dur">${dur}</span>`:''}${v.boost_weight?'<span class="yt-livebadge" style="background:#0f0f0f">Promosi</span>':''}</div>
- <div class="yt-meta">${avatar(v.username,v.avatar_v)}<div style="flex:1;min-width:0"><div class="yt-title">${ytTitle(v)}</div>
- <div class="yt-sub">${v.boost_weight?'<span class="yt-sponsor">Bersponsor</span> • ':''}${esc(v.name||v.username)}${vBadge(v.verified,14)}<br>${fmtNum(v.views)} x ditonton • ${ytAgo(v.created)}</div></div>
- <button class="yt-dots" aria-label="Menu video" onclick="event.stopPropagation();ytVideoMenu(${v.id})">⋮</button></div></article>`}
+ <div class="yt-thumb"><img src="${API}/api/video/${v.id}/poster" alt="" loading="${i<2?'eager':'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"><video class="yt-prev" data-src="${prevSrc(v)}" poster="${API}/api/video/${v.id}/poster" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture></video><span class="yt-mute">${MUTE_SVG}</span><span class="yt-pbar"><i></i></span>${dur?`<span class="yt-dur">${dur}</span>`:''}${v.boost_weight?'<span class="yt-livebadge" style="background:#0f0f0f">Promosi</span>':''}</div>
+ <div class="yt-meta"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(v.username)}')">${avatar(v.username,v.avatar_v)}</span><div style="flex:1;min-width:0"><div class="yt-title">${ytTitle(v)}</div>
+ <div class="yt-sub">${v.boost_weight?'<span class="yt-sponsor">Bersponsor</span> • ':''}<span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(v.username)}')">${esc(v.name||v.username)}</span>${vBadge(v.verified,14)}<br>${fmtNum(v.views)} x ditonton • ${ytAgo(v.created)}</div></div>
+ <div class="yt-cardacts"><button class="yt-dots" aria-label="Menu video" onclick="event.stopPropagation();ytVideoMenu(${v.id})">⋮</button>${subBtnHTML(v,1)}</div></div></article>`}
 function ytShelf(list){if(!list.length)return'';return `<section class="yt-shelf"><h3><span style="color:#ff0033;display:inline-flex">${IC.shorts}</span>Shorts</h3>
  <div class="yt-shelfgrid">${list.slice(0,6).map(v=>`<div class="yt-short" onclick="openShorts(${v.id})"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="ov">${ytTitle(v)}<small>▶ ${fmtNum(v.views)} x ditonton</small></div></div>`).join('')}</div></section>`}
 function renderHome(){const el=$('#scr-home');if(!el)return;
@@ -579,12 +645,12 @@ function renderHome(){const el=$('#scr-home');if(!el)return;
  if(ytChip==='populer')list.sort((a,b)=>b.views-a.views);
  const liveCards=homeLives.map((l,i)=>`<article class="yt-card" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">
   <div class="yt-thumb" style="background:linear-gradient(140deg,#1a0533,#831843)"><img src="${API}/api/avatar/${encodeURIComponent(l.username)}${l.avatar_v?'?v='+l.avatar_v:''}" alt="" style="object-fit:contain;padding:26px" onerror="this.style.visibility='hidden'"><span class="yt-livebadge">LIVE</span></div>
-  <div class="yt-meta">${avatar(l.username,l.avatar_v)}<div style="flex:1"><div class="yt-title">${esc(l.title||'Live Cgife')}</div><div class="yt-sub">${esc(l.name||l.username)}${vBadge(l.verified,14)}<br>Sedang live sekarang</div></div></div></article>`).join('');
+  <div class="yt-meta"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${avatar(l.username,l.avatar_v)}</span><div style="flex:1;min-width:0"><div class="yt-title">${esc(l.title||'Live Cgife')}</div><div class="yt-sub"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${esc(l.name||l.username)}</span>${vBadge(l.verified,14)}<br>Sedang live sekarang</div></div><div class="yt-cardacts">${subBtnHTML(l,1)}</div></div></article>`).join('');
  if(!list.length&&!liveCards){el.innerHTML=ytHead()+adCardHTML()+'<div class="empty">Belum ada video.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="openUpload()">+ Upload Video</button></div>';return}
  const shorts=list.filter(v=>(+v.duration||0)>0&&+v.duration<=60);
  const shelf=ytShelf(shorts.length?shorts:list.slice(2,8));
  el.innerHTML=ytHead()+adCardHTML()+liveCards+list.slice(0,2).map(ytCard).join('')+shelf+list.slice(2).map((v,i)=>ytCard(v,i+2)).join('')+
- `<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgife ${CGIFE_VER}</p>`}
+ `<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgife ${CGIFE_VER}</p>`;observePreviews(el)}
 
 /* ===== Iklan Cgife: slot atas beranda + dalam video populer =====
    Kartu iklan di dalam aliran scroll (tidak menutup aplikasi/video),
@@ -639,6 +705,7 @@ async function loadSubs(){const el=$('#scr-subs');
  try{const d=await api('/api/feed?mode=following&limit=20');subsVideos=d.videos||[];
   el.innerHTML=ytHead()+(subsVideos.length?subsVideos.map(ytCard).join(''):
   `<div class="empty"><h2 style="color:#0f0f0f;margin-bottom:10px">Belum ada subscription</h2>Subscribe channel favoritmu, videonya tampil di sini.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="go('home')">Lihat Beranda</button></div>`);
+  observePreviews(el);
  }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}</div>`}}
 function stopWatch(){const v=$('#ytvid');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}}}
 async function openWatch(id){let v=[...homeVideos,...subsVideos,...videos].find(x=>x.id===id);
@@ -654,8 +721,8 @@ function renderWatch(v){const next=[...homeVideos,...subsVideos].filter((x,i,a)=
  <div class="yt-wbody">
   <div class="yt-wtitle">${ytTitle(v)}</div>
   <div class="yt-wviews">${fmtNum(v.views)} x ditonton • ${ytAgo(v.created)}${v.boost_weight?' • <b style="color:#0f0f0f">Bersponsor</b>':''}</div>
-  <div class="yt-chan">${avatar(v.username,v.avatar_v)}<div style="min-width:0"><b>${esc(v.name||v.username)}${vBadge(v.verified,15)}</b><small>@${esc(v.username)}</small></div>
-   ${mine?`<button class="yt-subbtn on" onclick="go('profile')">Channel Saya</button>`:`<button class="yt-subbtn ${v.following?'on':''}" id="ytsub" onclick="ytSubscribe(${v.user_id},this)">${v.following?'Disubscribe':'Subscribe'}</button>`}</div>
+  <div class="yt-chan"><span class="chanlink" onclick="openChannel('${esc(v.username)}')">${avatar(v.username,v.avatar_v)}</span><div class="chanlink" style="min-width:0" onclick="openChannel('${esc(v.username)}')"><b>${esc(v.name||v.username)}${vBadge(v.verified,15)}</b><small>@${esc(v.username)}</small></div>
+   ${mine?`<button class="yt-subbtn on" onclick="go('profile')">Channel Saya</button>`:`<button class="yt-subbtn ${v.following?'on':''}" data-sub-uid="${v.user_id}" onclick="ytSubscribe(${v.user_id},this)">${v.following?'Disubscribe':'Subscribe'}</button>`}</div>
   <div class="yt-actions">
    <button class="yt-act" id="ytlike" onclick="ytLike(${v.id},this)"><svg viewBox="0 0 24 24" fill="${v.liked?'#0f0f0f':'none'}" stroke="#0f0f0f" stroke-width="2"><path d="M7 22V11M3 13.5V21a1 1 0 001 1h3V11H4a1 1 0 00-1 2.5zM7 11l4.2-7.2c1.8 0 2.8 1.2 2.6 3L13.3 10H20a2 2 0 012 2.4l-1.2 7A2 2 0 0118.8 21H7"/></svg><span>${fmtNum(v.likes)}</span></button>
    <button class="yt-act" onclick="openComments(${v.id})">💬 ${fmtNum(v.comments)}</button>
@@ -666,7 +733,7 @@ function renderWatch(v){const next=[...homeVideos,...subsVideos].filter((x,i,a)=
   <div class="yt-desc">${esc(v.caption||'')}${v.music?`\n\n♪ ${esc(v.music)}`:''}</div>
   <div class="yt-upnext"><h3>Video berikutnya</h3>${next.map((x,i)=>`<div class="yt-next" style="animation-delay:${i*40}ms" onclick="openWatch(${x.id})">
    <div class="th"><img src="${API}/api/video/${x.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${ytDur(x)?`<span class="yt-dur">${ytDur(x)}</span>`:''}</div>
-   <div style="flex:1;min-width:0"><div class="tt">${ytTitle(x)}</div><div class="ts">${esc(x.name||x.username)}${vBadge(x.verified,13)}<br>${fmtNum(x.views)} x ditonton • ${ytAgo(x.created)}</div></div></div>`).join('')||'<p style="color:#888">Belum ada video lain</p>'}</div>
+   <div style="flex:1;min-width:0"><div class="tt">${ytTitle(x)}</div><div class="ts"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(x.username)}')">${esc(x.name||x.username)}</span>${vBadge(x.verified,13)}<br>${fmtNum(x.views)} x ditonton • ${ytAgo(x.created)}</div></div><div class="yt-cardacts">${subBtnHTML(x,1)}</div></div>`).join('')||'<p style="color:#888">Belum ada video lain</p>'}</div>
  </div>`;
  const vid=$('#ytvid');
  vid.addEventListener('loadedmetadata',()=>{if(vid.videoHeight>vid.videoWidth)$('#ytplayer').classList.add('portrait');
@@ -675,11 +742,40 @@ function renderWatch(v){const next=[...homeVideos,...subsVideos].filter((x,i,a)=
  if(homeAds)maybeInVideoAd(v,vid);
  else api('/api/ads').then(d=>{homeAds=d.ads;maybeInVideoAd(v,vid)}).catch(()=>{})}
 async function ytSubscribe(uid,btn){if(needLogin())return;
+ if(me&&uid===me.id)return toast('Ini channelmu sendiri');
+ if(btn)btn.disabled=true;
  try{const d=await api('/api/follow','POST',{user_id:uid});
-  [...homeVideos,...subsVideos,...videos].forEach(x=>{if(x.user_id===uid)x.following=d.following?1:0});
+  [...homeVideos,...subsVideos,...videos,...channelVideos].forEach(x=>{if(x.user_id===uid)x.following=d.following?1:0});
   if(watchVideo&&watchVideo.user_id===uid)watchVideo.following=d.following?1:0;
-  btn.textContent=d.following?'Disubscribe':'Subscribe';btn.classList.toggle('on',!!d.following);
-  toast(d.following?'Disubscribe ✔':'Berhenti subscribe')}catch(e){toast(e.message)}}
+  if(channelUser&&channelUser.id===uid){channelUser.following=d.following?1:0;
+   channelUser.followers=Math.max(0,(+channelUser.followers||0)+(d.following?1:-1));
+   const hc=$('#chan-subs');if(hc)hc.textContent=fmtNum(channelUser.followers)+' subscriber'}
+  document.querySelectorAll(`[data-sub-uid="${uid}"]`).forEach(b=>{
+   b.textContent=d.following?'Disubscribe':'Subscribe';b.classList.toggle('on',!!d.following);b.disabled=false});
+  toast(d.following?'Disubscribe ✔':'Berhenti subscribe')}
+ catch(e){if(btn)btn.disabled=false;toast(e.message)}}
+/* Halaman channel orang lain: banner, nama, Subscribe, daftar videonya */
+let channelUser=null,channelVideos=[];
+async function openChannel(username){if(me&&username===me.username)return go('profile');
+ go('channel');const el=$('#scr-channel');el.scrollTop=0;
+ el.innerHTML=ytHead()+'<div class="yt-skel"></div><div class="yt-skel"></div>';
+ try{const d=await api('/api/channel?u='+encodeURIComponent(username));
+  channelUser=d.user;channelVideos=d.videos||[];
+  homeVideos=[...channelVideos,...homeVideos.filter(x=>!channelVideos.some(y=>y.id===x.id))];
+  const u=channelUser;
+  el.innerHTML=`<div class="yt-head"><button class="yt-icbtn" aria-label="Kembali" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span style="font-weight:900;font-size:17px">@${esc(u.username)}</span><span class="sp"></span>
+   <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button></div>
+  <div class="yt-banner"></div>
+  <div class="yt-prof">${avatar(u.username,u.avatar_v)}
+   <h2>${esc(u.name)}${vBadge(u.verified,20)}</h2>
+   <div class="handle">@${esc(u.username)} • <span id="chan-subs">${fmtNum(u.followers)} subscriber</span> • ${fmtNum(u.videos_count)} video</div>
+   ${u.bio?`<div class="bio">${esc(u.bio)}</div>`:''}
+   <div class="yt-chanbtns">${subBtnHTML({user_id:u.id,following:u.following},0)||'<button class="yt-subbtn on" onclick="go(\'profile\')">Channel Saya</button>'}</div>
+  </div>
+  <div class="yt-tabs"><div class="yt-tab on">Video</div></div>
+  <div style="padding-top:16px">${channelVideos.length?channelVideos.map(ytCard).join(''):'<div class="empty">Channel ini belum punya video</div>'}</div>`;
+  observePreviews(el);
+ }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="go('home')">Kembali ke Beranda</button></div>`}}
 async function ytLike(id,btn){if(needLogin())return;
  try{const d=await api('/api/video/'+id+'/like','POST',{});
   btn.querySelector('span').textContent=fmtNum(d.likes);
@@ -834,7 +930,7 @@ function observeVideos(){if(feedIO)feedIO.disconnect();if(nearIO)nearIO.disconne
      e.target.classList.remove('paused')}}),{root:$('#feed'),threshold:[0,.25,.6]});
  const _sl=document.querySelectorAll('.slide');_sl.forEach(s=>{feedIO.observe(s);nearIO.observe(s)});preloadSlide(_sl[1])}
 function pauseAllVideos(){document.querySelectorAll('.slide video').forEach(v=>{v.dataset.want='0';v.pause()})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAllVideos();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAllVideos();pausePreviews()}
  else if(curSlide&&$('#feed').style.display!=='none'){const v=curSlide.querySelector('video');if(v)playVisible(v)}});
 function needLogin(){if(token)return false;openAuth();return true}
 async function verifySession(){if(!token)return false;

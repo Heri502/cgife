@@ -317,12 +317,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-3</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgife</b><span style="color:#bbb">Memuat… v26.12.28-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-4';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.28-5';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -361,7 +361,9 @@ async function api(p,m='GET',b,opt={}){const ctl=typeof AbortController!=='undef
  const timer=ctl?setTimeout(()=>ctl.abort(),opt.timeout||25000):null;
  try{const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined,...(ctl?{signal:ctl.signal}:{})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgife sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||r.status>=500;throw e}
+  if(!r.ok){const e=new Error(d.error||(r.status>=500?'Server Cgife sedang sibuk, coba lagi':'Permintaan gagal ('+r.status+')'));e.status=r.status;e.data=d;e.retryable=r.status===408||r.status===429||r.status>=500;
+  if(r.status===401&&token&&!/^\/api\/(login|auth\/|register)/.test(p)){token='';me=null;try{localStorage.removeItem('cgife_token')}catch(_){}}
+  throw e}
   return d;
  }catch(e){if(e&&e.status)throw e;
   const timeout=e&&(e.name==='AbortError'||/abort/i.test(e.message||''));
@@ -563,6 +565,9 @@ function pauseAllVideos(){document.querySelectorAll('.slide video').forEach(v=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAllVideos();
  else if(curSlide&&$('#feed').style.display!=='none'){const v=curSlide.querySelector('video');if(v)playVisible(v)}});
 function needLogin(){if(token)return false;openAuth();return true}
+async function verifySession(){if(!token)return false;
+ try{const d=await api('/api/me');me=d.user;myCoins=d.coins;return true}
+ catch(e){if(e.status===401){toast('Sesi masuk kedaluwarsa, masuk Google lagi dulu');openAuth()}else toast(pesanError(e));return false}}
 async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/api/video/${id}/like`,'POST',{});el.querySelector('.ic').innerHTML=IC.heart(d.liked);el.querySelector('.ic').classList.remove('pop');void el.offsetWidth;el.querySelector('.ic').classList.add('pop');el.querySelector('.n').textContent=fmt(d.likes)}catch(e){toast(e.message)}}
 async function followUser(id,el){if(needLogin())return;try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');loadFeed()}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgife',text:'Tonton di Cgife',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
@@ -619,7 +624,7 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
  <input id="wdacc" placeholder="Nomor ${paySel==='Bank'?'rekening':'HP'} tujuan">
  <button class="bigbtn" onclick="doWithdraw()">Tarik Dana</button>`)}
 async function doWithdraw(){try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife v26.12.28-3</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgife ${CGIFE_VER}</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`<div class="shead"><span></span>@${esc(me.username)}<span style="cursor:pointer" onclick="openMenu()">☰</span></div>
  <div class="profhead"><div style="position:relative;width:92px;margin:0 auto;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:0;right:0;background:#ff2e88;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff">◎</span></div><h2 style="margin-top:12px">${esc(me.name)}</h2><p style="color:#888">@${esc(me.username)}</p>
@@ -683,7 +688,7 @@ async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
- <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife v26.12.28-3 • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
+ <p style="color:#bbb;font-size:12px;text-align:center;margin-top:14px">Cgife ${CGIFE_VER} • Masuk Google membuka halaman Google lalu kembali ke sini</p><div style="text-align:center;margin-top:10px"><a href="#" onclick="adminAuth();return false" style="color:#aaa;font-size:13px;text-decoration:none">Masuk admin heri62</a></div>`);
  const cfg=await getAuthCfg();const note=$('#authnote');if(!note)return;
  if(cfg.google&&cfg.google.configured){try{await loadScript('https://accounts.google.com/gsi/client');
   const ret=location.hostname.includes('github.io')?'github':'workers';
@@ -773,8 +778,13 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
  if(!blob||!blob.size)throw new Error('Video kosong, pilih video lain');
  if(blob.size>300*1024*1024)throw new Error('Maks 300MB, kompres dulu videonya');
  const conn=navigator.connection||{};
- const slow=conn.saveData||/2g|3g/.test(conn.effectiveType||'')||(conn.downlink&&conn.downlink<1.5);
- const CH=slow?128000:256000,chunks=Math.ceil(blob.size/CH);
+ const verySlow=conn.saveData||/2g/.test(conn.effectiveType||'');
+ const slow=verySlow||/3g/.test(conn.effectiveType||'')||(conn.downlink&&conn.downlink<1.5);
+ /* Video besar memakai potongan besar: 200MB pada 256KB = 800 kiriman dan
+    gampang putus di HP; 800KB = 256 kiriman. Kecil tetap 256KB agar retry ringan. */
+ const CH=verySlow?128000:blob.size>80*1024*1024?(slow?512000:800000):blob.size>20*1024*1024?512000:256000;
+ const chunkTimeout=CH>=800000?180000:CH>=512000?150000:90000;
+ const chunks=Math.ceil(blob.size/CH);
  const uploadKey=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+blob.size.toString(36)).slice(0,64);
  const prog=(pct,msg)=>{if(opt.onProgress)opt.onProgress(pct,msg)};
  let wake=null;try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
@@ -790,7 +800,7 @@ async function uploadBlob(blob,caption,music,poster,opt={}){
    for(let j=0;j<u.length;j+=8192)bin+=String.fromCharCode(...u.subarray(j,j+8192));
    const pct=Math.round(i/chunks*100);
    await apiRetry('/api/upload/chunk','POST',{video_id:videoId,idx:i,data:btoa(bin)},
-    {timeout:90000,tries:8,onRetry:(n,max,sec)=>prog(pct,`Koneksi putus di ${pct}%, mencoba lagi ${n}/${max} dalam ${sec} dtk… jangan tutup aplikasi`)});
+    {timeout:chunkTimeout,tries:8,onRetry:(n,max,sec)=>prog(pct,`Koneksi putus di ${pct}%, mencoba lagi ${n}/${max} dalam ${sec} dtk… jangan tutup aplikasi`)});
    prog(Math.round((i+1)/chunks*100),`Mengunggah ${Math.round((i+1)/chunks*100)}% (${(blob.size/1048576).toFixed(1)}MB) — jangan tutup aplikasi`);
   };
   for(let i=0;i<chunks;i++)await sendChunk(i);
@@ -916,7 +926,7 @@ function toggleChip(){localStorage.cgife_chip=chipOn()?'0':'1';toast(chipOn()?'�
    baca file galeri bisa kedaluwarsa sesudah file dipilih (error "file could not be
    read... permission problems"), jadi file asli tidak boleh dibaca belakangan saat
    posting/edit. Salinan Blob ini lepas dari izin galeri; posting ulang juga aman. */
-async function salinVideo(f,onProgress){const CH=4*1024*1024,parts=[];
+async function salinVideo(f,onProgress){const CH=8*1024*1024,parts=[];
  for(let a=0;a<f.size;a+=CH){const buf=await f.slice(a,Math.min(f.size,a+CH)).arrayBuffer();
   parts.push(new Blob([buf]));
   if(onProgress)onProgress(Math.min(100,Math.round((a+buf.byteLength)/f.size*100)))}
@@ -939,7 +949,7 @@ async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickS
    const msg=pesanError(e);setStat(msg);toast(msg)}
   finally{if(my===pickSeq)pickedCopyPromise=null}})();
  await pickedCopyPromise}
-function openUpload(){if(needLogin())return;pickedVideo=null;pickedCopyPromise=null;pickSeq++;sheet(`<h3>🎬 Upload Video</h3>
+async function openUpload(){if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;pickSeq++;sheet(`<h3>🎬 Upload Video</h3>
  <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgife">
  <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
  <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgife, aman dipakai semua kreator.</p>
@@ -949,6 +959,7 @@ function openUpload(){if(needLogin())return;pickedVideo=null;pickedCopyPromise=n
  <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
  <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.</p>`)}
 async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
+ if(!await verifySession())return;
  if(pickedCopyPromise){btn.disabled=true;btn.textContent='Menyalin video…';await pickedCopyPromise}
  if(!pickedVideo){const inp=$('#upfile');
   if(!inp||!inp.files[0])return toast('Pilih video dulu');
@@ -1121,6 +1132,14 @@ async function installApp(){
  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);deferredInstall=null;
   if(r&&r.outcome==='accepted'){closeSheet();toast('✅ Cgife sedang dipasang')}return}
  toast('Ketuk ⋮ di Chrome → Tambahkan ke layar utama')}
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{let refreshing=false;const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController)return;if(refreshing||sessionStorage.cgife_sw_reloaded)return;refreshing=true;sessionStorage.cgife_sw_reloaded='1';location.reload()});const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await reg.update();if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){}})}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{let refreshing=false;const hadController=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;
+  const last=+sessionStorage.cgife_sw_reloaded||0;if(Date.now()-last<60000)return;
+  refreshing=true;sessionStorage.cgife_sw_reloaded=String(Date.now());location.reload()});
+ const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+ const cekUpdate=async()=>{try{await reg.update();if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){}};
+ await cekUpdate();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekUpdate()});
+ setInterval(cekUpdate,30*60*1000)}catch(e){}})}
 (async()=>{nav('home');if(authReturn==='ok'){toast('✅ Berhasil masuk Google');go('profile')}else if(authReturn){toast('Gagal masuk Google: '+authReturn);openAuth()}if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins;chipStart()}catch(e){token=''}}loadFeed()})();
 </script></body></html>

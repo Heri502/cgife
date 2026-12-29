@@ -491,19 +491,63 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .pub-prev img{width:100%;max-height:340px;object-fit:cover;display:block}
 .pub-prev button{position:absolute;right:9px;top:9px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:12.5px;padding:8px 13px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.pub-card,.pub-composer{animation:none}}
+
+/* ===== Layar Buat Cgifev (Heri 30 Des 2026): Video/Shorts/Live/Postingan satu layar ===== */
+#scr-create{background:#0b0b10;color:#fff}
+.cr-wrap{min-height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2b1245 0%,#0b0b10 58%)}
+.cr-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+.cr-x{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s var(--ease)}
+.cr-x:active{transform:scale(.9)}
+.cr-top h2{font-size:20px;font-weight:900;letter-spacing:-.02em;margin:0}
+.cr-top small{display:block;color:#b9b9c6;font-size:12.5px;font-weight:600;margin-top:1px}
+.cr-body{flex:1;padding:8px 16px 18px;animation:ytIn .4s var(--ease) both}
+.cr-prev{position:relative;border-radius:22px;overflow:hidden;background:#15151d;border:1px solid rgba(255,255,255,.12);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;text-align:center}
+.cr-prev.vert{aspect-ratio:9/13;max-height:52dvh;margin:0 auto;width:min(100%,340px)}
+.cr-prev video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.cr-prev .ph{padding:26px 22px;color:#c9c9d6}
+.cr-prev .ph svg{width:52px;height:52px;stroke:#fff;opacity:.92}
+.cr-prev .ph b{display:block;color:#fff;font-size:17px;margin:12px 0 5px}
+.cr-prev .ph span{font-size:13.5px;line-height:1.55}
+.cr-badge{position:absolute;left:12px;top:12px;z-index:3;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:6px 11px;backdrop-filter:blur(6px)}
+.cr-rec{position:absolute;right:12px;top:12px;z-index:3;display:none;align-items:center;gap:7px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px}
+.cr-rec i{width:10px;height:10px;border-radius:50%;background:#ff2e55;animation:crBlink 1s infinite}
+@keyframes crBlink{50%{opacity:.25}}
+.cr-acts{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+.cr-btn{border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .18s var(--ease)}
+.cr-btn:active{transform:scale(.97)}
+.cr-btn svg{width:22px;height:22px;flex:none}
+.cr-btn.white{background:#fff;color:#111}
+.cr-btn.ghost{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.cr-btn.grad{background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff}
+.cr-btn.stop{background:#ff2e55;color:#fff}
+.cr-card{background:#fff;color:#111;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.cr-card label{font-weight:800;font-size:14px;display:block;margin-top:10px}
+.cr-card label:first-child{margin-top:0}
+.cr-card input,.cr-card select,.cr-card textarea{width:100%;box-sizing:border-box;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:16px;margin:7px 0;background:#fff;color:#111}
+.cr-note{color:#b9b9c6;font-size:13px;line-height:1.6;text-align:center;margin-top:14px}
+.cr-err{display:none;background:#fff1f2;color:#881337;border:1px solid #fecdd3;border-radius:16px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.6;text-align:left}
+.cr-err b{display:block;margin-bottom:4px}
+.cr-tabs{position:sticky;bottom:0;display:flex;gap:6px;justify-content:center;padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,11,16,.96) 34%)}
+.cr-tab{flex:1;justify-content:center;border:0;border-radius:999px;padding:11px 4px;background:rgba(255,255,255,.13);color:#e8e8f0;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:transform .18s var(--ease),background .2s,color .2s}
+.cr-tab svg{width:18px;height:18px}
+.cr-tab:active{transform:scale(.93)}
+.cr-tab.on{background:#fff;color:#111}
+@media(max-width:380px){.cr-tab{padding:10px 12px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.cr-body{animation:none}.cr-rec i{animation:none}}
 </style></head><body><div id="app">
 <div class="screen" id="scr-home"></div><div class="screen" id="scr-posts"></div><div class="screen" id="scr-subs"></div><div class="screen" id="scr-watch"></div><div class="screen" id="scr-channel"></div><div id="feed" style="display:none"></div>
 <div class="screen" id="scr-wallet"></div>
 <div class="screen" id="scr-profile"></div>
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
+<div class="screen" id="scr-create"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-2</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-4</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-3';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-4';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -616,6 +660,7 @@ window.addEventListener('popstate',e=>{
 function go(k,force,opts){opts=opts||{};closeSheet();
  const arg=opts.arg??null;
  if(!opts.fromPop&&!(k===curScreen&&String(arg??'')===String(curArg??'')))pushScreen(k,arg);
+ if(k!=='create'&&typeof stopCreateCam==='function')stopCreateCam();
  curScreen=k;curArg=arg;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));$('#liveview').classList.remove('on');stopLivePoll();
  if(k!=='watch')stopWatch();
  if(k==='shorts'){$('#feed').style.display='block';nav('shorts');if(force||shareId||!videos.length)loadFeed();else if(curSlide){const v=curSlide.querySelector('video');if(v)playVisible(v)}return}
@@ -629,7 +674,8 @@ function go(k,force,opts){opts=opts||{};closeSheet();
  else if(k==='profile'){$('#scr-profile').classList.add('on');nav('profile',1);loadProfile()}
  else if(k==='friends'){$('#scr-friends').classList.add('on');nav('profile',1);loadFriends()}
  else if(k==='studio'){$('#scr-studio').classList.add('on');nav('profile',1);loadStudio()}
- else if(k==='live'){$('#liveview').classList.add('on');nav('home');loadLive()}}
+ else if(k==='live'){$('#liveview').classList.add('on');nav('home');loadLive()}
+ else if(k==='create'){$('#scr-create').classList.add('on');nav('home');renderCreate(arg||createTab||'video')}}
 
 /* ===== Beranda + tonton ala YouTube ===== */
 const ytDur=v=>{const d=+v.duration||0;if(!d)return'';const h=d/3600|0,m=d%3600/60|0,x=d%60|0;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
@@ -800,10 +846,184 @@ async function loadPostsPage(){const el=$('#scr-posts');if(!pubPosts.length)el.i
   if($('#scr-posts').classList.contains('on'))renderPostsPage();
  }catch(e){if($('#scr-posts').classList.contains('on')&&!pubPosts.length)
   el.innerHTML=postsHead()+composerHTML()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="loadPostsPage()">Coba Lagi</button></div>`}}
-function goPostsCompose(){go('posts');setTimeout(openCompose,90)}
-function openCreate(){sheet(`<h3>Buat di Cgifev</h3>
- <div class="menurow" onclick="openUpload()"><span class="mic">▶</span><b style="flex:1">Upload Video</b><span>›</span></div>
- <div class="menurow" onclick="goPostsCompose()"><span class="mic">${IC.post}</span><b style="flex:1">Buat Postingan</b><span style="color:#888;font-size:13px">teks / gambar</span><span>›</span></div>`)}
+function goPostsCompose(){openCreate('postingan')}
+function openCreate(tab){go('create',false,{arg:tab||'video'})}
+
+/* ===== Layar Buat (Heri 30 Des 2026): lebih bagus dari layar buat YouTube —
+   Video, Shorts, Live, Postingan SATU layar; pratinjau kamera langsung,
+   rekam di tempat, editor+musik sebelum posting, draf keterangan tersimpan,
+   progres upload bisa ditutup, izin kamera dijelaskan bahasa Indonesia.
+   Logo/aset YouTube tidak ditiru. ===== */
+let createTab='video',createMode='video',camStream=null,camFacing='user',mediaRec=null,recChunks=[],recTimer=null,recStart=0,recURL='';
+const CR_IC={
+ galeri:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3.5-2.5L21 17"/></svg>',
+ kamera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="13" height="11" rx="3"/><path d="M15.5 10.8l6-3.3v9l-6-3.3"/></svg>',
+ video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.3v5.4L15.3 12z" fill="currentColor" stroke="none"/></svg>',
+ flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 3v5h-5M4 21v-5h5"/></svg>'};
+function draftCap(){try{return localStorage.cgife_draft_caption||''}catch(e){return''}}
+function saveDraftCap(v){try{localStorage.cgife_draft_caption=v||''}catch(e){}}
+function camErrHTML(){return `<b>Kamera / mikrofon belum diizinkan</b>
+ Cgifev butuh izin kamera dan mikrofon untuk merekam dan live. Ketuk <b>Nyalakan Kamera</b> lalu pilih <b>Izinkan</b>.<br>
+ Kalau tombol izin tidak muncul lagi: buka <b>Setelan HP → Aplikasi → Chrome (atau Cgifev) → Izin → Kamera &amp; Mikrofon → Izinkan</b>, lalu kembali ke sini. Kamu tetap bisa <b>Tambahkan dari Galeri</b> tanpa kamera.`}
+function showCamErr(){const e=$('#crerr');if(e){e.innerHTML=camErrHTML();e.style.display='block'}}
+function hideCamErr(){const e=$('#crerr');if(e)e.style.display='none'}
+function stopCreateCam(){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.stop()}catch(e){}}
+ mediaRec=null;clearInterval(recTimer);recTimer=null;
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+function createTabsHTML(){return `<div class="cr-tabs">${[['video','Video',CR_IC.video],['shorts','Shorts',IC.shorts],['live','Live',IC.live],['postingan','Postingan',IC.post]].map(([k,t,ic])=>
+ `<button class="cr-tab ${createTab===k?'on':''}" data-crtab="${k}" onclick="createGo('${k}')">${ic}${t}</button>`).join('')}</div>`}
+function createGo(tab){stopCreateCam();createTab=tab;if(tab==='video'||tab==='shorts')createMode=tab;
+ curArg=tab;try{history.replaceState({cg:1,k:'create',arg:tab},'',location.pathname+hashFor('create',tab))}catch(e){}
+ renderCreate(tab);const el=$('#scr-create');if(el)el.scrollTop=0}
+function uploadFormHTML(mode){const shorts=mode==='shorts';
+ return `<div class="cr-card">
+  <label>Keterangan ${shorts?'Shorts':'video'}</label>
+  <input id="upcap" placeholder="${shorts?'Caption Shorts #shorts #cgifev':'Caption #fyp #cgifev'}" value="${esc(draftCap())}" oninput="saveDraftCap(this.value)">
+  <label>♪ Musik</label>
+  <select id="upmus">${musicOptions('DJ Jedag Jedug Viral')}</select>
+  <p style="color:#888;font-size:12px;margin:0 0 8px">Musik DJ orisinal bebas lisensi Cgifev, aman dipakai semua kreator.</p>
+  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
+  <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video Pro (potong, teks, stiker, filter, kecepatan, musik DJ, sampul)</button>
+  ${shorts?'':`<label>Jadwal tayang (kosongkan = tayang sekarang)</label>
+  <input id="upsched" type="datetime-local">`}
+  <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div>
+  <button class="bigbtn" id="upbtn" onclick="doUpload()">${shorts?'Posting Shorts':'Posting Video'}</button>
+  <p style="color:#888;font-size:13px;margin-top:9px">${shorts?'Shorts vertikal, durasi maks 60 detik. Lebih dari itu potong dulu di Edit Video Pro, atau posting sebagai Video.':'Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan.'} Progres unggahan tetap jalan walau layar ini ditutup, dan lanjut sendiri bila koneksi putus. <span style="color:#bbb">Cgifev ${CGIFE_VER}</span></p>
+ </div>`}
+function createVideoHTML(mode){const shorts=mode==='shorts';
+ return `<div class="cr-prev ${shorts?'vert':''}" id="crprev">
+   <span class="cr-badge">${shorts?'Shorts • vertikal • maks 60 detik':'Video • sampai 1 jam • maks 300MB'}</span>
+   <span class="cr-rec" id="crrec"><i></i><span id="crrectime">0:00</span></span>
+   <video id="crvid" playsinline style="display:none"></video>
+   <div class="ph" id="crph">${CR_IC.kamera}<b>${shorts?'Buat Shorts':'Buat Video'}</b>
+   <span>Tambahkan dari galeri, atau rekam langsung dengan kamera. Pratinjau tampil di sini sebelum posting.</span></div>
+  </div>
+  <div class="cr-err" id="crerr"></div>
+  <div class="cr-acts" id="cracts">
+   <button class="cr-btn white" onclick="pickFromGallery()">${CR_IC.galeri}Tambahkan dari Galeri</button>
+   <button class="cr-btn ghost" onclick="startRecord()">${CR_IC.kamera}Rekam Kamera</button>
+  </div>
+  <input id="upfile" type="file" accept="video/*" style="display:none" onchange="onPickVideo(this)">
+  ${uploadFormHTML(mode)}
+  <p class="cr-note">Untuk merekam, izinkan Cgifev mengakses kamera dan mikrofon. Izin bisa diubah kapan saja di Setelan HP.</p>`}
+function createLiveHTML(){return `<div class="cr-prev vert" id="crprev">
+   <span class="cr-badge">Live • terima sawer</span>
+   <video id="crvid" playsinline muted style="display:none"></video>
+   <div class="ph" id="crph">${CR_IC.kamera}<b>Live di Cgifev</b>
+   <span>Nyalakan kamera untuk pratinjau, tulis judul, lalu mulai live. Penonton bisa komentar dan kirim sawer.</span></div>
+  </div>
+  <div class="cr-err" id="crerr"></div>
+  <div class="cr-card">
+   <label>Judul live</label>
+   <input id="createltitle" placeholder="Judul live kamu…" maxlength="80">
+   <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewLiveCam()">Nyalakan Kamera (pratinjau)</button>
+   <button class="bigbtn" onclick="startLiveFromCreate()">Mulai Live</button>
+   <p style="color:#888;font-size:13px;margin-top:9px">Semua akun bisa live dan terima sawer. Untuk live, izinkan Cgifev mengakses kamera dan mikrofon; izin bisa diubah kapan saja di Setelan HP.</p>
+  </div>`}
+function createPostHTML(){let draft='';try{draft=localStorage.cgife_draft_post||''}catch(e){}
+ return `<div class="cr-card" style="margin-top:4px">
+  <div style="display:flex;align-items:center;gap:11px">${me?avatar(me.username,me.avatar_v):''}
+   <div><div class="pub-name">${me?esc(me.name):'Cgifev'}${me?vBadge(me.verified,15):''}</div>
+   <div class="pub-sub">${me?'@'+esc(me.username)+' • publik':'Masuk Google untuk membuat postingan'}</div></div></div>
+  <label style="margin-top:14px">Postingan teks / gambar</label>
+  <textarea id="pubtext" maxlength="500" rows="4" placeholder="Tulis postingan…" style="resize:vertical" oninput="try{localStorage.cgife_draft_post=this.value}catch(e){};composeState()">${esc(draft)}</textarea>
+  <div style="display:flex;align-items:center;gap:9px">
+   <button class="bigbtn btn-soft" style="width:auto;padding:11px 16px;display:inline-flex;align-items:center;gap:8px" onclick="document.getElementById('pubfile').click()">${PUB_IMG}<span id="pubimgbtn">Tambah Gambar</span></button>
+   <span style="flex:1"></span><span id="pubcount" style="color:#aaa;font-size:12.5px;font-weight:700">${draft.length}/500</span></div>
+  <input id="pubfile" type="file" accept="image/*" style="display:none" onchange="onPickPostImage(this)">
+  <div id="pubprev"></div>
+  <button class="bigbtn" id="pubsend" style="margin-top:14px;opacity:.45" disabled onclick="sendPost()">Posting</button>
+  <p style="color:#888;font-size:12.5px;margin-top:9px;text-align:center">Bisa teks saja, gambar saja, atau keduanya. Gambar dikompres otomatis di HP. Draf teks tersimpan bila gagal.</p>
+ </div>`}
+function renderCreate(tab){createTab=['video','shorts','live','postingan'].includes(tab)?tab:'video';
+ if(createTab==='video'||createTab==='shorts')createMode=createTab;
+ composeImgData='';composeBusy=false;
+ const sub={video:'Video panjang dari galeri atau kamera',shorts:'Vertikal, maks 60 detik',live:'Siaran langsung + sawer',postingan:'Teks dan gambar untuk semua'}[createTab];
+ $('#scr-create').innerHTML=`<div class="cr-wrap">
+  <div class="cr-top"><button class="cr-x" aria-label="Tutup layar Buat" onclick="history.back()">✕</button>
+   <div><h2>Buat di Cgifev</h2><small>${sub}</small></div><span style="flex:1"></span>${logoHTML(22,'#fff')}</div>
+  <div class="cr-body">${createTab==='live'?createLiveHTML():createTab==='postingan'?createPostHTML():createVideoHTML(createTab)}</div>
+  ${createTabsHTML()}</div>`;
+ if(createTab==='postingan')composeState();
+ if((createTab==='video'||createTab==='shorts')&&pickedVideo)showPickedPreview();
+ if((createTab==='video'||createTab==='shorts')&&!pickedVideo)restorePickedForCreate()}
+async function restorePickedForCreate(){const sisa=await pulihkanSalinan();
+ if(sisa&&curScreen==='create'&&(createTab==='video'||createTab==='shorts')&&!pickedVideo){
+  pickedVideo=sisa;showPickedPreview();
+  const st=$('#upstat');if(st){st.style.display='block';
+   st.textContent='Video siap diposting ('+(sisa.size/1048576).toFixed(1)+'MB). Ketuk Posting, atau pilih video lain untuk mengganti.'}}}
+function showPickedPreview(){const v=$('#crvid'),ph=$('#crph');if(!v||!pickedVideo)return;
+ if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(pickedVideo.blob);
+ v.srcObject=null;v.src=recURL;v.controls=true;v.muted=false;v.style.display='block';
+ if(ph)ph.style.display='none';
+ v.onloadedmetadata=()=>{const d=v.duration;
+  if(createMode==='shorts'&&isFinite(d)&&d>60.5){const st=$('#upstat');
+   if(st){st.style.display='block';st.textContent='Video ini '+Math.round(d)+' detik, Shorts maks 60 detik. Potong di Edit Video Pro, atau pindah tab Video untuk posting utuh.'}}}} 
+async function pickFromGallery(){if(uploadingNow)return toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');
+ if(needLogin())return;if(!await verifySession())return;
+ const inp=$('#upfile');if(inp)inp.click()}
+async function askCamera(vertical){hideCamErr();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showCamErr();throw new Error('kamera')}
+ try{return await navigator.mediaDevices.getUserMedia({
+  video:{facingMode:camFacing,width:{ideal:vertical?720:1280},height:{ideal:vertical?1280:720},...(vertical?{aspectRatio:{ideal:9/16}}:{})},
+  audio:true})}
+ catch(e){showCamErr();throw e}}
+async function startRecord(){if(uploadingNow)return toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');
+ if(needLogin())return;if(!await verifySession())return;
+ const shorts=createMode==='shorts';
+ let stream;try{stream=await askCamera(shorts)}catch(e){return}
+ stopCreateCam();camStream=stream;
+ const v=$('#crvid'),ph=$('#crph');if(!v){stopCreateCam();return}
+ v.controls=false;v.muted=true;v.src='';v.srcObject=stream;v.style.display='block';if(ph)ph.style.display='none';
+ v.play().catch(()=>{});
+ const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+ try{mediaRec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2800000,audioBitsPerSecond:128000}:{videoBitsPerSecond:2800000})}
+ catch(e){toast('Perekaman tidak didukung di browser ini, pakai Tambahkan dari Galeri');stopCreateCam();return}
+ recChunks=[];mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+ mediaRec.onstop=finishRecord;
+ mediaRec.start(500);recStart=Date.now();
+ const rec=$('#crrec');if(rec)rec.style.display='flex';
+ const maxS=shorts?60:600;
+ const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);
+  const t=$('#crrectime');if(t)t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(shorts?' / 1:00':'');
+  if(s>=maxS)stopRecord()};
+ tick();recTimer=setInterval(tick,500);
+ const acts=$('#cracts');if(acts)acts.innerHTML=`
+  <button class="cr-btn stop" onclick="stopRecord()">■ Berhenti Rekam</button>
+  <button class="cr-btn ghost" onclick="flipCamera()">${CR_IC.flip}Balik Kamera</button>`;
+ toast(shorts?'Merekam Shorts, maks 60 detik':'Merekam… ketuk Berhenti bila selesai')}
+function stopRecord(){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.stop()}catch(e){}}}
+async function flipCamera(){const wasRec=mediaRec&&mediaRec.state==='recording';
+ camFacing=camFacing==='user'?'environment':'user';
+ if(wasRec){toast('Balik kamera sesudah berhenti rekam ya');return}
+ try{const stream=await askCamera(createMode==='shorts'||createTab==='live');
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=stream;
+  const v=$('#crvid');if(v){v.srcObject=stream;v.play().catch(()=>{})}}catch(e){}}
+function finishRecord(){clearInterval(recTimer);recTimer=null;
+ const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
+ const type=(mediaRec&&mediaRec.mimeType)||'video/webm';
+ const blob=new Blob(recChunks,{type});mediaRec=null;
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+ const rec=$('#crrec');if(rec)rec.style.display='none';
+ const acts=$('#cracts');if(acts)acts.innerHTML=`
+  <button class="cr-btn white" onclick="pickFromGallery()">${CR_IC.galeri}Tambahkan dari Galeri</button>
+  <button class="cr-btn ghost" onclick="startRecord()">${CR_IC.kamera}Rekam Ulang</button>`;
+ if(!blob.size){toast('Rekaman kosong, coba rekam lagi');return}
+ pickedVideo={blob,name:'rekaman-cgifev-'+Date.now()+(type.includes('mp4')?'.mp4':'.webm'),size:blob.size,type,duration:dur};
+ showPickedPreview();
+ const st=$('#upstat');if(st){st.style.display='block';
+  st.textContent='Rekaman siap ('+dur+' detik, '+(blob.size/1048576).toFixed(1)+'MB). Putar ulang di atas, edit bila mau, lalu ketuk Posting.'}
+ toast('Rekaman siap diposting')}
+async function previewLiveCam(){if(needLogin())return;if(!await verifySession())return;
+ let stream;try{stream=await askCamera(true)}catch(e){return}
+ stopCreateCam();camStream=stream;
+ const v=$('#crvid'),ph=$('#crph');if(v){v.controls=false;v.muted=true;v.src='';v.srcObject=stream;v.style.display='block';v.play().catch(()=>{})}
+ if(ph)ph.style.display='none';toast('Kamera menyala, siap live')}
+async function startLiveFromCreate(){if(needLogin())return;if(!await verifySession())return;
+ if(!camStream){try{camStream=await askCamera(true)}catch(e){return}}
+ window._livePreviewStream=camStream;camStream=null;
+ startLive()}
+
 let composeImgData='',composeBusy=false;
 async function openCompose(){if(needLogin())return;if(!await verifySession())return;
  composeImgData='';composeBusy=false;
@@ -847,7 +1067,7 @@ async function sendPost(){if(composeBusy)return;const t=$('#pubtext'),text=t?t.v
  if(!text&&!composeImgData)return toast('Tulis teks atau tambah gambar dulu');
  composeBusy=true;const b=$('#pubsend');if(b){b.disabled=true;b.textContent='Mengirim…'}
  try{const d=await api('/api/posts','POST',{text,mime:composeImgData?'image/jpeg':undefined,data:composeImgData||undefined},{timeout:90000});
-  composeImgData='';closeSheet();toast('Postingan tayang ✔');
+  composeImgData='';try{localStorage.removeItem('cgife_draft_post')}catch(e){}closeSheet();toast('Postingan tayang ✔');
   if(d.post){pubPosts=[d.post,...pubPosts.filter(x=>x.id!==d.post.id)];
    myPosts=[d.post,...myPosts.filter(x=>x.id!==d.post.id)]}
   if($('#scr-posts').classList.contains('on'))renderPostsPage();
@@ -1488,7 +1708,7 @@ async function openEditor(){window._edSticker='';
  <select id="edmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select>
  <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="playMusic(document.querySelector('#edmus').value)">▶ Dengar Musik</button>
  <label style="font-weight:700">Sampul dari detik ke</label><input id="edcover" type="number" min="0" value="1">
- <input id="edcap" placeholder="Caption #fyp #cgifev">
+ <input id="edcap" placeholder="Caption #fyp #cgifev" value="${esc(draftCap())}" oninput="saveDraftCap(this.value)">
  <button class="bigbtn" id="edbtn" onclick="renderEdit()">Render & Posting Hasil Edit</button>
  <p style="color:#888;font-size:13px;margin-top:9px">Render berjalan selama durasi potongan video.</p>`)}
 async function renderEdit(){const btn=$('#edbtn');
@@ -1497,6 +1717,7 @@ async function renderEdit(){const btn=$('#edbtn');
  try{const v=$('#edvid');await new Promise(r=>{if(v.readyState>=1)r();else v.onloadedmetadata=r});
   const start=Math.max(0,+$('#edstart').value||0);let end=+$('#edend').value||v.duration;end=Math.min(end,v.duration);
   if(end-start<0.5)throw new Error('Potongan terlalu pendek');
+  if(createMode==='shorts'&&end-start>60.5)throw new Error('Shorts maks 60 detik, potongannya '+Math.round(end-start)+' detik. Persempit potongan dulu');
   const skala=Math.min(1,720/Math.max(1,v.videoWidth),1280/Math.max(1,v.videoHeight));const W=Math.max(2,Math.round(v.videoWidth*skala/2)*2)||720,H=Math.max(2,Math.round(v.videoHeight*skala/2)*2)||1280;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const stream=c.captureStream(30);
@@ -1525,8 +1746,9 @@ async function renderEdit(){const btn=$('#edbtn');
   let poster='';try{v.currentTime=Math.min(+$('#edcover').value||1,v.duration);await new Promise(r=>v.onseeked=r);
    x.filter=filter;x.drawImage(v,0,0,W,H);poster=c.toDataURL('image/jpeg',.92).split(',')[1]}catch(e){}
   btn.textContent='Mengunggah hasil edit…';
-  await uploadBlob(blob,$('#edcap').value||'Video edit Cgifev #fyp #cgifev',$('#edmus').value,poster,{name:'video-edit-cgifev.mp4',onProgress:(pct,msg)=>{if(btn.isConnected)btn.textContent=msg;uploadPill(pct>=100?'':'⬆️ '+msg)}});
-  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();toast('✅ Video hasil edit tayang');go('home',true);
+  let edCap=$('#edcap').value||'Video edit Cgifev #fyp #cgifev';if(createMode==='shorts'&&!/#shorts/i.test(edCap))edCap=(edCap+' #shorts').slice(0,300);
+  await uploadBlob(blob,edCap,$('#edmus').value,poster,{name:'video-edit-cgifev.mp4',onProgress:(pct,msg)=>{if(btn.isConnected)btn.textContent=msg;uploadPill(pct>=100?'':'⬆️ '+msg)}});
+  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();saveDraftCap('');toast(createMode==='shorts'?'✅ Shorts hasil edit tayang':'✅ Video hasil edit tayang');go(createMode==='shorts'?'shorts':'home',true);
  }catch(e){uploadPill('');toast(pesanError(e));if(btn.isConnected){btn.disabled=false;btn.textContent='Render & Posting Hasil Edit'}}
  finally{uploadingNow=false}}
 let lastUpload=null;/* untuk lanjut upload yang putus, bukan mulai dari 0 */
@@ -1537,7 +1759,8 @@ function uploadPill(msg){uploadPillMsg=msg||'';
  if(!el){el=document.createElement('div');el.id='uppill';
   el.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:60;background:#111;color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.35);line-height:1.4';
   document.body.appendChild(el)}
- el.textContent=msg}
+ el.innerHTML='<span style="flex:1">'+esc(msg)+'</span><button aria-label="Tutup progres, unggahan tetap jalan" onclick="document.getElementById(\'uppill\').remove()" style="border:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;flex:none">✕</button>';
+  el.style.display='flex';el.style.alignItems='center';el.style.gap='10px'}
 /* Resume disimpan di HP: aplikasi termuat ulang/ditutup di tengah upload
    tidak lagi mengulang dari 0. Sidik jari file (ukuran+nama+contoh isi)
    memastikan resume hanya untuk video yang sama persis. */
@@ -1840,6 +2063,7 @@ async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickS
    if(my!==pickSeq)return;/* pilihan sudah diganti/ditutup */
    pickedVideo={blob,name:f.name||'video.mp4',size:f.size,type:f.type||'video/mp4'};
    try{localStorage.cgife_picked_meta=JSON.stringify({name:pickedVideo.name,size:f.size,type:pickedVideo.type,at:Date.now()})}catch(e){}
+   if(curScreen==='create')showPickedPreview();
    const fmtAneh=/\.(mkv|avi|wmv|flv)$/i.test(f.name||'');
    setStat('Video siap diposting ('+(f.size/1048576).toFixed(1)+'MB). Ketuk Posting Video.'+(fmtAneh?' Catatan: format ini mungkin tidak terputar di sebagian HP, MP4 paling aman.':''));
   }catch(e){if(my!==pickSeq)return;
@@ -1849,23 +2073,7 @@ async function onPickVideo(inp){const f=inp.files&&inp.files[0];const my=++pickS
    if(my===pickSeq)pickedCopyPromise=null}})();
  await pickedCopyPromise}
 async function openUpload(){if(uploadingNow){toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');return}
- if(needLogin())return;if(!await verifySession())return;pickedVideo=null;pickedCopyPromise=null;const my=++pickSeq;sheet(`<h3>🎬 Upload Video</h3>
- <input id="upfile" type="file" accept="video/*" onchange="onPickVideo(this)"><input id="upcap" placeholder="Caption #fyp #cgifev">
- <label style="font-weight:700;display:block;margin-top:8px">♪ Musik</label>
- <select id="upmus" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:14px;font-size:16px;margin:7px 0;background:#fff">${musicOptions('DJ Jedag Jedug Viral')}</select><p style="color:#888;font-size:12px;margin:2px 0 8px">Musik DJ orisinal bebas lisensi Cgifev, aman dipakai semua kreator.</p>
- <button class="bigbtn btn-soft" style="color:#7c3aed;margin-bottom:10px" onclick="previewMusic()">▶ Dengar Musik</button>
- <button class="bigbtn btn-soft" style="color:#d63384;margin-bottom:10px" onclick="openEditor()">✂️ Edit Video Pro (potong, teks, stiker, filter, kecepatan, musik DJ)</button>
- <label style="font-weight:700;display:block;margin-top:8px">Jadwal tayang (kosongkan = tayang sekarang)</label>
- <input id="upsched" type="datetime-local" style="width:100%;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:15px;margin:7px 0;background:#fff">
- <div id="upstat" style="display:none;background:#f5f5f7;border-radius:13px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45"></div><button class="bigbtn" id="upbtn" onclick="doUpload()">Posting Video</button><p style="color:#888;font-size:13px;margin-top:9px">Video sampai 1 jam, maks 300MB. Video panjang kompres dulu 360p/480p biar ringan. <span style="color:#bbb">Cgifev ${CGIFE_VER}</span></p>`);
- /* salinan video sebelumnya masih di disk aplikasi: langsung siap, tanpa pilih ulang */
- const sisa=await pulihkanSalinan();
- if(sisa&&my===pickSeq&&!pickedVideo){pickedVideo=sisa;
-  const rsm=bacaResume();
-  if(rsm&&rsm.size===sisa.size){if(rsm.caption&&$('#upcap'))$('#upcap').value=rsm.caption;
-   if(rsm.music&&$('#upmus'))$('#upmus').value=rsm.music}
-  const st=$('#upstat');if(st){st.style.display='block';
-   st.textContent='Video siap diposting ('+(sisa.size/1048576).toFixed(1)+'MB). Ketuk Posting Video, atau pilih video lain untuk mengganti.'}}}
+ if(needLogin())return;if(!await verifySession())return;openCreate('video')}
 async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
  if(uploadingNow)return toast(uploadPillMsg||'Unggahan sedang berjalan, tunggu selesai');
  uploadingNow=true; /* kunci sejak ketuk pertama: dobel ketuk tidak dobel upload */
@@ -1882,7 +2090,8 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
   if(stat){stat.style.display='block';stat.textContent='Menyiapkan unggahan…'}
   const schedRaw=$('#upsched')&&$('#upsched').value?Math.floor(new Date($('#upsched').value).getTime()/1000):0;
   const sched=isFinite(schedRaw)?schedRaw:0;
-  const caption=($('#upcap')&&$('#upcap').value)||'Video Cgifev #fyp #cgifev',music=$('#upmus')?$('#upmus').value:'Suara asli';
+  let caption=($('#upcap')&&$('#upcap').value)||'Video Cgifev #fyp #cgifev';const music=$('#upmus')?$('#upmus').value:'Suara asli';
+  if(createMode==='shorts'&&!/#shorts/i.test(caption))caption=(caption+' #shorts').slice(0,300);
   /* sampul+durasai sebentar saja: gagal sampul tidak boleh menahan upload */
   let poster='',upDur=0;
   try{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url;
@@ -1898,13 +2107,14 @@ async function doUpload(){const btn=$('#upbtn'),stat=$('#upstat');
      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
      poster=c.toDataURL('image/jpeg',.7).split(',')[1]}
    }finally{URL.revokeObjectURL(url);v.removeAttribute('src')}}catch(e){poster=''}
-  await uploadBlob(f,caption,music,poster,{duration:upDur,name:namaFile,publish_at:sched>nowS()?sched:0,
+  if(createMode==='shorts'&&upDur>60.5)throw new Error('Shorts maks 60 detik, video ini '+Math.round(upDur)+' detik. Potong di Edit Video Pro atau posting di tab Video');
+  await uploadBlob(f,caption,music,poster,{duration:upDur||pickedVideo.duration||0,name:namaFile,publish_at:sched>nowS()?sched:0,
    onProgress:(pct,msg)=>{if(btn&&btn.isConnected)btn.textContent=pct>=100?'Selesai':'Mengunggah '+pct+'%…';
     if(stat&&stat.isConnected)stat.textContent=msg;
     uploadPill(pct>=100?'':'⬆️ '+msg)}});
-  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();
+  pickedVideo=null;hapusSalinanOPFS();uploadPill('');closeSheet();saveDraftCap('');
   if(sched>nowS()){toast('🗓️ Video terjadwal, tayang '+new Date(sched*1000).toLocaleString('id-ID'));go('studio')}
-  else{toast('✅ Video tayang di Cgifev');go('home',true)}
+  else{toast(createMode==='shorts'?'✅ Shorts tayang di Cgifev':'✅ Video tayang di Cgifev');go(createMode==='shorts'?'shorts':'home',true)}
  }catch(e){
   uploadPill('');
   const msg=pesanError(e);
@@ -1999,10 +2209,10 @@ async function loadLive(){const _lt=document.getElementById('livetitle');const _
  if(_lv){const _n=document.getElementById('livetitle');if(_n){_n.value=_lv;if(_lf)_n.focus()}}
  clearInterval(liveListTimer);liveListTimer=setInterval(()=>{const _t=document.getElementById('livetitle');if($('#liveview').classList.contains('on')&&!curLive&&_t&&document.activeElement!==_t)loadLive()},10000);
 }catch(e){toast(e.message)}}
-async function startLive(){if(needLogin())return;const t=(document.getElementById('livetitle')||{}).value||'';
+async function startLive(){if(needLogin())return;const t=(document.getElementById('livetitle')||document.getElementById('createltitle')||{}).value||'';
  try{const d=await api('/api/live/start','POST',{title:t.trim()||('Live @'+(me?me.username:'cgife'))});
  curLive={id:d.live_id,host:true};curScreen='livejoin';curArg=d.live_id;pushScreen('livejoin',d.live_id);showLive(me?me.username:'saya',true,me?me.avatar_v:0);
- try{localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:true});const v=$('#livevid');v.srcObject=localStream;v.muted=true;v.play()}catch(e){toast('Kamera tidak diizinkan, live tanpa kamera')}
+ try{localStream=window._livePreviewStream||await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:true});window._livePreviewStream=null;const v=$('#livevid');v.srcObject=localStream;v.muted=true;v.play()}catch(e){toast('Kamera belum diizinkan. Izinkan kamera & mikrofon di Setelan HP → Aplikasi → Chrome/Cgifev → Izin, lalu coba lagi')}
  pollLive();}catch(e){toast(e.message)}}
 async function joinLive(id,username,hostId,av){if(needLogin())return;curLive={id,host:false,hostId};curScreen='livejoin';curArg=id;pushScreen('livejoin',id);$('#feed').style.display='none';$('#liveview').classList.add('on');nav('live');showLive(username,false,av);pollLive();
  try{pc=new RTCPeerConnection(RTC);

@@ -494,18 +494,20 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 
 /* ===== Layar Buat Cgifev (Heri 30 Des 2026): Video/Shorts/Live/Postingan satu layar ===== */
 #scr-create{background:#0b0b10;color:#fff}
-.cr-wrap{min-height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2b1245 0%,#0b0b10 58%)}
+.cr-wrap{min-height:100%;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.cr-wrap::before{content:"";position:fixed;top:0;bottom:64px;left:50%;transform:translateX(-50%);width:min(100vw,480px);z-index:-2;background:#0b0b10 url('banner-buat.webp') 46% 50%/cover no-repeat}
+.cr-wrap::after{content:"";position:fixed;top:0;bottom:64px;left:50%;transform:translateX(-50%);width:min(100vw,480px);z-index:-1;background:linear-gradient(180deg,rgba(5,3,12,.66) 0%,rgba(5,3,12,.20) 20%,rgba(5,3,12,0) 38%,rgba(5,3,12,.16) 60%,rgba(5,3,12,.94) 88%)}
 .cr-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
 .cr-x{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s var(--ease)}
 .cr-x:active{transform:scale(.9)}
-.cr-top h2{font-size:20px;font-weight:900;letter-spacing:-.02em;margin:0}
-.cr-top small{display:block;color:#b9b9c6;font-size:12.5px;font-weight:600;margin-top:1px}
+.cr-top h2{font-size:20px;font-weight:900;letter-spacing:-.02em;margin:0;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.cr-top small{display:block;color:#e3def2;text-shadow:0 1px 10px rgba(0,0,0,.9);font-size:12.5px;font-weight:600;margin-top:1px}
 .cr-body{flex:1;padding:8px 16px 18px;animation:ytIn .4s var(--ease) both}
-.cr-prev{position:relative;border-radius:22px;overflow:hidden;background:#15151d;border:1px solid rgba(255,255,255,.12);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;text-align:center}
+.cr-prev{position:relative;border-radius:22px;overflow:hidden;background:rgba(10,8,18,.14);border:1px solid rgba(255,255,255,.20);aspect-ratio:4/5;display:flex;align-items:flex-end;justify-content:center;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.35)}
 .cr-prev.vert{aspect-ratio:9/13;max-height:52dvh;margin:0 auto;width:min(100%,340px)}
 .cr-prev video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.cr-prev .ph{padding:26px 22px;color:#c9c9d6}
-.cr-prev .ph svg{width:52px;height:52px;stroke:#fff;opacity:.92}
+.cr-prev .ph{width:100%;padding:72px 22px 20px;color:#f0edfa;background:linear-gradient(transparent,rgba(5,3,12,.82) 66%);text-shadow:0 1px 10px rgba(0,0,0,.9)}
+.cr-prev .ph svg{display:none}
 .cr-prev .ph b{display:block;color:#fff;font-size:17px;margin:12px 0 5px}
 .cr-prev .ph span{font-size:13.5px;line-height:1.55}
 .cr-badge{position:absolute;left:12px;top:12px;z-index:3;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:6px 11px;backdrop-filter:blur(6px)}
@@ -517,22 +519,22 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .cr-btn:active{transform:scale(.97)}
 .cr-btn svg{width:22px;height:22px;flex:none}
 .cr-btn.white{background:#fff;color:#111}
-.cr-btn.ghost{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.cr-btn.ghost{background:rgba(18,14,30,.74);color:#fff;border:1px solid rgba(255,255,255,.30);backdrop-filter:blur(8px)}
 .cr-btn.grad{background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff}
 .cr-btn.stop{background:#ff2e55;color:#fff}
-.cr-card{background:#fff;color:#111;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.cr-card{background:rgba(255,255,255,.98);color:#111;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .cr-card label{font-weight:800;font-size:14px;display:block;margin-top:10px}
 .cr-card label:first-child{margin-top:0}
 .cr-card input,.cr-card select,.cr-card textarea{width:100%;box-sizing:border-box;border:1.5px solid #e5e5ea;border-radius:13px;padding:13px;font-size:16px;margin:7px 0;background:#fff;color:#111}
-.cr-note{color:#b9b9c6;font-size:13px;line-height:1.6;text-align:center;margin-top:14px}
+.cr-note{color:#e8e4f5;text-shadow:0 1px 10px rgba(0,0,0,.95);font-size:13px;line-height:1.6;text-align:center;margin-top:14px}
 .cr-err{display:none;background:#fff1f2;color:#881337;border:1px solid #fecdd3;border-radius:16px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.6;text-align:left}
 .cr-err b{display:block;margin-bottom:4px}
-.cr-tabs{position:sticky;bottom:0;display:flex;gap:6px;justify-content:center;padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,11,16,.96) 34%)}
+.cr-tabs{position:sticky;bottom:0;display:flex;gap:6px;justify-content:center;padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(8,6,14,.97) 36%)}
 .cr-tab{flex:1;justify-content:center;border:0;border-radius:999px;padding:11px 4px;background:rgba(255,255,255,.13);color:#e8e8f0;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:transform .18s var(--ease),background .2s,color .2s}
 .cr-tab svg{width:18px;height:18px}
 .cr-tab:active{transform:scale(.93)}
 .cr-tab.on{background:#fff;color:#111}
-@media(max-width:380px){.cr-tab{padding:10px 12px;font-size:13.5px}}
+@media(max-width:380px){.cr-tab{padding:10px 12px;font-size:13.5px}.cr-prev{aspect-ratio:3/4}.cr-prev .ph{padding:36px 18px 16px}.cr-prev .ph svg{width:26px;height:26px}}
 @media (prefers-reduced-motion:reduce){.cr-body{animation:none}.cr-rec i{animation:none}}
 </style></head><body><div id="app">
 <div class="screen" id="scr-home"></div><div class="screen" id="scr-posts"></div><div class="screen" id="scr-subs"></div><div class="screen" id="scr-watch"></div><div class="screen" id="scr-channel"></div><div id="feed" style="display:none"></div>
@@ -542,12 +544,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-studio"></div>
 <div class="screen" id="scr-create"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-4</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-4';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-5';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});

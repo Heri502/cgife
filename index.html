@@ -490,12 +490,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-7</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-8</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-7';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-8';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -894,10 +894,29 @@ async function loadMyPosts(){try{const d=await api('/api/posts?u='+encodeURIComp
    Kartu iklan di dalam aliran scroll (tidak menutup aplikasi/video),
    label Bersponsor, bisa ditutup. Iklan dalam video hanya untuk video
    banyak ditonton (views >= min_views) dan bukan video sendiri. */
+/* Rotasi aplikasi kita tiap 30 menit (perintah Heri 29 Des): slot tanpa
+   iklan luar menampilkan link aplikasi kita bergantian; slot dalam video
+   digeser 2 bucket agar tidak sama dengan beranda. Cermin logika server,
+   supaya aplikasi yang sedang terbuka ikut berganti saat bucket berubah. */
+const OUR_APPS=[
+ {name:'Cgifev',title:'Cgifev — Watch. Go Live. Reward Creators.',body:'Video, Shorts, live and posts for creators.',link_url:'https://heri502.github.io/cgifev/'},
+ {name:'Kopdar.id',title:'Kopdar.id — Meet. Learn. Go Live Together.',body:'Live rooms, classes and community in one place.',link_url:'https://heri502.github.io/kopdar/'},
+ {name:'TemanDekat62',title:'TemanDekat62 — New Friends Near You.',body:'Meet people nearby, chat and go live.',link_url:'https://heri502.github.io/temandekat62/'},
+ {name:'LuminaCut',title:'LuminaCut — Edit Like a Pro, Free.',body:'Effects, music and smooth video editing.',link_url:'https://heri502.github.io/luminacut/'}];
+function houseAdNow(placement){const bucket=Math.floor(Date.now()/1800000);
+ const app=OUR_APPS[(bucket+(placement==='in_video'?2:0))%OUR_APPS.length];
+ return {id:0,placement,house:1,title:app.title,sponsor:app.name,body:app.body+' '+app.link_url,cta:'Open App',link_url:app.link_url,image_url:'',min_views:placement==='in_video'?1000:0,rotate_bucket:bucket}}
+function effectiveAd(placement){const ad=homeAds&&homeAds[placement];
+ if(ad&&!ad.house)return ad; /* iklan luar admin tetap tampil */
+ return houseAdNow(placement)}
+let adBucket=Math.floor(Date.now()/1800000);
+setInterval(()=>{const b=Math.floor(Date.now()/1800000);if(b===adBucket)return;adBucket=b;
+ if(homeAds){for(const pl of ['home_top','in_video'])if(!homeAds[pl]||homeAds[pl].house)homeAds[pl]=houseAdNow(pl)}
+ if($('#scr-home').classList.contains('on')&&!adHidden)renderHome()},30000);
 function adEvent(ad,kind){if(!ad||!ad.id)return;const k=ad.id+':'+kind;
  if(kind==='impression'){if(adSeen.has(k))return;adSeen.add(k)}
  api('/api/ad/event','POST',{id:ad.id,kind}).catch(()=>{})}
-function adClick(placement){const ad=homeAds&&homeAds[placement];if(!ad)return;
+function adClick(placement){const ad=effectiveAd(placement);if(!ad)return;
  adEvent(ad,'click');
  if(ad.link_url){window.open(ad.link_url,'_blank','noopener');return}
  sheet(`<h3>Pasang Iklan di Cgifev</h3>
@@ -906,10 +925,10 @@ function adClick(placement){const ad=homeAds&&homeAds[placement];if(!ad)return;
  <div class="menurow"><span class="mic">▶</span><b style="flex:1">Iklan dalam video populer</b><span>banner kecil</span></div>
  <p style="color:#666;line-height:1.6;margin:12px 0">Untuk pasang iklan, hubungi admin Cgifev. Pemilik aplikasi memasangnya dari menu Admin — tayang dan klik tercatat.</p>
  <button class="bigbtn" onclick="closeSheet()">Mengerti</button>`)}
-function adCardHTML(){const ad=homeAds&&homeAds.home_top;if(!ad||adHidden)return'';
+function adCardHTML(){const ad=effectiveAd('home_top');if(!ad||adHidden)return'';
  setTimeout(()=>adEvent(ad,'impression'),60);
  const media=ad.image_url?`<img src="${esc(ad.image_url)}" alt="" loading="lazy" onerror="this.remove()">`
-  :`<div class="ad-art"><span class="ad-play">▶</span><span><b>${esc(ad.title)}</b><small>${esc(ad.sponsor)} • Cgifev</small></span></div>`;
+  :`<div class="ad-art"><span class="ad-play">▶</span><span><b>${esc(ad.title)}</b><small>${esc(ad.sponsor)} • ${esc(ad.link_url||'Cgifev')}</small></span></div>`;
  return `<article class="ad-card" aria-label="Iklan bersponsor" onclick="adClick('home_top')">
   <div class="ad-media"><span class="ad-chip">Bersponsor</span>
   <button class="ad-x" aria-label="Tutup iklan" onclick="event.stopPropagation();adHidden=true;renderHome()">✕</button>${media}</div>
@@ -917,7 +936,7 @@ function adCardHTML(){const ad=homeAds&&homeAds.home_top;if(!ad||adHidden)return
   <div style="flex:1;min-width:0"><div class="tt">${esc(ad.title)}</div>
   <div class="ts"><span class="yt-sponsor">Bersponsor</span> • ${esc(ad.sponsor)}${ad.body?' — '+esc(ad.body):''}</div></div>
   <button class="ad-cta" onclick="event.stopPropagation();adClick('home_top')">${esc(ad.cta||'Lihat')}</button></div></article>`}
-function maybeInVideoAd(v,vid){const ad=homeAds&&homeAds.in_video;if(!ad||!vid)return;
+function maybeInVideoAd(v,vid){if(!vid)return;const ad=effectiveAd('in_video');if(!ad)return;
  if(me&&v.user_id===me.id)return; /* jangan iklan di video sendiri */
  if((+v.views||0)<(+ad.min_views||1000))return; /* hanya video banyak ditonton */
  let shown=false;
@@ -1359,7 +1378,7 @@ async function openAdmin(){try{const d=await api('/api/admin/pending');
 
 async function openAdminAds(){try{const d=await api('/api/admin/ads');
  sheet(`<h3>Iklan Cgifev</h3>
- <p style="color:#666;font-size:13px;line-height:1.55;margin:8px 0">Slot <b>atas beranda</b> tampil paling atas feed. <b>Dalam video</b> tampil sebagai banner kecil hanya di video dengan tontonan mencapai batas. Tanpa iklan aktif, slot diisi promosi Cgifev sendiri.</p>
+ <p style="color:#666;font-size:13px;line-height:1.55;margin:8px 0">Slot <b>atas beranda</b> tampil paling atas feed. <b>Dalam video</b> tampil sebagai banner kecil hanya di video dengan tontonan mencapai batas. Tanpa iklan aktif, slot diisi promosi aplikasi kita (Cgifev, Kopdar.id, TemanDekat62, LuminaCut) berganti otomatis setiap 30 menit.</p>
  <h4 style="margin:14px 0 6px">Pasang iklan baru</h4>
  <select id="adplace" style="width:100%;padding:13px;border:1.5px solid #e5e5ea;border-radius:13px;font-size:15px;background:#fff"><option value="home_top">Slot atas beranda</option><option value="in_video">Dalam video populer</option></select>
  <input id="adtitle" maxlength="90" placeholder="Judul iklan">
@@ -1372,7 +1391,7 @@ async function openAdminAds(){try{const d=await api('/api/admin/ads');
  <h4 style="margin:18px 0 6px">Iklan terpasang</h4>
  ${d.ads.map(a=>`<div class="menurow"><b style="flex:1;min-width:0">${esc(a.title)}<div style="color:#888;font-size:12.5px;font-weight:500">${a.placement==='in_video'?'Dalam video (≥'+fmtFull(a.min_views)+' tontonan)':'Atas beranda'} • ${esc(a.sponsor)} • ${a.active&&a.ends>d.now?'tayang s.d. '+fmtDate(a.ends):'tidak tayang'} • ${fmtFull(a.impressions)} tayang, ${fmtFull(a.clicks)} klik</div></b>
  <button class="bigbtn btn-soft" style="width:auto;padding:9px 13px" onclick="adminToggleAd(${a.id},${a.active?0:1})">${a.active?'Matikan':'Hidupkan'}</button>
- <button class="bigbtn" style="width:auto;padding:9px 13px;background:#dc2626;color:#fff" onclick="adminDeleteAd(${a.id})">Hapus</button></div>`).join('')||'<p style="color:#888">Belum ada iklan luar — slot diisi promosi Cgifev.</p>'}`)}catch(e){toast(e.message)}}
+ <button class="bigbtn" style="width:auto;padding:9px 13px;background:#dc2626;color:#fff" onclick="adminDeleteAd(${a.id})">Hapus</button></div>`).join('')||'<p style="color:#888">Belum ada iklan luar — slot diisi promosi aplikasi kita berganti tiap 30 menit.</p>'}`)}catch(e){toast(e.message)}}
 async function adminAddAd(){try{await api('/api/admin/ad','POST',{placement:$('#adplace').value,title:$('#adtitle').value,sponsor:$('#adsponsor').value,body:$('#adbody').value,link_url:$('#adlink').value,image_url:$('#adimg').value,days:+$('#addays').value||30,min_views:+$('#adminviews').value||1000});
  toast('Iklan terpasang ✔');homeAds=null;openAdminAds()}catch(e){toast(e.message)}}
 async function adminToggleAd(id,on){try{await api('/api/admin/ad/toggle','POST',{id,active:on});toast(on?'Iklan dihidupkan':'Iklan dimatikan');openAdminAds()}catch(e){toast(e.message)}}

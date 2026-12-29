@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cgifev"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="preconnect" href="https://cgife.temandekat62.workers.dev" crossorigin><link rel="dns-prefetch" href="https://cgife.temandekat62.workers.dev"><title>Cgifev — Hiburan • Live • Sawer Interaktif</title>
+<link rel="preconnect" href="https://cgife.temandekat62.workers.dev" crossorigin><link rel="dns-prefetch" href="https://cgife.temandekat62.workers.dev"><title>Cgifev — Watch. Go Live. Reward Creators.</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%}body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
@@ -403,9 +403,9 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .yt-next .tt{font-size:14.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .yt-next .ts{color:#606060;font-size:12.5px;margin-top:4px;line-height:1.45}
 /* Profil channel ala YouTube */
-.yt-banner{height:104px;background:linear-gradient(115deg,#0f0f0f 0%,#2b1245 45%,#ff2e88 82%,#06b6d4 115%);position:relative;overflow:hidden}
-.yt-banner::after{content:'Cgifev';position:absolute;right:16px;bottom:10px;color:rgba(255,255,255,.85);font-weight:900;font-size:22px;letter-spacing:-.03em}
-.yt-banner::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-130px;background:rgba(255,255,255,.14)}
+.yt-banner{height:132px;background:#0b0614 url('banner-cgifev.webp') center 42%/cover no-repeat;position:relative;overflow:hidden}
+
+
 .yt-prof{padding:0 16px}
 .yt-prof .avatar{width:88px;height:88px;border:3px solid #fff;margin-top:-34px;position:relative;z-index:2;background:#eee}
 .yt-prof h2{font-size:25px;font-weight:900;letter-spacing:-.03em;margin-top:10px}
@@ -490,12 +490,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-7</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-6';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-7';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -1277,7 +1277,7 @@ async function saveProfile(){const name=$('#pfname').value.trim(),bio=$('#pfbio'
  try{const d=await api('/api/profile','POST',{name,bio,username});const changed=d.user.username!==me.username;me=d.user;closeSheet();toast(changed?'Username sekarang @'+me.username:'Profil tersimpan');loadProfile();loadFeed()}
  catch(e){if(b){b.disabled=false;b.textContent='Simpan Profil'}toast(e.message);const note=$('#pfusernote');if(note){note.textContent='✕ '+e.message;note.style.color='#dc2626'}}}
 async function requestVerify(){try{const d=await api('/api/profile/verify-request','POST',{});toast(d.note||'Permintaan terkirim');if(d.verified){me.verified=1;loadProfile()}}catch(e){toast(e.message)}}
-async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="yt-banner"></div><div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Hiburan • Live • Sawer Interaktif</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgifev ${CGIFE_VER}</p></div>`;return}
+async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class="yt-banner"></div><div class="profhead">${logoHTML(44)}<p style="color:#666;margin:10px">Watch. Go Live. Reward Creators.</p><button class="bigbtn" style="margin-top:14px" onclick="openAuth()">Masuk dengan Google</button><button class="bigbtn" style="margin-top:12px;background:#111;display:flex;align-items:center;justify-content:center;gap:9px" onclick="openDownload()"><span style="filter:invert(1) brightness(2)">${IC.download}</span>Download Aplikasi</button><p style="color:#bbb;font-size:12px;margin-top:16px">Cgifev ${CGIFE_VER}</p></div>`;return}
  try{const d=await api('/api/me');me=d.user;myCoins=d.coins;
  $('#scr-profile').innerHTML=`
  <div class="yt-head" style="padding-bottom:4px"><span style="font-weight:900;font-size:19px;letter-spacing:-.02em">@${esc(me.username)}</span><span class="sp"></span>
@@ -1390,7 +1390,7 @@ function loadScript(src){return new Promise((res,rej)=>{if(document.querySelecto
  const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function authDone(d){token=d.token;localStorage.cgife_token=d.token;me=d.user;closeSheet();chipStart();
  toast((d.baru?'Selamat datang di Cgifev, @':'Selamat datang kembali, @')+me.username+(d.baru?' • bonus 200 koin':''));go('profile')}
-async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Hiburan • Live • Sawer Interaktif</p>
+async function openAuth(){sheet(`<div style="text-align:center">${logoHTML(42)}<p style="color:#666">Watch. Go Live. Reward Creators.</p>
  <p style="color:#888;font-size:14px;margin:14px 0 4px">Masuk atau daftar pakai akunmu, bonus 200 koin untuk pengguna baru.</p></div>
  <div id="gbtn" style="display:flex;justify-content:center;margin:14px 0 4px;min-height:44px"></div>
  <div id="authnote" style="color:#999;font-size:13px;text-align:center;margin-top:12px"></div>
@@ -2008,7 +2008,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Cgifev terpasang di HP')});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function openDownload(){
- if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgifev Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgifev dari layar utama HP.</p><p style="color:#999;font-size:13px">Versi terpasang: <b>${CGIFE_VER}</b></p><button class="bigbtn" onclick="manualUpdate()">↻ Perbarui Aplikasi</button><p style="color:#999;font-size:13px;margin-top:10px;line-height:1.55">Update juga berjalan otomatis saat aplikasi dibuka. Tombol ini untuk cek &amp; pakai versi terbaru sekarang.</p></div>`);return}
+ if(isStandalone()){sheet(`<div style="text-align:center;padding:6px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px"><h3 style="margin:12px 0 6px">Cgifev Sudah Terpasang</h3><p style="color:#666">Kamu sedang membuka aplikasi Cgifev dari layar utama HP.</p><p style="color:#999;font-size:13px">Versi terpasang: <b>${CGIFE_VER}</b></p><button class="bigbtn" onclick="manualUpdate()">↻ Perbarui Aplikasi</button><a href="cgife.apk" download="Cgifev.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Cgifev Terbaru</button></a><p style="color:#999;font-size:13px;margin-top:10px;line-height:1.55">Ikon lama di layar HP masih bernama Cgife? Pasang APK terbaru ini untuk menimpa aplikasi lama agar namanya menjadi Cgifev. Bila ikon pintasan lama tetap tidak berubah, hapus ikon lama itu lalu pasang aplikasi lagi.</p></div>`);return}
  sheet(`<div style="text-align:center;padding:4px 2px"><img src="icons/icon-192.png" width="84" height="84" style="border-radius:20px;box-shadow:0 8px 24px rgba(124,58,237,.35)"><h3 style="margin:12px 0 4px;font-size:21px">Download Aplikasi Cgifev</h3><p style="color:#666;margin-bottom:16px">Pasang Cgifev di layar utama HP, buka sekali ketuk seperti aplikasi biasa.</p>
  <button class="bigbtn" onclick="installApp()">⬇ Pasang Aplikasi</button>
  <a href="cgife.apk" download="Cgifev.apk" style="display:block;text-decoration:none;margin-top:12px"><button class="bigbtn" style="background:#111">Download APK Android</button></a>

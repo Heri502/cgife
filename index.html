@@ -454,6 +454,28 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .ad-invideo .ad-x{position:static;flex:none;background:rgba(255,255,255,.16);width:28px;height:28px}
 @media (prefers-reduced-motion:reduce){.ad-card,.ad-invideo{animation:none}}
 
+/* Postingan publik ala X (Heri 29 Des 2026): teks/gambar di beranda+channel */
+.pub-composer{display:flex;align-items:center;gap:11px;margin:2px 12px 18px;padding:12px 14px;border:1px solid #ececec;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06);cursor:pointer;animation:ytIn .45s var(--ease) both}
+.pub-composer .avatar{width:40px;height:40px;border:0;flex:none}
+.pub-composer .ph{flex:1;color:#8a8a93;font-size:15px}
+.pub-composer .go{flex:none;border:0;border-radius:999px;background:#0f0f0f;color:#fff;font-weight:700;font-size:13.5px;padding:9px 16px;cursor:pointer}
+.pub-card{margin:0 12px 18px;padding:14px 16px 10px;border:1px solid #ececec;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06);animation:ytIn .45s var(--ease) both;cursor:pointer}
+.pub-head{display:flex;align-items:center;gap:11px}
+.pub-head .avatar{width:42px;height:42px;border:0;flex:none}
+.pub-name{font-size:15.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.pub-sub{color:#606060;font-size:13px;margin-top:1px}
+.pub-text{font-size:15.5px;line-height:1.55;margin-top:11px;white-space:pre-wrap;word-break:break-word;color:#141414}
+.pub-img{margin-top:12px;border-radius:14px;overflow:hidden;background:#f2f2f5}
+.pub-img img{width:100%;max-height:520px;object-fit:cover;display:block}
+.pub-acts{display:flex;gap:6px;margin-top:10px;border-top:1px solid #f2f2f5;padding-top:6px}
+.pub-act{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;border-radius:999px;padding:9px 6px;font-size:13.5px;font-weight:700;color:#444;cursor:pointer;transition:transform .18s var(--ease),background .18s}
+.pub-act:active{transform:scale(.92);background:#f2f2f2}
+.pub-act svg{width:20px;height:20px;flex:none}
+.pub-act.on{color:#ff2e55}
+.pub-prev{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#f2f2f5}
+.pub-prev img{width:100%;max-height:340px;object-fit:cover;display:block}
+.pub-prev button{position:absolute;right:9px;top:9px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:12.5px;padding:8px 13px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.pub-card,.pub-composer{animation:none}}
 </style></head><body><div id="app">
 <div class="screen" id="scr-home"></div><div class="screen" id="scr-subs"></div><div class="screen" id="scr-watch"></div><div class="screen" id="scr-channel"></div><div id="feed" style="display:none"></div>
 <div class="screen" id="scr-wallet"></div>
@@ -461,16 +483,16 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-3</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-4</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-3';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-4';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
-let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',shareId=+new URLSearchParams(location.search).get('v')||0,videos=[],curLive=null,liveTimer=null,chatAfter=0,nextCursor=null,feedLoading=false;
+let token=localStorage.cgife_token||'',me=null,myCoins=0,feedMode='fyp',shareId=+new URLSearchParams(location.search).get('v')||0,sharePostId=+new URLSearchParams(location.search).get('p')||0,videos=[],curLive=null,liveTimer=null,chatAfter=0,nextCursor=null,feedLoading=false;
 const $=s=>document.querySelector(s);
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -554,9 +576,9 @@ async function uploadPhoto(inp){const f0=inp.files&&inp.files[0];if(!f0)return;t
 async function deletePhoto(){try{const d=await api('/api/profile/photo','DELETE');if(me)me.avatar_v=d.avatar_v||0;closeSheet();toast('Foto profil dihapus');loadProfile();loadFeed()}catch(e){toast(e.message)}}
 function nav(active,light){const bt=document.getElementById('boot');if(bt)bt.style.display='none';$('#nav').className='';
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['shorts',IC.shorts,'Shorts'],['create','+',''],['subs',IC.subs,'Subscription'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
- k==='create'?`<div class="nv" onclick="openUpload()"><div class="create">${IC.plus}</div></div>`:
+ k==='create'?`<div class="nv" onclick="openCreate()"><div class="create">${IC.plus}</div></div>`:
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
-let ytChip='beranda',homeVideos=[],homeLives=[],subsVideos=[],watchVideo=null,homeAds=null,adHidden=false;const adSeen=new Set();
+let ytChip='beranda',homeVideos=[],homeLives=[],homePosts=[],myPosts=[],channelPosts=[],subsVideos=[],watchVideo=null,homeAds=null,adHidden=false;const adSeen=new Set();
 /* Tombol kembali HP (Heri 28 Des): setiap layar masuk history browser,
    back kembali ke halaman sebelumnya di dalam Cgifev, bukan keluar.
    Sheet terbuka: back menutup sheet dulu. Live jalan: back keluar live. */
@@ -603,10 +625,11 @@ function ytHead(){return `<div class="yt-head">${logoHTML(25)}<span style="color
  <div class="yt-chips">${[['beranda','Beranda'],['subs','Subscription'],['shorts','Shorts'],['live','Live'],['terbaru','Terbaru'],['populer','Populer']].map(([k,t])=>`<button class="yt-chip ${ytChip===k?'on':''}" onclick="ytChipGo('${k}')">${t}</button>`).join('')}</div>`}
 function ytChipGo(k){if(k==='shorts')return go('shorts');if(k==='live')return go('live');if(k==='subs')return go('subs');ytChip=k;renderHome()}
 async function loadHome(){const el=$('#scr-home');el.innerHTML=ytHead()+'<div class="yt-skel"></div><div class="yt-skel"></div>';
- try{const d=await api('/api/feed?mode=fyp&limit=20'+(shareId?'&v='+shareId:''));homeVideos=d.videos||[];homeLives=d.lives||[];if(d.ads)homeAds=d.ads;
+ try{const d=await api('/api/feed?mode=fyp&limit=20'+(shareId?'&v='+shareId:''));homeVideos=d.videos||[];homeLives=d.lives||[];homePosts=d.posts||[];if(d.ads)homeAds=d.ads;
   renderHome();
   if(!homeAds)api('/api/ads').then(d=>{homeAds=d.ads;if($('#scr-home').classList.contains('on'))renderHome()}).catch(()=>{});
   if(shareId){const v=homeVideos.find(x=>x.id===shareId);shareId=0;if(v)openWatch(v.id)}
+  if(sharePostId){const pid=sharePostId;sharePostId=0;openPostDetail(pid)}
  }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="loadHome()">Coba Lagi</button></div>`}}
 function subBtnHTML(v,sm){if(me&&v.user_id===me.id)return'';
  return `<button class="yt-subbtn ${sm?'sm':''} ${v.following?'on':''}" data-sub-uid="${v.user_id}" onclick="event.stopPropagation();ytSubscribe(${v.user_id},this)">${v.following?'Disubscribe':'Subscribe'}</button>`}
@@ -701,6 +724,7 @@ function ytCard(v,i){const dur=ytDur(v);return `<article class="yt-card" style="
  <div class="yt-cardacts"><button class="yt-dots" aria-label="Menu video" onclick="event.stopPropagation();ytVideoMenu(${v.id})">⋮</button>${subBtnHTML(v,1)}</div></div></article>`}
 function ytShelf(list){if(!list.length)return'';return `<section class="yt-shelf"><h3><span style="color:#ff0033;display:inline-flex">${IC.shorts}</span>Shorts</h3>
  <div class="yt-shelfgrid">${list.slice(0,6).map(v=>`<div class="yt-short" onclick="openShorts(${v.id})"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="ov">${ytTitle(v)}<small>▶ ${fmtNum(v.views)} x ditonton</small></div></div>`).join('')}</div></section>`}
+function composerHTML(){return `<div class="pub-composer" onclick="openCompose()">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900;border-radius:50%">C</span>`}<span class="ph">${me?'Tulis postingan…':'Masuk Google untuk membuat postingan'}</span><button class="go" onclick="event.stopPropagation();openCompose()">Posting</button></div>`}
 function renderHome(){const el=$('#scr-home');if(!el)return;
  let list=[...homeVideos];
  if(ytChip==='terbaru')list.sort((a,b)=>b.created-a.created);
@@ -708,11 +732,139 @@ function renderHome(){const el=$('#scr-home');if(!el)return;
  const liveCards=homeLives.map((l,i)=>`<article class="yt-card" onclick="joinLive(${l.id},'${esc(l.username)}',${l.user_id},${l.avatar_v||0})">
   <div class="yt-thumb" style="background:linear-gradient(140deg,#1a0533,#831843)"><img src="${API}/api/avatar/${encodeURIComponent(l.username)}?v=${l.avatar_v||0}" alt="" style="object-fit:contain;padding:26px" onerror="this.style.visibility='hidden'"><span class="yt-livebadge">LIVE</span></div>
   <div class="yt-meta"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${avatar(l.username,l.avatar_v)}</span><div style="flex:1;min-width:0"><div class="yt-title">${esc(l.title||'Live Cgifev')}</div><div class="yt-sub"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(l.username)}')">${esc(l.name||l.username)}</span>${vBadge(l.verified,14)}<br>Sedang live sekarang</div></div><div class="yt-cardacts">${subBtnHTML(l,1)}</div></div></article>`).join('');
- if(!list.length&&!liveCards){el.innerHTML=ytHead()+adCardHTML()+'<div class="empty">Belum ada video.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="openUpload()">+ Upload Video</button></div>';return}
+ const posts=[...homePosts].sort((a,b)=>b.created-a.created||b.id-a.id);
+ if(!list.length&&!liveCards&&!posts.length){el.innerHTML=ytHead()+composerHTML()+adCardHTML()+'<div class="empty">Belum ada video.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="openUpload()">+ Upload Video</button></div>';return}
  const shorts=list.filter(v=>(+v.duration||0)>0&&+v.duration<=60);
  const shelf=ytShelf(shorts.length?shorts:list.slice(2,8));
- el.innerHTML=ytHead()+adCardHTML()+liveCards+list.slice(0,2).map(ytCard).join('')+shelf+list.slice(2).map((v,i)=>ytCard(v,i+2)).join('')+
+ /* postingan publik tercampur rapi: sesudah 2 video pertama + rak Shorts,
+    lalu 1 postingan tiap 2 video berikutnya */
+ let body='',pi=0;
+ body+=list.slice(0,2).map(ytCard).join('')+shelf;
+ if(posts[pi])body+=postCard(posts[pi++]);
+ for(let i=2;i<list.length;i+=2){body+=list.slice(i,i+2).map((v,j)=>ytCard(v,i+j)).join('');
+  if(posts[pi])body+=postCard(posts[pi++])}
+ while(posts[pi])body+=postCard(posts[pi++]);
+ el.innerHTML=ytHead()+composerHTML()+adCardHTML()+liveCards+body+
  `<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgifev ${CGIFE_VER}</p>`;observePreviews(el)}
+
+/* ===== Postingan publik ala X (Heri 29 Des 2026): teks/gambar, suka,
+   komentar, bagikan, hapus sendiri. Tampil di beranda + tab Postingan. ===== */
+const PUB_HEART=f=>`<svg viewBox="0 0 24 24" fill="${f?'#ff2e55':'none'}" stroke="${f?'#ff2e55':'currentColor'}" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>`;
+const PUB_CMT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>`;
+const PUB_SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7.5 7.5L12 3l4.5 4.5"/><path d="M5 13v6.5A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V13"/></svg>`;
+const PUB_IMG=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5.5-5 4 3.5L17 11l4 4"/></svg>`;
+function findPost(id){return [...homePosts,...myPosts,...channelPosts].find(x=>x.id===id)}
+function postCard(p,detail){const own=me&&p.user_id===me.id;
+ return `<article class="pub-card" data-post="${p.id}" ${detail?'':`onclick="openPostDetail(${p.id})"`} style="${detail?'margin:0 0 6px;box-shadow:none;cursor:default':''}">
+  <div class="pub-head"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(p.username)}')">${avatar(p.username,p.avatar_v)}</span>
+   <div style="flex:1;min-width:0"><div class="pub-name"><span class="chanlink" onclick="event.stopPropagation();openChannel('${esc(p.username)}')">${esc(p.name||p.username)}</span>${vBadge(p.verified,15)}</div>
+   <div class="pub-sub">@${esc(p.username)} • ${ytAgo(p.created)}</div></div>
+   ${own?`<button class="yt-dots" aria-label="Menu postingan" onclick="event.stopPropagation();postMenu(${p.id})">⋮</button>`:subBtnHTML(p,1)}</div>
+  ${p.text?`<div class="pub-text">${esc(p.text)}</div>`:''}
+  ${p.has_image?`<div class="pub-img"><img src="${API}/api/post/${p.id}/image" alt="" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`:''}
+  <div class="pub-acts">
+   <button class="pub-act ${p.liked?'on':''}" data-post-like="${p.id}" onclick="event.stopPropagation();likePost(${p.id},this)">${PUB_HEART(p.liked)}<span>${fmtNum(p.likes)}</span></button>
+   <button class="pub-act" onclick="event.stopPropagation();openPostDetail(${p.id})">${PUB_CMT}<span data-post-cmts="${p.id}">${fmtNum(p.comments)}</span></button>
+   <button class="pub-act" onclick="event.stopPropagation();sharePost(${p.id})">${PUB_SHARE}<span>Bagikan</span></button>
+  </div></article>`}
+function openCreate(){sheet(`<h3>Buat di Cgifev</h3>
+ <div class="menurow" onclick="openUpload()"><span class="mic">▶</span><b style="flex:1">Upload Video</b><span>›</span></div>
+ <div class="menurow" onclick="openCompose()"><span class="mic">✎</span><b style="flex:1">Buat Postingan</b><span style="color:#888;font-size:13px">teks / gambar</span><span>›</span></div>`)}
+let composeImgData='',composeBusy=false;
+async function openCompose(){if(needLogin())return;if(!await verifySession())return;
+ composeImgData='';composeBusy=false;
+ sheet(`<h3>Buat Postingan</h3>
+  <div style="display:flex;align-items:center;gap:11px;margin-top:12px">${avatar(me.username,me.avatar_v)}
+   <div><div class="pub-name">${esc(me.name)}${vBadge(me.verified,15)}</div><div class="pub-sub">@${esc(me.username)} • publik</div></div></div>
+  <textarea id="pubtext" maxlength="500" rows="4" placeholder="Tulis postingan…" style="resize:vertical" oninput="composeState()"></textarea>
+  <div style="display:flex;align-items:center;gap:9px">
+   <button class="bigbtn btn-soft" style="width:auto;padding:11px 16px;display:inline-flex;align-items:center;gap:8px" onclick="document.getElementById('pubfile').click()">${PUB_IMG}<span id="pubimgbtn">Tambah Gambar</span></button>
+   <span style="flex:1"></span><span id="pubcount" style="color:#aaa;font-size:12.5px;font-weight:700">0/500</span></div>
+  <input id="pubfile" type="file" accept="image/*" style="display:none" onchange="onPickPostImage(this)">
+  <div id="pubprev"></div>
+  <button class="bigbtn" id="pubsend" style="margin-top:14px;opacity:.45" disabled onclick="sendPost()">Posting</button>
+  <p style="color:#888;font-size:12.5px;margin-top:9px;text-align:center">Bisa teks saja, gambar saja, atau keduanya. Gambar dikompres otomatis di HP.</p>`);
+ setTimeout(()=>{const t=$('#pubtext');if(t)t.focus()},120)}
+function composeState(){const t=$('#pubtext');if(!t)return;
+ $('#pubcount').textContent=t.value.length+'/500';
+ const ok=!!(t.value.trim()||composeImgData),b=$('#pubsend');
+ if(b&&!composeBusy){b.disabled=!ok;b.style.opacity=ok?'1':'.45'}}
+async function onPickPostImage(inp){const f0=inp.files&&inp.files[0];if(!f0)return;
+ toast('Mengompres gambar…');
+ try{const f=new Blob([await f0.arrayBuffer()],{type:f0.type||'image/jpeg'});/* salin dulu: izin galeri bisa kedaluwarsa */
+  const bmp=await createImageBitmap(f).catch(()=>null);
+  const img=bmp||await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+  let scale=Math.min(1,1080/Math.max(img.width,img.height)),data='';
+  for(const q of [0.82,0.7,0.58,0.45]){
+   const cv=document.createElement('canvas');
+   cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+   data=cv.toDataURL('image/jpeg',q).split(',')[1];
+   if(data.length<=880000)break;scale*=0.75}
+  if(!data||data.length>900000)throw new Error('Gambar terlalu besar, pilih gambar lain');
+  composeImgData=data;
+  $('#pubprev').innerHTML=`<div class="pub-prev"><img src="data:image/jpeg;base64,${data}" alt=""><button onclick="clearPostImage()">Hapus gambar</button></div>`;
+  $('#pubimgbtn').textContent='Ganti Gambar';composeState();toast('Gambar siap');
+ }catch(e){toast('Gagal memuat gambar: '+pesanError(e))}
+ inp.value=''}
+function clearPostImage(){composeImgData='';const pv=$('#pubprev');if(pv)pv.innerHTML='';
+ const b=$('#pubimgbtn');if(b)b.textContent='Tambah Gambar';composeState()}
+async function sendPost(){if(composeBusy)return;const t=$('#pubtext'),text=t?t.value.trim():'';
+ if(!text&&!composeImgData)return toast('Tulis teks atau tambah gambar dulu');
+ composeBusy=true;const b=$('#pubsend');if(b){b.disabled=true;b.textContent='Mengirim…'}
+ try{const d=await api('/api/posts','POST',{text,mime:composeImgData?'image/jpeg':undefined,data:composeImgData||undefined},{timeout:90000});
+  composeImgData='';closeSheet();toast('Postingan tayang ✔');
+  if(d.post){homePosts=[d.post,...homePosts.filter(x=>x.id!==d.post.id)];
+   myPosts=[d.post,...myPosts.filter(x=>x.id!==d.post.id)]}
+  if($('#scr-home').classList.contains('on'))renderHome();
+  if($('#scr-profile').classList.contains('on'))renderMyPosts();
+ }catch(e){composeBusy=false;if(b){b.disabled=false;b.textContent='Posting'}composeState();toast(pesanError(e))}}
+async function likePost(id,btn){if(needLogin())return;
+ try{const d=await api('/api/post/'+id+'/like','POST',{});
+  [...homePosts,...myPosts,...channelPosts].forEach(x=>{if(x.id===id){x.likes=d.likes;x.liked=d.liked?1:0}});
+  document.querySelectorAll(`[data-post-like="${id}"]`).forEach(el=>{
+   el.classList.toggle('on',!!d.liked);el.innerHTML=PUB_HEART(d.liked)+`<span>${fmtNum(d.likes)}</span>`});
+ }catch(e){toast(e.message)}}
+async function sharePost(id){const url=location.origin+location.pathname+'?p='+id;
+ try{if(navigator.share){await navigator.share({title:'Cgifev',text:'Lihat postingan di Cgifev',url});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);toast('Link postingan disalin')}catch(e){toast(url)}}
+function postMenu(id){sheet(`<h3>Postingan Saya</h3>
+ <div class="menurow" onclick="sharePost(${id})"><span class="mic">↗</span><b style="flex:1">Bagikan Postingan</b><span>›</span></div>
+ <div class="menurow" onclick="confirmDeletePost(${id})"><span class="mic" style="color:#dc2626">🗑</span><b style="flex:1;color:#dc2626">Hapus Postingan</b><span>›</span></div>`)}
+function confirmDeletePost(id){const p=findPost(id);
+ sheet(`<h3>Hapus postingan ini?</h3>
+  <p style="color:#666;font-size:14px;margin:10px 0">${p&&p.text?'“'+esc(p.text.slice(0,120))+'”<br><br>':''}Postingan, gambar, suka, dan komentarnya dihapus permanen. Tidak bisa dikembalikan.</p>
+  <button class="bigbtn" id="pubdelbtn" style="background:#dc2626;color:#fff" onclick="doDeletePost(${id})">Ya, Hapus Permanen</button>
+  <button class="bigbtn btn-soft" style="margin-top:10px" onclick="closeSheet()">Batal</button>`)}
+async function doDeletePost(id){const b=$('#pubdelbtn');if(b){b.disabled=true;b.textContent='Menghapus…'}
+ try{await api('/api/post/'+id,'DELETE');closeSheet();toast('Postingan dihapus');
+  homePosts=homePosts.filter(x=>x.id!==id);myPosts=myPosts.filter(x=>x.id!==id);channelPosts=channelPosts.filter(x=>x.id!==id);
+  document.querySelectorAll(`[data-post="${id}"]`).forEach(el=>el.remove());
+  if($('#myposts'))renderMyPosts();
+ }catch(e){if(b){b.disabled=false;b.textContent='Ya, Hapus Permanen'}toast(e.message)}}
+async function openPostDetail(id){let p=findPost(id);
+ sheet(`<h3 style="text-align:center">Postingan</h3><div id="pubdetail" style="margin-top:12px">${p?postCard(p,1):'Memuat…'}</div>
+  <div id="pubcmts" style="margin:8px 0">Memuat komentar…</div>
+  <div style="display:flex;gap:9px"><input id="pubcmtin" placeholder="Tulis komentar…" style="margin:0" onkeydown="if(event.key==='Enter')sendPostComment(${id})"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="sendPostComment(${id})">Kirim</button></div>`);
+ try{if(!p){const d=await api('/api/posts?id='+id);p=d.posts&&d.posts[0];
+   if(p){homePosts=[p,...homePosts.filter(x=>x.id!==p.id)];const el=$('#pubdetail');if(el)el.innerHTML=postCard(p,1)}}
+  const d=await api('/api/post/'+id+'/comments');
+  const el=$('#pubcmts');if(el)el.innerHTML=d.comments.length?d.comments.map(c=>`<div class="cmt">${avatar(c.username,c.avatar_v)}<div><b>${esc(c.name||c.username)}</b>${vBadge(c.verified,15)} <span style="color:#888;font-size:12.5px">@${esc(c.username)} • ${ytAgo(c.created)}</span><div>${esc(c.text)}</div></div></div>`).join(''):'<p style="color:#888;text-align:center;padding:10px 0">Belum ada komentar</p>';
+ }catch(e){const el=$('#pubcmts');if(el)el.innerHTML=`<p style="color:#c00;text-align:center">${esc(e.message)}</p>`}}
+async function sendPostComment(id){if(needLogin())return;const inp=$('#pubcmtin'),t=inp?inp.value.trim():'';
+ if(!t)return;
+ try{await api('/api/post/'+id+'/comments','POST',{text:t});
+  [...homePosts,...myPosts,...channelPosts].forEach(x=>{if(x.id===id)x.comments=(+x.comments||0)+1});
+  const p=findPost(id);
+  document.querySelectorAll(`[data-post-cmts="${id}"]`).forEach(el=>el.textContent=fmtNum(p?p.comments:0));
+  openPostDetail(id);
+ }catch(e){toast(e.message)}}
+function renderMyPosts(){const post=$('#myposts');if(!post)return;
+ post.innerHTML=`<div style="padding:14px 12px 4px"><button class="bigbtn" onclick="openCompose()">✎ Buat Postingan</button></div>`+
+  (myPosts.length?`<div style="padding-top:14px">${myPosts.map(p=>postCard(p)).join('')}</div>`
+   :'<div class="empty">Belum ada postingan.<br>Buat postingan teks atau gambar pertamamu.</div>')}
+async function loadMyPosts(){try{const d=await api('/api/posts?u='+encodeURIComponent(me.username));
+  myPosts=d.posts||[];renderMyPosts()}catch(e){}}
 
 /* ===== Iklan Cgifev: slot atas beranda + dalam video populer =====
    Kartu iklan di dalam aliran scroll (tidak menutup aplikasi/video),
@@ -822,7 +974,7 @@ async function openChannel(username,opts){opts=opts||{};if(me&&username===me.use
  go('channel',false,{arg:username,fromPop:opts.fromPop});const el=$('#scr-channel');el.scrollTop=0;
  el.innerHTML=ytHead()+'<div class="yt-skel"></div><div class="yt-skel"></div>';
  try{const d=await api('/api/channel?u='+encodeURIComponent(username));
-  channelUser=d.user;channelVideos=d.videos||[];
+  channelUser=d.user;channelVideos=d.videos||[];channelPosts=d.posts||[];
   homeVideos=[...channelVideos,...homeVideos.filter(x=>!channelVideos.some(y=>y.id===x.id))];
   const u=channelUser;
   el.innerHTML=`<div class="yt-head"><button class="yt-icbtn" aria-label="Kembali" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span style="font-weight:900;font-size:17px">@${esc(u.username)}</span><span class="sp"></span>
@@ -834,10 +986,13 @@ async function openChannel(username,opts){opts=opts||{};if(me&&username===me.use
    ${u.bio?`<div class="bio">${esc(u.bio)}</div>`:''}
    <div class="yt-chanbtns">${subBtnHTML({user_id:u.id,following:u.following},0)||'<button class="yt-subbtn on" onclick="go(\'profile\')">Channel Saya</button>'}</div>
   </div>
-  <div class="yt-tabs"><div class="yt-tab on">Video</div></div>
-  <div style="padding-top:16px">${channelVideos.length?channelVideos.map(ytCard).join(''):'<div class="empty">Channel ini belum punya video</div>'}</div>`;
+  <div class="yt-tabs"><div class="yt-tab on" id="ctab-video" onclick="chanTab('video')">Video</div><div class="yt-tab" id="ctab-post" onclick="chanTab('post')">Postingan</div></div>
+  <div id="chan-videos" style="padding-top:16px">${channelVideos.length?channelVideos.map(ytCard).join(''):'<div class="empty">Channel ini belum punya video</div>'}</div>
+  <div id="chan-posts" style="display:none;padding-top:16px">${channelPosts.length?channelPosts.map(x=>postCard(x)).join(''):'<div class="empty">Channel ini belum punya postingan</div>'}</div>`;
   observePreviews(el);
  }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="go('home')">Kembali ke Beranda</button></div>`}}
+function chanTab(k){['video','post'].forEach(x=>{const t=$('#ctab-'+x);if(t)t.classList.toggle('on',x===k)});
+ const v=$('#chan-videos'),po=$('#chan-posts');if(v)v.style.display=k==='video'?'block':'none';if(po)po.style.display=k==='post'?'block':'none'}
 async function ytLike(id,btn){if(needLogin())return;
  try{const d=await api('/api/video/'+id+'/like','POST',{});
   btn.querySelector('span').textContent=fmtNum(d.likes);
@@ -1122,6 +1277,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span style="font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
  <div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
  <div class="menurow" onclick="openUpload()"><span class="mic">＋</span><b style="flex:1">Upload Video</b><span>›</span></div>
+ <div class="menurow" onclick="openCompose()"><span class="mic">✎</span><b style="flex:1">Buat Postingan</b><span>›</span></div>
  <div class="menurow" onclick="go('live')"><span class="mic">●</span><b style="flex:1">Live &amp; Sawer</b><span>›</span></div>
  <div class="menurow" onclick="go('friends')"><span class="mic">◎</span><b style="flex:1">Teman / Creator</b><span>›</span></div>
  <div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span>›</span></div>
@@ -1129,7 +1285,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="openChip()"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span style="font-weight:800">${chipOn()?'Aktif':'Mati'}</span><span>›</span></div>
  ${d.owner?`<div class="menurow" onclick="openAdmin()"><span class="mic">★</span><b style="flex:1">Admin Heri62</b><span>›</span></div>`:''}
  <div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div></div>`;
- loadMyVideos()}catch(e){toast(e.message)}}
+ loadMyVideos();loadMyPosts()}catch(e){toast(e.message)}}
 let myVideos=[];
 let profSort='terbaru',profTabCur='videos',myNow=0;
 function profTab(k){profTabCur=k;['videos','post','menu'].forEach(x=>{const t=$('#ptab-'+x);if(t)t.classList.toggle('on',x===k)});
@@ -1149,10 +1305,7 @@ function renderMyVideos(){const el=$('#myvideos');if(!el)return;
  const empty='<div class="empty">Belum ada video.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="openUpload()">+ Upload Video</button></div>';
  el.innerHTML=list.length?`<div class="yt-grid">${list.map(v=>{const sch=v.publish_at&&v.publish_at>myNow;
    return `<div class="yt-cell" onclick="playMyVideo(${v.id},${sch?1:0})"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${sch?'<span class="sch" style="position:absolute;top:7px;left:7px;background:#ffd60a;color:#111;font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 8px">Terjadwal</span>':''}<button class="mydel" aria-label="Menu video" onclick="event.stopPropagation();myVideoMenu(${v.id})">⋮</button><div class="ov">▶ ${fmtNum(v.views)} x ditonton</div></div>`}).join('')}</div>`:empty;
- const post=$('#myposts');if(post)post.innerHTML=list.length?list.map(v=>{const sch=v.publish_at&&v.publish_at>myNow;
-  return `<div class="yt-post" onclick="playMyVideo(${v.id},${sch?1:0})"><div class="th"><img src="${API}/api/video/${v.id}/poster" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${ytDur(v)?`<span class="yt-dur">${ytDur(v)}</span>`:''}</div>
-  <div style="flex:1;min-width:0"><div class="yt-title" style="font-size:15px">${ytTitle(v)}</div><div class="yt-sub">${fmtNum(v.views)} x ditonton • ${ytAgo(v.created)}${sch?' • Terjadwal':''}<br>♥ ${fmtNum(v.likes)} • 💬 ${fmtNum(v.comments)}</div></div>
-  <button class="yt-dots" onclick="event.stopPropagation();myVideoMenu(${v.id})">⋮</button></div>`}).join(''):empty}
+ renderMyPosts()}
 function fmtNum(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' jt':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+' rb':String(n)}
 function playMyVideo(id,sch){if(sch){toast('Video terjadwal, belum tayang. Kelola di Studio Creator');return}
  const v=myVideos.find(x=>x.id===id);if(v&&me)homeVideos=[{...v,username:me.username,name:me.name,verified:me.verified,avatar_v:me.avatar_v,user_id:me.id,music:v.music||'Suara asli',following:0,liked:0},...homeVideos.filter(x=>x.id!==id)];

@@ -315,17 +315,23 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 /* ===== Cgifev ala YouTube (Heri 28 Des 2026): kreatif, smooth, ringan ===== */
 #scr-home,#scr-subs,#scr-watch,#scr-posts{background:#fff;color:#0f0f0f}
 .pub-title{padding:2px 16px 12px;font-size:24px;font-weight:900;letter-spacing:-.03em}
-.yt-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:14px;padding:12px 16px 8px}
-.yt-head .sp{flex:1}
+.yt-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.yt-head .logoMark{flex:none;white-space:nowrap}
+.yt-ver{flex:none;white-space:nowrap;color:#bbb;font-size:10px;font-weight:700}
+.yt-head .yt-icbtn,.yt-head .avatar{flex:none}
+.yt-head .sp{flex:1;min-width:0}
 .yt-icbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s var(--ease),background .18s}
 .yt-icbtn:active{transform:scale(.86);background:#f2f2f2}
 .yt-icbtn svg{width:24px;height:24px;stroke:#0f0f0f}
 .yt-head .avatar{width:34px;height:34px;border:0;cursor:pointer}
 .yt-chips{display:flex;gap:8px;padding:6px 16px 12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:60px;z-index:7;background:rgba(255,255,255,.96)}
 .yt-chips::-webkit-scrollbar{display:none}
-.yt-chip{flex:none;border:0;background:#f2f2f2;color:#0f0f0f;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .18s var(--ease),background .2s,color .2s}
+.yt-chip{display:inline-flex;align-items:center;gap:6px;flex:none;border:0;background:#f2f2f2;color:#0f0f0f;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .18s var(--ease),background .2s,color .2s}
 .yt-chip:active{transform:scale(.93)}
 .yt-chip.on{background:#0f0f0f;color:#fff}
+.yt-chip svg{width:16px;height:16px;flex:none}
+.mic svg{width:21px;height:21px;display:block}
+.pub-title{display:flex;align-items:center;gap:9px}.pub-title svg{width:23px;height:23px}
 @keyframes ytIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 .yt-card{padding:0 0 20px;cursor:pointer;animation:ytIn .45s var(--ease) both}
 .yt-thumb{position:relative;margin:0 12px;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:16/9;box-shadow:0 6px 20px rgba(0,0,0,.10)}
@@ -489,7 +495,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-5';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-6';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -522,10 +528,10 @@ gift:`<svg width="38" height="38" viewBox="0 0 24 24"><rect x="3" y="9.5" width=
 plus:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
 shorts:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3.2c.9-.5 2 .1 2.2 1.1l.8 4.2c.1.8-.4 1.5-1.2 1.7L8 13.4c-.9.2-1.8-.5-1.9-1.4L5.5 8c-.1-.8.4-1.5 1.2-1.7l11.1-3.1zM6.2 20.8c-.9.5-2-.1-2.2-1.1l-.8-4.2c-.1-.8.4-1.5 1.2-1.7L16 10.6c.9-.2 1.8.5 1.9 1.4l.6 4c.1.8-.4 1.5-1.2 1.7L6.2 20.8z"/><path d="M10.2 9.1v5.8L15.4 12z" fill="#fff"/></svg>`,
 subs:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 3.5h10M5.5 5.8h13" stroke-linecap="round"/><path d="M10.5 10.8v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>`,
-post:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></svg>`,
+post:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 4.1a2.1 2.1 0 013 3L8.6 18.4 4 19.9l1.5-4.6z"/><path d="M14.8 6.2l3 3"/></svg>`,
 download:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
-function logoHTML(size=34,color='#111'){return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#lg${size})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#lg${size})"/></svg>Cgifev</span>`}
+let logoSeq=0;function logoHTML(size=34,color='#111'){const gid='lg'+size+'-'+(++logoSeq);return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#${gid})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#${gid})"/></svg>Cgifev</span>`}
 let toastT=null;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 async function api(p,m='GET',b,opt={}){const ctl=typeof AbortController!=='undefined'?new AbortController():null;
  const timer=ctl?setTimeout(()=>ctl.abort(),opt.timeout||25000):null;
@@ -621,12 +627,13 @@ function go(k,force,opts){opts=opts||{};closeSheet();
 const ytDur=v=>{const d=+v.duration||0;if(!d)return'';const h=d/3600|0,m=d%3600/60|0,x=d%60|0;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
 const ytTitle=v=>esc(String(v.caption||'Video Cgifev').replace(/#\w+/g,'').trim()||'Video Cgifev');
 const ytAgo=t=>{const x=Math.max(0,Math.floor(Date.now()/1000)-(+t||0));return x<3600?Math.max(1,x/60|0)+' menit lalu':x<86400?(x/3600|0)+' jam lalu':x<2592000?(x/86400|0)+' hari lalu':x<31536000?(x/2592000|0)+' bulan lalu':(x/31536000|0)+' tahun lalu'};
-function ytHead(){return `<div class="yt-head">${logoHTML(25)}<span style="color:#bbb;font-size:10px;font-weight:700">${CGIFE_VER}</span><span class="sp"></span>
+function ytHead(){return `<div class="yt-head">${logoHTML(25)}<span class="yt-ver">${CGIFE_VER}</span><span class="sp"></span>
  <button class="yt-icbtn" aria-label="Live" onclick="go('live')">${IC.live}</button>
  <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button>
  <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
- <div class="yt-chips">${[['beranda','Beranda'],['subs','Subscription'],['shorts','Shorts'],['live','Live'],['terbaru','Terbaru'],['populer','Populer']].map(([k,t])=>`<button class="yt-chip ${ytChip===k?'on':''}" onclick="ytChipGo('${k}')">${t}</button>`).join('')}</div>`}
-function ytChipGo(k){if(k==='shorts')return go('shorts');if(k==='live')return go('live');if(k==='subs')return go('subs');ytChip=k;renderHome()}
+ ${ytChipsHTML(ytChip)}`}
+function ytChipsHTML(active){return `<div class="yt-chips">${[['beranda','Beranda'],['subs','Subscription'],['posts','Postingan'],['shorts','Shorts'],['live','Live'],['terbaru','Terbaru'],['populer','Populer']].map(([k,t])=>`<button class="yt-chip ${active===k?'on':''}" onclick="ytChipGo('${k}')">${k==='posts'?IC.post:''}${t}</button>`).join('')}</div>`}
+function ytChipGo(k){if(k==='posts')return go('posts');if(k==='shorts')return go('shorts');if(k==='live')return go('live');if(k==='subs')return go('subs');ytChip=k;if(curScreen!=='home')return go('home');renderHome()}
 async function loadHome(){const el=$('#scr-home');el.innerHTML=ytHead()+'<div class="yt-skel"></div><div class="yt-skel"></div>';
  try{const d=await api('/api/feed?mode=fyp&limit=20'+(shareId?'&v='+shareId:''));homeVideos=d.videos||[];homeLives=d.lives||[];if(d.ads)homeAds=d.ads;
   renderHome();
@@ -765,11 +772,12 @@ function postCard(p,detail){const own=me&&p.user_id===me.id;
    <button class="pub-act" onclick="event.stopPropagation();openPostDetail(${p.id})">${PUB_CMT}<span data-post-cmts="${p.id}">${fmtNum(p.comments)}</span></button>
    <button class="pub-act" onclick="event.stopPropagation();sharePost(${p.id})">${PUB_SHARE}<span>Bagikan</span></button>
   </div></article>`}
-function postsHead(){return `<div class="yt-head">${logoHTML(25)}<span style="color:#bbb;font-size:10px;font-weight:700">${CGIFE_VER}</span><span class="sp"></span>
+function postsHead(){return `<div class="yt-head">${logoHTML(25)}<span class="yt-ver">${CGIFE_VER}</span><span class="sp"></span>
  <button class="yt-icbtn" aria-label="Live" onclick="go('live')">${IC.live}</button>
  <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button>
  <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
- <div class="pub-title">Postingan</div>`}
+ ${ytChipsHTML('posts')}
+ <div class="pub-title">${IC.post}Postingan</div>`}
 function renderPostsPage(){const el=$('#scr-posts');if(!el)return;
  const posts=[...pubPosts].sort((a,b)=>b.created-a.created||b.id-a.id);
  el.innerHTML=postsHead()+composerHTML()+(posts.length?posts.map(p=>postCard(p)).join('')
@@ -784,7 +792,7 @@ async function loadPostsPage(){const el=$('#scr-posts');if(!pubPosts.length)el.i
 function goPostsCompose(){go('posts');setTimeout(openCompose,90)}
 function openCreate(){sheet(`<h3>Buat di Cgifev</h3>
  <div class="menurow" onclick="openUpload()"><span class="mic">▶</span><b style="flex:1">Upload Video</b><span>›</span></div>
- <div class="menurow" onclick="goPostsCompose()"><span class="mic">✎</span><b style="flex:1">Buat Postingan</b><span style="color:#888;font-size:13px">teks / gambar</span><span>›</span></div>`)}
+ <div class="menurow" onclick="goPostsCompose()"><span class="mic">${IC.post}</span><b style="flex:1">Buat Postingan</b><span style="color:#888;font-size:13px">teks / gambar</span><span>›</span></div>`)}
 let composeImgData='',composeBusy=false;
 async function openCompose(){if(needLogin())return;if(!await verifySession())return;
  composeImgData='';composeBusy=false;
@@ -876,7 +884,7 @@ async function sendPostComment(id){if(needLogin())return;const inp=$('#pubcmtin'
   openPostDetail(id);
  }catch(e){toast(e.message)}}
 function renderMyPosts(){const post=$('#myposts');if(!post)return;
- post.innerHTML=`<div style="padding:14px 12px 4px"><button class="bigbtn" onclick="openCompose()">✎ Buat Postingan</button></div>`+
+ post.innerHTML=`<div style="padding:14px 12px 4px"><button class="bigbtn" onclick="openCompose()"><span style="display:inline-flex;vertical-align:-4px;margin-right:7px">${IC.post}</span>Buat Postingan</button></div>`+
   (myPosts.length?`<div style="padding-top:14px">${myPosts.map(p=>postCard(p)).join('')}</div>`
    :'<div class="empty">Belum ada postingan.<br>Buat postingan teks atau gambar pertamamu.</div>')}
 async function loadMyPosts(){try{const d=await api('/api/posts?u='+encodeURIComponent(me.username));
@@ -1293,7 +1301,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span style="font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
  <div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>
  <div class="menurow" onclick="openUpload()"><span class="mic">＋</span><b style="flex:1">Upload Video</b><span>›</span></div>
- <div class="menurow" onclick="openCompose()"><span class="mic">✎</span><b style="flex:1">Buat Postingan</b><span>›</span></div>
+ <div class="menurow" onclick="openCompose()"><span class="mic">${IC.post}</span><b style="flex:1">Buat Postingan</b><span>›</span></div>
  <div class="menurow" onclick="go('live')"><span class="mic">●</span><b style="flex:1">Live &amp; Sawer</b><span>›</span></div>
  <div class="menurow" onclick="go('friends')"><span class="mic">◎</span><b style="flex:1">Teman / Creator</b><span>›</span></div>
  <div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span>›</span></div>

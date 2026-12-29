@@ -373,6 +373,14 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .yt-subbtn.on{background:#f2f2f2;color:#0f0f0f}
 .yt-subbtn.sm{margin:2px 0 0;padding:7px 13px;font-size:12.5px;flex:none}
 .yt-subbtn:disabled{opacity:.55}
+.subs-head{padding:14px 16px 4px}.subs-head h2{font-size:19px;margin:0 0 4px}.subs-head p{color:#606060;font-size:13px;margin:0;line-height:1.5}
+.chanrow{display:flex;align-items:center;gap:13px;padding:11px 16px;cursor:pointer;animation:ytIn .4s var(--ease) both}
+.chanrow:active{background:#f7f7f7}.chanrow .avatar{width:52px;height:52px;flex:none}
+.chanrow .ci{flex:1;min-width:0}.chanrow .cn{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chanrow .cs{color:#606060;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chanrow .you{flex:none;background:#f2f2f2;color:#0f0f0f;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
+.subs-more{display:block;margin:10px auto 22px;border:0;border-radius:999px;padding:11px 24px;background:#f2f2f2;font-weight:700;font-size:14px;cursor:pointer}
+.subs-vids{padding:8px 0 4px}.subs-vids h3{font-size:17px;margin:10px 16px 12px}
 .yt-cardacts{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;margin-left:auto}
 .yt-cardacts .yt-dots{margin-left:0}
 .chanlink{cursor:pointer}
@@ -490,12 +498,12 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.29-8</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-1</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.29-8';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-1';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -586,7 +594,7 @@ function nav(active,light){const bt=document.getElementById('boot');if(bt)bt.sty
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['shorts',IC.shorts,'Shorts'],['create','+',''],['posts',IC.post,'Postingan'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
  k==='create'?`<div class="nv" onclick="openCreate()"><div class="create">${IC.plus}</div></div>`:
  `<div class="nv ${active===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}
-let ytChip='beranda',homeVideos=[],homeLives=[],pubPosts=[],myPosts=[],channelPosts=[],subsVideos=[],watchVideo=null,homeAds=null,adHidden=false;const adSeen=new Set();
+let ytChip='beranda',homeVideos=[],homeLives=[],pubPosts=[],myPosts=[],channelPosts=[],subsVideos=[],subsChannels=[],subsCursor=null,watchVideo=null,homeAds=null,adHidden=false;const adSeen=new Set();
 /* Tombol kembali HP (Heri 28 Des): setiap layar masuk history browser,
    back kembali ke halaman sebelumnya di dalam Cgifev, bukan keluar.
    Sheet terbuka: back menutup sheet dulu. Live jalan: back keluar live. */
@@ -956,14 +964,29 @@ function ytVideoMenu(id){const v=[...homeVideos,...subsVideos,...videos].find(x=
  <div class="menurow" onclick="closeSheet();openShorts(${id})"><span class="mic">▦</span><b style="flex:1">Buka di Shorts</b><span>›</span></div>
  <div class="menurow" onclick="closeSheet();shareVideo(${id})"><span class="mic">↗</span><b style="flex:1">Bagikan</b><span>›</span></div>
  ${v?`<div class="menurow" onclick="closeSheet();openGift({video_id:${id},to:'${esc(v.username)}'})"><span class="mic">🎁</span><b style="flex:1">Kirim Sawer</b><span>›</span></div>`:''}`)}
-async function loadSubs(){const el=$('#scr-subs');
- if(!token){el.innerHTML=ytHead()+`<div class="empty"><h2 style="color:#0f0f0f;margin-bottom:10px">Subscription</h2>Masuk dulu untuk melihat video dari channel yang kamu subscribe.<br><br><button class="bigbtn" style="width:auto;padding:14px 30px" onclick="openAuth()">Masuk dengan Google</button></div>`;return}
- el.innerHTML=ytHead()+'<div class="yt-skel"></div>';
- try{const d=await api('/api/feed?mode=following&limit=20');subsVideos=d.videos||[];
-  el.innerHTML=ytHead()+(subsVideos.length?subsVideos.map(ytCard).join(''):
-  `<div class="empty"><h2 style="color:#0f0f0f;margin-bottom:10px">Belum ada subscription</h2>Subscribe channel favoritmu, videonya tampil di sini.<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="go('home')">Lihat Beranda</button></div>`);
+/* Subscription (perintah Heri 30 Des 2026): SEMUA pendaftar/channel
+   terdaftar tampil di sini, bukan hanya yang di-subscribe. Urutan
+   subscriber terbanyak lalu pendaftar terbaru, muat bertahap 30. */
+function chanRowHTML(u,i){const mine=me&&u.id===me.id;
+ return `<div class="chanrow" style="animation-delay:${Math.min(i,12)*35}ms" onclick="openChannel('${esc(u.username)}')">${avatar(u.username,u.avatar_v)}
+ <div class="ci"><div class="cn">${esc(u.name||u.username)}${vBadge(u.verified,15)}</div>
+ <div class="cs">@${esc(u.username)} • ${fmtNum(u.followers)} subscriber • ${fmtNum(u.videos_count)} video</div></div>
+ ${mine?'<span class="you">Kamu</span>':subBtnHTML({user_id:u.id,following:u.following},0)}</div>`}
+async function loadSubs(more){const el=$('#scr-subs');
+ if(!more){subsChannels=[];subsCursor=null;el.innerHTML=ytHead()+'<div class="yt-skel"></div><div class="yt-skel"></div>'}
+ try{const d=await api('/api/channels?limit=30'+(more&&subsCursor?'&cursor='+subsCursor:''));
+  subsChannels=more?[...subsChannels,...(d.channels||[])]:d.channels||[];
+  subsCursor=d.next_cursor;
+  if(!more&&token){try{const f=await api('/api/feed?mode=following&limit=20');subsVideos=f.videos||[]}catch(e){subsVideos=[]}}
+  const promo=d.promo_badge&&d.promo_badge.active;
+  el.innerHTML=ytHead()+`<div class="subs-head"><h2>Subscription</h2>
+   <p>Semua channel terdaftar di Cgifev.${promo?' Pendaftar baru sampai 28 Februari 2027 otomatis mendapat centang biru.':''}</p></div>
+   <div id="subs-chans">${subsChannels.length?subsChannels.map(chanRowHTML).join(''):'<div class="empty">Belum ada channel terdaftar</div>'}</div>
+   ${subsCursor?`<button class="subs-more" onclick="loadSubs(1)">Muat channel lainnya</button>`:''}
+   ${token?`<div class="subs-vids"><h3>Video dari Subscription</h3>${subsVideos.length?subsVideos.map(ytCard).join(''):'<div class="empty">Belum ada video dari channel yang kamu subscribe.<br>Subscribe channel di atas, videonya tampil di sini.</div>'}</div>`
+    :`<div class="empty">Masuk untuk subscribe channel dan melihat videonya di sini.<br><br><button class="bigbtn" style="width:auto;padding:14px 30px" onclick="openAuth()">Masuk dengan Google</button></div>`}`;
   observePreviews(el);
- }catch(e){el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}</div>`}}
+ }catch(e){if(!more)el.innerHTML=ytHead()+`<div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="loadSubs()">Coba Lagi</button></div>`;else toast(e.message)}}
 function stopWatch(){const v=$('#ytvid');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}}}
 async function openWatch(id,opts){opts=opts||{};let v=[...homeVideos,...subsVideos,...videos].find(x=>x.id===id);
  if(!v){try{const d=await api('/api/feed?limit=20&v='+id);v=(d.videos||[]).find(x=>x.id===id)||d.videos[0];
@@ -1003,6 +1026,7 @@ async function ytSubscribe(uid,btn){if(needLogin())return;
  if(btn)btn.disabled=true;
  try{const d=await api('/api/follow','POST',{user_id:uid});
   [...homeVideos,...subsVideos,...videos,...channelVideos].forEach(x=>{if(x.user_id===uid)x.following=d.following?1:0});
+  subsChannels.forEach(x=>{if(x.id===uid){x.following=d.following?1:0;x.followers=Math.max(0,(+x.followers||0)+(d.following?1:-1))}});
   if(watchVideo&&watchVideo.user_id===uid)watchVideo.following=d.following?1:0;
   if(channelUser&&channelUser.id===uid){channelUser.following=d.following?1:0;
    channelUser.followers=Math.max(0,(+channelUser.followers||0)+(d.following?1:-1));

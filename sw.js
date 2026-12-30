@@ -1,5 +1,5 @@
 /* Cgifev service worker: app shell saja. API & video TIDAK di-cache di sini (Chip Cache urus video). */
-const CACHE='cgife-shell-v53';
+const CACHE='cgife-shell-v54';
 const SHELL=['./','./index.html','./manifest.webmanifest','./banner-cgifev.webp','./banner-buat.webp','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});

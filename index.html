@@ -315,10 +315,18 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 /* ===== Cgifev ala YouTube (Heri 28 Des 2026): kreatif, smooth, ringan ===== */
 #scr-home,#scr-subs,#scr-watch,#scr-posts{background:#fff;color:#0f0f0f}
 .pub-title{padding:2px 16px 12px;font-size:24px;font-weight:900;letter-spacing:-.03em}
-.yt-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
-.yt-head .logoMark{flex:none;white-space:nowrap}
-.yt-ver{flex:none;white-space:nowrap;color:#bbb;font-size:10px;font-weight:700}
+/* Header pas layar (Heri 1 Jan 2027): total lama ±399px, profil terpotong
+   di HP ±360px dan halaman bisa geser horizontal. Ikon Live/cari/lonceng
+   digeser ke kiri (jarak rapat), logo dikecilkan, versi sembunyi di layar
+   sangat sempit; target ketuk ikon tetap 40px, profil utuh di kanan. */
+.screen{overflow-x:hidden}
+.yt-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:2px;padding:12px 12px 8px;width:100%;max-width:100%}
+.yt-head .logoMark{flex:none;white-space:nowrap;font-size:21px!important}
+.yt-head .logoMark svg{width:26px;height:21px}
+.yt-ver{flex:none;white-space:nowrap;color:#bbb;font-size:9.5px;font-weight:700;margin-left:2px}
+@media (max-width:380px){.yt-head>span.yt-ver{display:none!important}}
 .yt-head .yt-icbtn,.yt-head .avatar{flex:none}
+.yt-head>span:not(.sp){flex:none;display:flex;align-items:center}
 .yt-head .sp{flex:1;min-width:0}
 .yt-icbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s var(--ease),background .18s}
 .yt-icbtn:active{transform:scale(.86);background:#f2f2f2}
@@ -471,6 +479,10 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .ad-media{position:relative;aspect-ratio:16/7.2;background:linear-gradient(118deg,#0f0f0f 0%,#2b1245 48%,#ff2e88 88%,#06b6d4 125%);overflow:hidden}
 .ad-media img{width:100%;height:100%;object-fit:cover;display:block}
 .ad-media .ad-art{position:absolute;inset:0;display:flex;align-items:center;gap:14px;padding:18px 20px;color:#fff}
+.ad-art>span:last-child{flex:1;min-width:0}
+.ad-art b,.ad-art small{overflow-wrap:anywhere}
+.yt-meta>div{min-width:0;flex:1}
+.yt-title,.yt-sub{overflow-wrap:anywhere}
 .ad-play{flex:none;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:21px;padding-left:3px}
 .ad-art b{font-size:19px;line-height:1.25;letter-spacing:-.02em;display:block}
 .ad-art small{opacity:.88;font-size:12.5px}
@@ -570,7 +582,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v27.01.01-2';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v27.01.01-3';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});

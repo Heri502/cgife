@@ -570,7 +570,7 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v27.01.01-1';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v27.01.01-2';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -607,6 +607,8 @@ post:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="curren
 download:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/></svg>`,
 bell:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.2a6 6 0 1 0-12 0c0 6.3-2.6 7.8-2.6 7.8h17.2S18 14.5 18 8.2z"/><path d="M13.7 20.2a2 2 0 0 1-3.4 0"/></svg>`,
 mega:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .6V10.4L3 11z"/><path d="M7 10.4L19 5v13.5L7 14.6"/><path d="M8.5 15.2V19a2 2 0 0 0 4 0v-2.6"/></svg>`,
+image:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.6" cy="10" r="1.7"/><path d="M4.5 17.5l4.7-4.7 3.3 3.3 3-3 4 4"/></svg>`,
+camera:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 015.5 7h2l1.6-2.2a1.5 1.5 0 011.2-.6h3.4a1.5 1.5 0 011.2.6L16.5 7h2A1.5 1.5 0 0120 8.5v9A1.5 1.5 0 0118.5 19h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>`,
 userplus:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.8"/><path d="M3.5 20c.9-3.8 3.5-5.7 6.5-5.7 1.5 0 2.9.5 4 1.4"/><path d="M18.5 15v6M15.5 18h6"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
 let logoSeq=0;function logoHTML(size=34,color='#111'){const gid='lg'+size+'-'+(++logoSeq);return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#${gid})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#${gid})"/></svg>Cgifev</span>`}
@@ -660,6 +662,42 @@ async function uploadPhoto(inp){const f0=inp.files&&inp.files[0];if(!f0)return;t
   if(me)me.avatar_v=d.avatar_v;closeSheet();toast('Foto profil terpasang');loadProfile();loadFeed();
  }catch(e){toast('Gagal upload foto: '+pesanError(e))}}
 async function deletePhoto(){try{const d=await api('/api/profile/photo','DELETE');if(me)me.avatar_v=d.avatar_v||0;closeSheet();toast('Foto profil dihapus');loadProfile();loadFeed()}catch(e){toast(e.message)}}
+// Banner profil/channel sendiri (1 Jan 2027, perintah Heri): banner_v dari
+// server adalah penanda versi yang sama di profil/channel/login; 0 = banner
+// bawaan eksklusif Cgifev. Gambar di-cache immutable per versi.
+function bannerURL(name,v){return API+'/api/banner/'+encodeURIComponent((name||'').toLowerCase())+'?v='+(v||0)}
+function bannerHTML(name,v,own){const bg=v?` style="background-image:url('${bannerURL(name,v)}');background-position:center"`:'';
+ return `<div class="yt-banner"${bg}>${own?`<button aria-label="Ganti banner profil" onclick="openBannerMenu()" style="position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,6,20,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)">${IC.camera}</button>`:''}</div>`}
+let _bannerPending='';
+function openBannerMenu(){if(!me)return toast('Masuk dulu');
+ const cur=me.banner_v?bannerURL(me.username,me.banner_v):'banner-cgifev.webp';
+ sheet(`<h3>Banner Profil</h3>
+ <div style="height:104px;border-radius:16px;margin:12px 0 6px;background:#0b0614 url('${cur}') center/cover no-repeat"></div>
+ <p style="color:#888;font-size:13px;margin:0 0 8px">${me.banner_v?'Banner kamu sekarang.':'Masih banner bawaan Cgifev.'} Gambar dipotong lebar 16:6 dan dikompres di HP.</p>
+ <div class="menurow" onclick="document.getElementById('bannerfile').click()"><span class="mic">${IC.image}</span><b style="flex:1">Upload / Ganti Banner</b><span>›</span></div>
+ ${me.banner_v?`<div class="menurow" onclick="deleteBanner()"><span class="mic">×</span><b style="flex:1">Hapus Banner (kembali bawaan)</b><span>›</span></div>`:''}
+ <input id="bannerfile" type="file" accept="image/*" style="display:none" onchange="pickBanner(this)">`)}
+async function pickBanner(inp){const f0=inp.files&&inp.files[0];if(!f0)return;toast('Menyiapkan banner…');
+ try{const f=new Blob([await f0.arrayBuffer()],{type:f0.type||'image/jpeg'});/* salin dulu: izin galeri bisa kedaluwarsa */
+  const bmp=await createImageBitmap(f).catch(()=>null);
+  const img=bmp||await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+  const R=16/6;let sw=img.width,sh=img.width/R;if(sh>img.height){sh=img.height;sw=img.height*R}
+  const sx=(img.width-sw)/2,sy=(img.height-sh)/2;
+  const buat=(w,q)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=Math.round(w/R);
+   cv.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q)};
+  let url=buat(1280,0.82);if(url.length>680000)url=buat(1280,0.62);if(url.length>680000)url=buat(960,0.6);
+  _bannerPending=url.split(',')[1];
+  sheet(`<h3>Pratinjau Banner</h3>
+  <div style="height:118px;border-radius:16px;margin:12px 0 6px;background:#0b0614 url('${url}') center/cover no-repeat"></div>
+  <p style="color:#888;font-size:13px;margin:0 0 10px">Begini banner tampil di profil dan channel kamu untuk semua pengunjung.</p>
+  <button class="bigbtn" id="bannersave" onclick="saveBanner()">Simpan Banner</button>
+  <div class="menurow" onclick="openBannerMenu()"><span class="mic">${IC.image}</span><b style="flex:1">Pilih Gambar Lain</b><span>›</span></div>`);
+ }catch(e){toast('Gagal menyiapkan banner: '+pesanError(e))}}
+async function saveBanner(){if(!_bannerPending)return;const b=$('#bannersave');if(b){b.disabled=true;b.textContent='Menyimpan…'}
+ try{const d=await api('/api/profile/banner','POST',{mime:'image/jpeg',data:_bannerPending});
+  _bannerPending='';if(me)me.banner_v=d.banner_v;closeSheet();toast('Banner profil terpasang');loadProfile();
+ }catch(e){if(b){b.disabled=false;b.textContent='Simpan Banner'}toast('Gagal simpan banner: '+pesanError(e))}}
+async function deleteBanner(){try{const d=await api('/api/profile/banner','DELETE');if(me)me.banner_v=d.banner_v||0;closeSheet();toast('Banner dihapus, kembali bawaan Cgifev');loadProfile()}catch(e){toast(e.message)}}
 function nav(active,light){const bt=document.getElementById('boot');if(bt)bt.style.display='none';$('#nav').className='';
  $('#nav').innerHTML=[['home',IC.home,'Beranda'],['shorts',IC.shorts,'Shorts'],['create','+',''],['posts',IC.post,'Postingan'],['profile',IC.user,'Profil']].map(([k,ic,t])=>
  k==='create'?`<div class="nv" onclick="openCreate()"><div class="create">${IC.plus}</div></div>`:
@@ -1354,7 +1392,7 @@ async function openChannel(username,opts){opts=opts||{};if(me&&username===me.use
   const u=channelUser;
   el.innerHTML=`<div class="yt-head"><button class="yt-icbtn" aria-label="Kembali" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span style="font-weight:900;font-size:17px">@${esc(u.username)}</span><span class="sp"></span>
    <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button></div>
-  <div class="yt-banner"></div>
+  ${bannerHTML(u.username,u.banner_v)}
   <div class="yt-prof">${avatar(u.username,u.avatar_v)}
    <h2>${esc(u.name)}${vBadge(u.verified,20)}</h2>
    <div class="handle">@${esc(u.username)} • <span id="chan-subs">${fmtNum(u.followers)} subscriber</span> • ${fmtNum(u.videos_count)} video</div>
@@ -1535,6 +1573,7 @@ async function likeVideo(id,el){if(needLogin())return;try{const d=await api(`/ap
 async function followUser(id,el){if(needLogin())return;if(me&&id===me.id)return toast('Ini akunmu sendiri');try{const d=await api('/api/follow','POST',{user_id:id});toast(d.following?'Mengikuti ✔':'Berhenti mengikuti');videos.forEach(v=>{if(v.user_id===id)v.following=d.following?1:0});document.querySelectorAll('.slide').forEach(sl=>{const vv=videos.find(x=>String(x.id)===sl.dataset.vid);if(vv&&vv.user_id===id){const pl=sl.querySelector('.rail .plus');if(pl)pl.style.display=d.following?'none':'flex'}});if(el&&el.tagName==='BUTTON')el.textContent=d.following?'Mengikuti':'Ikuti'}catch(e){toast(e.message)}}
 async function shareVideo(id){const url=location.origin+location.pathname+'?v='+id;try{if(navigator.share){await navigator.share({title:'Cgifev',text:'Tonton di Cgifev',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link video disalin')}catch(e){toast(url)}}
 function openMenu(){sheet(`<h3>Menu</h3><div class="menurow" onclick="openDownload()">${IC.download}<b style="flex:1">Download Aplikasi</b><span style="color:#7c3aed;font-weight:800">Pasang di HP</span><span>›</span></div><div class="menurow" onclick="openPhotoMenu()"><span class="mic">◎</span><b style="flex:1">Ganti Foto Profil</b><span>›</span></div>
+ <div class="menurow" onclick="openBannerMenu()"><span class="mic">${IC.image}</span><b style="flex:1">Ganti Banner Profil</b><span>›</span></div>
  <div class="menurow" onclick="openEditProfile()"><span class="mic">✎</span><b style="flex:1">Edit Nama Profil</b><span style="color:#888;font-size:13px">${esc(me?me.name:'')}</span><span>›</span></div>
  <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Studio Creator</b><span>›</span></div><div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span>›</span></div><div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Isi Saldo Koin</b><span>›</span></div><div class="menurow" onclick="closeSheet();go('profile');setTimeout(openChip,300)"><span class="mic">⬢</span><b style="flex:1">Chip Cache</b><span>›</span></div><div class="menurow" onclick="logout()"><span class="mic">→</span><b style="flex:1">Keluar</b></div>`)}
 function openSearch(){sheet(`<h3>Cari di Cgifev</h3><div style="display:flex;gap:9px;margin-top:12px"><input id="qin" placeholder="Cari video atau creator…" style="margin:0" onkeydown="if(event.key==='Enter')doSearch()"><button class="bigbtn" style="width:auto;padding:0 22px" onclick="doSearch()">Cari</button></div><div id="qres" style="margin-top:12px"></div>`);setTimeout(()=>$('#qin').focus(),100)}
@@ -1598,6 +1637,8 @@ function openWithdraw(bal){sheet(`<h3>👛 Tarik Dana</h3><p style="color:#666;m
 async function doWithdraw(){if(!$('#wdacc').value.trim())return toast('Isi nomor tujuan dulu');if(!(+$('#wdamt').value>=10000))return toast('Minimal penarikan Rp10.000');try{const d=await api('/api/withdraw','POST',{rp:+$('#wdamt').value,method:paySel,account:$('#wdacc').value});closeSheet();toast('✅ '+d.note);loadWallet()}catch(e){toast(e.message)}}
 function openEditProfile(){if(!me)return toast('Masuk dulu');
  sheet(`<h3>Edit Profil</h3>
+ <div onclick="openBannerMenu()" style="height:96px;border-radius:16px;margin:12px 0 4px;cursor:pointer;position:relative;background:#0b0614 url('${me.banner_v?bannerURL(me.username,me.banner_v):'banner-cgifev.webp'}') center/cover no-repeat"><span style="position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,6,20,.55);color:#fff;display:flex;align-items:center;justify-content:center">${IC.camera}</span></div>
+ <div class="menurow" onclick="openBannerMenu()"><span class="mic">${IC.image}</span><b style="flex:1">Ganti Banner Profil</b><span>›</span></div>
  <p style="color:#666;font-size:14px;margin:8px 0">Nama dan username tampil di profil, feed, komentar, dan live. Semua tautan otomatis mengikuti username baru.</p>
  <label style="font-size:13px;color:#888">Nama profil</label>
  <input id="pfname" maxlength="30" value="${esc(me.name)}" placeholder="Nama profil">
@@ -1634,7 +1675,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div class="yt-head" style="padding-bottom:4px"><span style="font-weight:900;font-size:19px;letter-spacing:-.02em">@${esc(me.username)}</span><span class="sp"></span>
   <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button>
   <button class="yt-icbtn" aria-label="Menu" onclick="openMenu()" style="font-size:22px">☰</button></div>
- <div class="yt-banner"></div>
+ ${bannerHTML(me.username,me.banner_v,true)}
  <div class="yt-prof">
   <div style="position:relative;width:88px;cursor:pointer" onclick="openPhotoMenu()">${avatar(me.username,me.avatar_v)}<span style="position:absolute;bottom:2px;right:0;background:#0f0f0f;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff">◎</span></div>
   <h2>${esc(me.name)}${vBadge(me.verified,20)}</h2>
@@ -1648,6 +1689,7 @@ async function loadProfile(){if(!token){$('#scr-profile').innerHTML=`<div class=
  <div id="myposts" style="display:none"></div>
  <div id="profmenu" style="display:none">
  <div class="menurow" onclick="openEditProfile()"><span class="mic">✎</span><b style="flex:1">Edit channel</b><span style="color:#888;font-size:13px">${esc(me.name)}</span><span>›</span></div>
+ <div class="menurow" onclick="openBannerMenu()"><span class="mic">${IC.image}</span><b style="flex:1">Ganti Banner Profil</b><span>›</span></div>
  <div class="menurow" onclick="go('studio')"><span class="mic">▦</span><b style="flex:1">Analytics / Studio Creator</b><span>›</span></div>
  <div class="menurow" onclick="go('wallet')"><span class="mic">◐</span><b style="flex:1">Dompet Creator</b><span style="font-weight:800">${rp(d.creator_rp)}</span><span>›</span></div>
  <div class="menurow" onclick="openTopup()"><span class="mic">●</span><b style="flex:1">Koin Saya</b><span>${d.coins.toLocaleString('id-ID')} koin</span><span>›</span></div>

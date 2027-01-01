@@ -331,6 +331,27 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 .yt-chip.on{background:#0f0f0f;color:#fff}
 .yt-chip svg{width:16px;height:16px;flex:none}
 .mic svg{width:21px;height:21px;display:block}
+/* ===== Notifikasi (Heri 1 Jan 2027): lonceng smooth + halaman notifikasi ===== */
+#scr-notif{background:#fff;color:#0f0f0f}
+.bellwrap{position:relative;flex:none}
+.bellbadge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ff2e55;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(255,46,85,.45);pointer-events:none}
+.notif-head{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:6px;padding:12px 12px 10px}
+.notif-head h2{flex:1;font-size:21px;font-weight:900;letter-spacing:-.02em;margin:0}
+.notif-readall{border:0;background:#f2f2f2;color:#0f0f0f;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .18s var(--ease)}
+.notif-readall:active{transform:scale(.94)}
+.notif-row{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;cursor:pointer;animation:ytIn .4s var(--ease) both;transition:background .2s}
+.notif-row:active{background:#f6f6f8}
+.notif-row.unread{background:#f4f8ff}
+.notif-ava{position:relative;flex:none}
+.notif-ava .avatar{width:46px;height:46px}
+.notif-kind{position:absolute;right:-4px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#0f0f0f;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.notif-kind svg{width:12px;height:12px}
+.notif-txt{flex:1;min-width:0;font-size:14.5px;line-height:1.45;color:#222}
+.notif-txt b{color:#0f0f0f}
+.notif-time{color:#888;font-size:12.5px;margin-top:3px}
+.notif-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#1e88e5;margin-top:7px}
+.notif-thumb{flex:none;width:76px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#111}
+
 .pub-title{display:flex;align-items:center;gap:9px}.pub-title svg{width:23px;height:23px}
 @keyframes ytIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 .yt-card{padding:0 0 20px;cursor:pointer;animation:ytIn .45s var(--ease) both}
@@ -542,14 +563,14 @@ input:focus,textarea:focus{border-color:#c9c9d2;background:#fff}
 <div class="screen" id="scr-profile"></div>
 <div class="screen" id="scr-friends"></div>
 <div class="screen" id="scr-studio"></div>
-<div class="screen" id="scr-create"></div>
+<div class="screen" id="scr-create"></div><div class="screen" id="scr-notif"></div>
 <div id="liveview"></div>
-<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v26.12.30-5</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
+<nav id="nav"></nav><div id="boot" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;color:#fff;text-align:center;padding:24px"><b style="font-size:26px">Cgifev</b><span style="color:#bbb">Memuat… v27.01.01-1</span><button onclick="location.reload(true)" style="border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff">Muat Ulang</button></div>
 <div id="sheetwrap"><div id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
-const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v26.12.30-6';
+const API='https://cgife.temandekat62.workers.dev';const CGIFE_VER='v27.01.01-1';
 // Kembali dari masuk Google (redirect): token di fragment, simpan lalu bersihkan URL.
 let authReturn='';try{const h=new URLSearchParams(location.hash.slice(1));const wantSt=localStorage.cgife_gstate||'';if(h.get('cgife_token')){if(wantSt&&h.get('cgife_state')&&h.get('cgife_state')!==wantSt){authReturn='verifikasi keamanan gagal, coba lagi'}else{localStorage.setItem('cgife_'+'token',h.get('cgife_token'));authReturn='ok'}localStorage.removeItem('cgife_gstate')}if(h.get('cgife_auth_error')){authReturn=h.get('cgife_auth_error');localStorage.removeItem('cgife_gstate')}if(authReturn)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 window.addEventListener('error',()=>{const b=document.getElementById('boot');if(b)b.style.display='flex'});
@@ -584,6 +605,9 @@ shorts:`<svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><pat
 subs:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 3.5h10M5.5 5.8h13" stroke-linecap="round"/><path d="M10.5 10.8v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>`,
 post:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 4.1a2.1 2.1 0 013 3L8.6 18.4 4 19.9l1.5-4.6z"/><path d="M14.8 6.2l3 3"/></svg>`,
 download:`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/></svg>`,
+bell:`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.2a6 6 0 1 0-12 0c0 6.3-2.6 7.8-2.6 7.8h17.2S18 14.5 18 8.2z"/><path d="M13.7 20.2a2 2 0 0 1-3.4 0"/></svg>`,
+mega:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .6V10.4L3 11z"/><path d="M7 10.4L19 5v13.5L7 14.6"/><path d="M8.5 15.2V19a2 2 0 0 0 4 0v-2.6"/></svg>`,
+userplus:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.8"/><path d="M3.5 20c.9-3.8 3.5-5.7 6.5-5.7 1.5 0 2.9.5 4 1.4"/><path d="M18.5 15v6M15.5 18h6"/></svg>`,
 cash:`<svg width="28" height="28" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#14b8a6"/><circle cx="12" cy="12" r="3.2" fill="#ccfbf1"/><circle cx="5.8" cy="9.4" r="1" fill="#ccfbf1"/><circle cx="18.2" cy="14.6" r="1" fill="#ccfbf1"/></svg>`};
 let logoSeq=0;function logoHTML(size=34,color='#111'){const gid='lg'+size+'-'+(++logoSeq);return `<span class="logoMark" style="font-size:${size}px;color:${color}"><svg width="${size*1.25}" height="${size}" viewBox="0 0 50 40"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M30 6a15 15 0 100 28" fill="none" stroke="url(#${gid})" stroke-width="9" stroke-linecap="round"/><path d="M34 12l13 8-13 8z" fill="url(#${gid})"/></svg>Cgifev</span>`}
 let toastT=null;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -677,16 +701,69 @@ function go(k,force,opts){opts=opts||{};closeSheet();
  else if(k==='friends'){$('#scr-friends').classList.add('on');nav('profile',1);loadFriends()}
  else if(k==='studio'){$('#scr-studio').classList.add('on');nav('profile',1);loadStudio()}
  else if(k==='live'){$('#liveview').classList.add('on');nav('home');loadLive()}
- else if(k==='create'){$('#scr-create').classList.add('on');nav('home');renderCreate(arg||createTab||'video')}}
+ else if(k==='create'){$('#scr-create').classList.add('on');nav('home');renderCreate(arg||createTab||'video')}
+ else if(k==='notif'){$('#scr-notif').classList.add('on');nav('home');loadNotifs()}}
 
 /* ===== Beranda + tonton ala YouTube ===== */
 const ytDur=v=>{const d=+v.duration||0;if(!d)return'';const h=d/3600|0,m=d%3600/60|0,x=d%60|0;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
 const ytTitle=v=>esc(String(v.caption||'Video Cgifev').replace(/#\w+/g,'').trim()||'Video Cgifev');
 const ytAgo=t=>{const x=Math.max(0,Math.floor(Date.now()/1000)-(+t||0));return x<3600?Math.max(1,x/60|0)+' menit lalu':x<86400?(x/3600|0)+' jam lalu':x<2592000?(x/86400|0)+' hari lalu':x<31536000?(x/2592000|0)+' bulan lalu':(x/31536000|0)+' tahun lalu'};
+
+/* ===== Notifikasi dalam aplikasi (Heri 1 Jan 2027) ===== */
+let notifUnread=0,notifList=[],notifCursor=null;
+function bellBtnHTML(){return `<span class="bellwrap"><button class="yt-icbtn" aria-label="Notifikasi" onclick="openNotifs()">${IC.bell}</button>${notifUnread?`<span class="bellbadge notif-badge">${notifUnread>99?'99+':notifUnread}</span>`:''}</span>`}
+function paintNotifBadges(){document.querySelectorAll('.bellwrap').forEach(w=>{let b=w.querySelector('.notif-badge');
+ if(!notifUnread){if(b)b.remove();return}
+ if(!b){b=document.createElement('span');b.className='bellbadge notif-badge';w.appendChild(b)}
+ b.textContent=notifUnread>99?'99+':notifUnread})}
+async function refreshNotifBadge(){if(!token){notifUnread=0;paintNotifBadges();return}
+ try{const d=await api('/api/notifications/unread');notifUnread=d.unread||0;paintNotifBadges()}catch(e){}}
+function openNotifs(){if(!token||!me){openAuth();return}go('notif')}
+const NOTIF_KIND_IC={like_video:()=>PUB_HEART(1),like_post:()=>PUB_HEART(1),comment_video:()=>PUB_CMT,comment_post:()=>PUB_CMT,follow:()=>IC.userplus,sawer:()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.4 12 3.8 12 8ZM12 8s4.5.2 4.5-2.3C16.5 3.4 12 3.8 12 8Z"/></svg>',announcement:()=>IC.mega};
+function notifText(n){const name=`<b>${esc(n.actor_name||n.actor_username||'Cgifev')}</b>${vBadge(n.actor_verified,13)}`;
+ switch(n.kind){
+  case 'like_video':return name+' menyukai videomu';
+  case 'comment_video':return name+' mengomentari videomu'+(n.text?': “'+esc(n.text)+'”':'');
+  case 'like_post':return name+' menyukai postinganmu';
+  case 'comment_post':return name+' mengomentari postinganmu'+(n.text?': “'+esc(n.text)+'”':'');
+  case 'follow':return name+' mulai mengikuti channel kamu';
+  case 'sawer':return name+' mengirim hadiah <b>'+esc(n.text||'Sawer')+'</b> untukmu';
+  case 'announcement':return '<b>Pengumuman Cgifev</b><br>'+esc(n.text||'');
+  default:return name+' berinteraksi denganmu'}}
+function notifRowHTML(n,i){return `<div class="notif-row ${n.is_read?'':'unread'}" style="animation-delay:${Math.min(i,10)*35}ms" onclick="tapNotif(${n.id})">
+ <span class="notif-ava">${n.kind==='announcement'?`<span class="avatar" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff">${IC.mega}</span>`:avatar(n.actor_username||'cgife',n.actor_avatar_v)}<span class="notif-kind">${(NOTIF_KIND_IC[n.kind]||(()=>IC.bell))()}</span></span>
+ <div class="notif-txt">${notifText(n)}<div class="notif-time">${ytAgo(n.created)}</div></div>
+ ${n.video_id?`<img class="notif-thumb" src="${API}/api/video/${n.video_id}/poster" alt="" loading="lazy" onerror="this.style.display='none'">`:''}
+ ${n.is_read?'':'<span class="notif-dot"></span>'}</div>`}
+function renderNotifs(){const el=$('#scr-notif');if(!el)return;
+ el.innerHTML=`<div class="notif-head"><button class="yt-icbtn" aria-label="Kembali" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Notifikasi</h2>${notifUnread?'<button class="notif-readall" onclick="readAllNotifs()">Tandai semua dibaca</button>':''}</div>`
+ +(notifList.length?notifList.map((n,i)=>notifRowHTML(n,i)).join(''):'<div class="empty">Belum ada notifikasi.<br>Like, komentar, pengikut baru, sawer, dan pengumuman update aplikasi akan muncul di sini.</div>')
+ +(notifCursor!=null?'<div style="text-align:center;padding:16px"><button class="notif-readall" onclick="loadNotifs(true)">Muat notifikasi lainnya</button></div>':'')
+ +`<p style="color:#aaa;font-size:12px;text-align:center;padding:4px 0 26px">Cgifev ${CGIFE_VER}</p>`}
+async function loadNotifs(more){if(!more){notifList=[];notifCursor=null;renderNotifs()}
+ try{const d=await api('/api/notifications?limit=30'+(more&&notifCursor!=null?'&cursor='+notifCursor:''));
+  notifList=more?[...notifList,...(d.notifications||[])]:d.notifications||[];
+  notifCursor=d.next_cursor;notifUnread=d.unread||0;paintNotifBadges();
+  if($('#scr-notif').classList.contains('on'))renderNotifs();
+ }catch(e){if(!more)$('#scr-notif').innerHTML=`<div class="notif-head"><button class="yt-icbtn" aria-label="Kembali" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Notifikasi</h2></div><div class="empty">${esc(e.message)}<br><br><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="loadNotifs()">Coba Lagi</button></div>`;else toast(e.message)}}
+async function tapNotif(id){const n=notifList.find(x=>x.id===id);if(!n)return;
+ if(!n.is_read){n.is_read=1;notifUnread=Math.max(0,notifUnread-1);paintNotifBadges();renderNotifs();
+  api('/api/notifications/read','POST',{id}).then(d=>{notifUnread=d.unread||0;paintNotifBadges()}).catch(()=>{})}
+ if(n.video_id)openWatch(n.video_id);
+ else if(n.post_id)openPostDetail(n.post_id);
+ else if(n.kind==='follow'&&n.actor_username)openChannel(n.actor_username)}
+async function readAllNotifs(){try{const d=await api('/api/notifications/read','POST',{all:true});
+ notifList.forEach(n=>n.is_read=1);notifUnread=d.unread||0;paintNotifBadges();renderNotifs()}catch(e){toast(e.message)}}
+/* Polling hemat kuota: cek angka belum dibaca tiap 60 detik hanya saat
+   halaman terlihat dan sudah login (maks ±60 request/jam, jauh di bawah
+   batas ±500 request/pengguna/jam). */
+setInterval(()=>{if(token&&me&&!document.hidden)refreshNotifBadge()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token&&me)refreshNotifBadge()});
+
 function ytHead(){return `<div class="yt-head">${logoHTML(25)}<span class="yt-ver">${CGIFE_VER}</span><span class="sp"></span>
  <button class="yt-icbtn" aria-label="Live" onclick="go('live')">${IC.live}</button>
  <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button>
- <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
+ ${bellBtnHTML()} <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
  ${ytChipsHTML(ytChip)}`}
 function ytChipsHTML(active){return `<div class="yt-chips">${[['beranda','Beranda'],['subs','Subscription'],['posts','Postingan'],['shorts','Shorts'],['live','Live'],['terbaru','Terbaru'],['populer','Populer']].map(([k,t])=>`<button class="yt-chip ${active===k?'on':''}" onclick="ytChipGo('${k}')">${k==='posts'?IC.post:''}${t}</button>`).join('')}</div>`}
 function ytChipGo(k){if(k==='posts')return go('posts');if(k==='shorts')return go('shorts');if(k==='live')return go('live');if(k==='subs')return go('subs');ytChip=k;if(curScreen!=='home')return go('home');renderHome()}
@@ -840,7 +917,7 @@ function postCard(p,detail){const own=me&&p.user_id===me.id;
 function postsHead(){return `<div class="yt-head">${logoHTML(25)}<span class="yt-ver">${CGIFE_VER}</span><span class="sp"></span>
  <button class="yt-icbtn" aria-label="Live" onclick="go('live')">${IC.live}</button>
  <button class="yt-icbtn" aria-label="Cari" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5" stroke-linecap="round"/></svg></button>
- <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
+ ${bellBtnHTML()} <span onclick="go('profile')">${me?avatar(me.username,me.avatar_v):`<span class="avatar" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;font-weight:900">C</span>`}</span></div>
  ${ytChipsHTML('posts')}
  <div class="pub-title">${IC.post}Postingan</div>`}
 function renderPostsPage(){const el=$('#scr-posts');if(!el)return;
@@ -1626,6 +1703,7 @@ async function doDeleteVideo(id){const b=$('#delbtn');if(b){b.disabled=true;b.te
 async function openAdmin(){try{const d=await api('/api/admin/pending');
  sheet(`<h3>🛡️ Admin Heri62</h3>
  <div class="menurow" onclick="openAdminAds()"><span class="mic">▦</span><b style="flex:1">Kelola Iklan</b><span>slot atas + dalam video ›</span></div>
+ <div class="menurow" onclick="openAdminAnnounce()"><span class="mic">${IC.mega}</span><b style="flex:1">Kirim Pengumuman</b><span>ke semua pengguna ›</span></div>
  <h4 style="margin:14px 0 6px">Topup menunggu</h4>
  ${d.topups.map(t=>`<div class="menurow"><b style="flex:1">@${esc(t.username)} • ${t.coins} koin • ${rp(t.rp)} ${t.method}</b><button class="bigbtn" style="width:auto;padding:9px 16px" onclick="adminAct('/api/admin/topup/approve',${t.id})">ACC</button></div>`).join('')||'<p style="color:#888">Tidak ada</p>'}
  <h4 style="margin:14px 0 6px">Penarikan menunggu</h4>
@@ -1651,9 +1729,15 @@ async function adminAddAd(){try{await api('/api/admin/ad','POST',{placement:$('#
  toast('Iklan terpasang ✔');homeAds=null;openAdminAds()}catch(e){toast(e.message)}}
 async function adminToggleAd(id,on){try{await api('/api/admin/ad/toggle','POST',{id,active:on});toast(on?'Iklan dihidupkan':'Iklan dimatikan');openAdminAds()}catch(e){toast(e.message)}}
 async function adminDeleteAd(id){try{await api('/api/admin/ad/delete','POST',{id});toast('Iklan dihapus');openAdminAds()}catch(e){toast(e.message)}}
+function openAdminAnnounce(){sheet(`<h3>Pengumuman ke Semua Pengguna</h3>
+ <p style="color:#666;font-size:13.5px;line-height:1.55;margin:8px 0">Tampil di halaman Notifikasi semua pengguna Cgifev, misalnya info update aplikasi.</p>
+ <textarea id="anntext" maxlength="300" rows="4" placeholder="Tulis pengumuman…" style="width:100%;padding:13px;border:1.5px solid #e5e5ea;border-radius:13px;font-size:15px;font-family:inherit;box-sizing:border-box"></textarea>
+ <button class="bigbtn" onclick="adminAnnounce()">Kirim Pengumuman</button>`)}
+async function adminAnnounce(){const text=$('#anntext').value.trim();if(!text)return toast('Tulis pengumumannya dulu');
+ try{const d=await api('/api/admin/announce','POST',{text});closeSheet();toast('Pengumuman terkirim ke '+d.sent+' pengguna');refreshNotifBadge()}catch(e){toast(e.message)}}
 async function adminVerify(un){try{await api('/api/admin/verify','POST',{username:un,verified:true});toast('Centang biru diberikan ke @'+un);openAdmin()}catch(e){toast(e.message)}}
 async function adminAct(p,id){try{await api(p,'POST',{id});toast('✅ Beres');openAdmin()}catch(e){toast(e.message)}}
-function logout(){token='';me=null;localStorage.removeItem('cgife_token');go('home',true);toast('Sudah keluar')}
+function logout(){token='';me=null;notifUnread=0;notifList=[];paintNotifBadges();localStorage.removeItem('cgife_token');go('home',true);toast('Sudah keluar')}
 async function loadFriends(){try{const d=await api('/api/feed');const seen={};d.videos.forEach(v=>seen[v.username]=v);
  $('#scr-friends').innerHTML=`<div class="shead"><span></span>Teman<span></span></div>`+(Object.values(seen).map(v=>`<div class="menurow">${avatar(v.username,v.avatar_v)}<div style="flex:1"><b>@${esc(v.username)}</b>${vBadge(v.verified,15)}<div style="color:#888;font-size:13px">${esc(v.caption).slice(0,40)}</div></div><button class="bigbtn" style="width:auto;padding:9px 18px" onclick="followUser(${v.user_id},this)">${v.following?'Mengikuti':'Ikuti'}</button></div>`).join('')||'<div class="empty">Belum ada creator</div>')}catch(e){toast(e.message)}}
 // Masuk dengan Google saja (perintah Heri 27 Des 2026).
@@ -2327,5 +2411,5 @@ if('serviceWorker' in navigator){(async()=>{try{let refreshing=false;const hadCo
  window.addEventListener('focus',cekSemua);window.addEventListener('pageshow',cekSemua);window.addEventListener('online',cekSemua);
  setInterval(cekSemua,5*60*1000)}catch(e){}})()}
 cekVersiBaru(false);
-(async()=>{nav('home');if(authReturn==='ok'){toast('✅ Berhasil masuk Google');go('profile')}else if(authReturn){toast('Gagal masuk Google: '+authReturn);openAuth()}if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins;chipStart()}catch(e){token=''}}if(authReturn!=='ok')go('home')})();
+(async()=>{nav('home');if(authReturn==='ok'){toast('✅ Berhasil masuk Google');go('profile')}else if(authReturn){toast('Gagal masuk Google: '+authReturn);openAuth()}if(token){try{const d=await api('/api/me');me=d.user;myCoins=d.coins;chipStart();refreshNotifBadge()}catch(e){token=''}}if(authReturn!=='ok')go('home')})();
 </script></body></html>
